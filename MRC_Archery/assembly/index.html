@@ -92,7 +92,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <h3>Screws and nuts</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Size</th><th>Qty</th><th>Used in</th></tr></thead><tbody>
 <tr><td>M3 × 12 + nut</td><td class="n">12</td><td>Base joints (8), boom to carriage (4)</td></tr>
-<tr><td>M3 × 12 screw, no nut</td><td class="n">4</td><td>Control panel (2), sensor holder (2): they cut their own thread</td></tr>
+<tr><td>M3 × 12 screw, no nut</td><td class="n">8</td><td>Control panel (2), sensor holder (2), rack splice (4): they cut their own thread</td></tr>
 <tr><td>M3 × 10 + nut</td><td class="n">4</td><td>Tower foot to base</td></tr>
 <tr><td>M3 × 8 + nut + washer</td><td class="n">2</td><td>Motor ears</td></tr>
 <tr><td>M3 × 8 countersunk + nut</td><td class="n">6</td><td>Battery cradle (4), Nano cradle (2)</td></tr>
@@ -159,13 +159,15 @@ code{font-size:14px;overflow-wrap:anywhere}
 </article>
 
 <article class="step" id="step-5" data-step="5">
-<h2><span class="num">5</span>Stand the rack</h2>
-<ul class="need"><li class="p">rack (one piece)</li><li>Masking tape</li></ul>
+<h2><span class="num">5</span>Join and stand the rack</h2>
+<ul class="need"><li class="p">rack_bottom</li><li class="p">rack_top</li><li class="p">rack_splice</li><li>4 × M3 × 12 screw</li><li>Masking tape</li></ul>
 <ol>
-<li>Stand the rack on the foot's rack seat, teeth facing the guide rods (toward the target). Its little tab drops into the notch in the seat.</li>
+<li>Lay the two rack pieces on the table, teeth up, and push the top piece's tab into the notch at the end of the bottom piece. Lay a straight edge along the teeth: they carry on with no step.</li>
+<li>Put the splice plate on the back (the flat side with the 4 small holes) and drive 4 × M3 × 12 through the plate into the rack. They cut their own thread; stop when snug.</li>
+<li>Stand the rack on the foot's rack seat, teeth facing the guide rods (toward the target). Its bottom tab drops into the notch in the seat.</li>
 <li>It stands free until the tower top goes on in step 8, which locks its top end. Until then, hold it upright with a strip of masking tape around the rack and the left tube.</li>
 </ol>
-<p class="check"><b>Check:</b> the rack is vertical and its teeth run parallel to the tubes. There is no tube inside it any more: it's a single 20 cm piece, held at both ends.</p>
+<p class="check"><b>Check:</b> run the rack_test piece across the joint: no step, no gap. The rack is vertical and its teeth run parallel to the tubes.</p>
 </article>
 
 <article class="step" id="step-6" data-step="6">
@@ -346,7 +348,9 @@ const IT=[
  {s:3,g:'s',off:[0,-50,0],b:p=>{box(p,[-82,-62],[-18.4,-12],[118,128.2],mat.black);seg(p,[-80,-15,128],[-70,-15,133.5],.6,mat.steel,8);
    [-76.75,-67.25].forEach(x=>bolt(p,[x,-20.5,121.5],[x,-6.5,121.5],1));},t:'Home switch, 2 × M2',at:[-72,-18,124]},
  {s:4,g:'s',off:[0,0,260],b:p=>[[-90,-22],[-90,22]].forEach(([x,y])=>seg(p,[x,y,5],[x,y,415],5,mat.alu,20)),t:'2 × 10 mm tubes',at:[-90,-22,300]},
- {s:5,g:'s',mesh:'rack',m:'petg',off:[0,0,230],t:'Rack, one piece',at:[-100,41,260]},
+ {s:5,g:'s',mesh:'rack_bottom',m:'petg',off:[0,0,200],t:'Rack, bottom piece',at:[-100,41,200]},
+ {s:5,g:'s',mesh:'rack_top',m:'petg',off:[0,0,240],t:'Rack, top piece',at:[-100,41,320]},
+ {s:5,g:'s',mesh:'rack_splice',m:'petg',off:[-50,0,220],t:'Splice plate + 4 × M3 × 12',at:[-117,41,275]},
  {s:6,g:'s',mesh:'battery_cradle',m:'pla',off:[0,0,50],t:'Battery cradle',at:[50,-21,12]},
  {s:6,g:'s',mesh:'nano_cradle',m:'pla',off:[0,0,50],t:'Nano cradle',at:[-26,65,10]},
  {s:6,g:'s',mesh:'control_panel',m:'pla',off:[0,0,60],t:'Control panel',at:[-104,118,28]},

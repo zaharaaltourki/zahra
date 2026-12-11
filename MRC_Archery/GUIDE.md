@@ -80,7 +80,7 @@ Precision from printed parts comes from three tricks:
 
 ---
 
-## 2. Parts list (target total ≤ 750 g, estimate 690–785 g depending on your tubes)
+## 2. Parts list (target total ≤ 750 g, estimate 695–790 g depending on your tubes)
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
@@ -122,7 +122,8 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
 | `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 57.7 | Flange on the bed. |
 | `tower_top.stl` | 1 | PETG | 30 × 77 × 63 | 22.0 | Top face on the bed. |
-| `rack.stl` | 1 | PETG | 155 × 155 × 12 | 37.4 | One piece (201 mm), on its side, turned 45° to fit the bed diagonally. 0.12 mm layers. |
+| `rack_bottom.stl`, `rack_top.stl` | 1 + 1 | PETG | 19 × 104 × 12 | 19.2 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
+| `rack_splice.stl` | 1 | PETG | 64 × 12 × 5 | 4.6 | Flat, 100 % infill. Joins the 2 rack pieces at the back (4 × M3 × 12). |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
 | `pinion.stl` | 1 | PETG | 16 × 16 × 11 | 1.8 | Flat, hub up. 0.12 mm layers, 100 % infill. |
 | `carriage.stl` | 1 | PETG | 40 × 85 × 70 | 67.6 | As modelled: bushings vertical for round holes. |
@@ -135,7 +136,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `nano_cradle.stl` | 1 | PLA | 52 × 23 × 12 | 5.3 | As modelled. |
 | `nock_plate.stl` | 1 | PLA | 46 × 16 × 11 | 3.2 | 10 arrow nocks. 0.12 mm layers. |
 
-Printed parts on the robot: about **445 g**. Plus bought parts without the tubes (~210 g) and the 2 tubes (35–130 g) = **690–785 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
+Printed parts on the robot: about **450 g**. Plus bought parts without the tubes (~210 g) and the 2 tubes (35–130 g) = **695–790 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
 ### Print settings
 | Part group | Layer | Walls | Infill |
@@ -154,7 +155,7 @@ Printed parts on the robot: about **445 g**. Plus bought parts without the tubes
 | Size | Qty | Used in |
 |---|---|---|
 | M3 × 12 + nut | 12 | Base joints (8), boom to carriage (4) |
-| M3 × 12 screw | 4 | Control panel posts (2), sensor holder into the boom's left rail (2) |
+| M3 × 12 screw | 8 | Control panel posts (2), sensor holder into the boom's left rail (2), rack splice (4) |
 | M3 × 10 + nut | 4 | Tower foot to base |
 | M3 × 8 + nut + washer | 2 | Motor ears |
 | M3 × 8 countersunk + nut | 6 | Battery cradle (4), Nano cradle (2) |

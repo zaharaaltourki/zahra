@@ -26,8 +26,10 @@ PX  = XR + MOD*ZP/2 + XSHIFT*MOD;    // pinion centre X (=-87)
 PZL = 35;                            // pinion centre height in carriage (local)
 RACK_Y = [35, 47];
 RACK_BACK = -112;
-SEG_TEETH = 64;  SEG_L = SEG_TEETH*PI*MOD;   // one-piece rack, 201 mm (prints diagonally on the A1 mini)
+SEG_TEETH = 32;  SEG_L = SEG_TEETH*PI*MOD;   // 100.5 mm per rack piece, 2 pieces (fit the 180 mm bed)
+RACK_L = 2*SEG_L;                    // 201 mm rack, z 159..360
 RACK_Z0 = 159;                       // rack only where the pinion travels (159..360)
+RACK_J = RACK_Z0 + SEG_L;            // height of the joint between the 2 rack pieces
 
 GRID = [-110,-90,-70,-50,-30,-10,10,30,50,70,90,110];  // M3 holes in the base
 
@@ -125,8 +127,8 @@ module tower_top() {
   difference() {
     union() {
       for (r=[R1,R2]) cylz(8.5, 388, 420, r[0], r[1]);
-      cylz(5.75, RACK_Z0+SEG_L+0.3, 420, R3[0], R3[1]);                 // presses on the rack's top
-      box([-101,-97],[38,44],[RACK_Z0+SEG_L-3,RACK_Z0+SEG_L+0.5]);        // tab into the rack's top notch
+      cylz(5.75, RACK_Z0+RACK_L+0.3, 420, R3[0], R3[1]);                 // presses on the rack's top
+      box([-101,-97],[38,44],[RACK_Z0+RACK_L-3,RACK_Z0+RACK_L+0.5]);        // tab into the rack's top notch
       for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414,420,b[0][0],b[0][1]); cylz(4,414,420,b[1][0],b[1][1]); }
     }
     for (r=[R1,R2]) cylz(SOCKET/2, 300, ROD_TOP+0.5, r[0], r[1]);
@@ -135,20 +137,32 @@ module tower_top() {
 }
 
 // =========================================================
-// 4. RACK: one piece, 64 teeth. Its bottom tab sits in the foot's notch, the tower top's
-//    tab sits in its top notch, so it is held at both ends with no tube inside.
-module rack_segment(k=0, n=SEG_TEETH) {
+// 4. RACK: 2 pieces of 32 teeth, no tube inside. The bottom piece's tab sits in the foot's
+//    notch, the top piece's tab in the bottom piece's notch, the tower top's tab in the top
+//    piece's notch. A printed splice plate on the back joins the 2 pieces with 4 screws.
+RACK_SCREWS = [-25, -10, 10, 25];   // screw heights relative to the joint
+module rack_segment(k=0, n=SEG_TEETH, screws=true) {
   z0 = RACK_Z0 + k*SEG_L;
-  translate([0,0,z0]) difference() {
-    union() {
-      translate([0,RACK_Y[1],0]) rotate([90,0,0]) linear_extrude(RACK_Y[1]-RACK_Y[0]) rack_2d(n);
-      box([-101,-97],[38,44],[-3,0]);                                 // tab (bottom)
+  difference() {
+    translate([0,0,z0]) difference() {
+      union() {
+        translate([0,RACK_Y[1],0]) rotate([90,0,0]) linear_extrude(RACK_Y[1]-RACK_Y[0]) rack_2d(n);
+        box([-101,-97],[38,44],[-3,0]);                               // tab (bottom)
+      }
+      box([-101.3,-96.7],[37.7,44.3],[n*PI*MOD-3.3, n*PI*MOD+0.1]);    // notch (top)
     }
-    box([-101.3,-96.7],[37.7,44.3],[n*PI*MOD-3.3, n*PI*MOD+0.1]);      // notch (top)
+    if (screws) for (dz=RACK_SCREWS) cylx(1.25, RACK_BACK-1, RACK_BACK+8, 41, RACK_J+dz);  // M3 self-tapping pilots
+  }
+}
+// splice plate on the back of the rack, across the joint
+module rack_splice() {
+  difference() {
+    box([RACK_BACK-5,RACK_BACK],[RACK_Y[0],RACK_Y[1]],[RACK_J-32,RACK_J+32]);
+    for (dz=RACK_SCREWS) cylx(1.7, RACK_BACK-6, RACK_BACK+1, 41, RACK_J+dz);
   }
 }
 // short test piece: print this first to check the gear mesh
-module rack_test() rack_segment(0, 10);
+module rack_test() rack_segment(0, 10, false);
 
 // =========================================================
 // 5. PINION for 28BYJ-48 (5 mm shaft with 3 mm flats)
@@ -362,7 +376,9 @@ module nock_plate() for (i=[0:4]) for (j=[0:1]) translate([i*10, j*10, 0]) nock(
 if (PART=="base_quarter")      base_quarter();
 if (PART=="tower_foot")        tower_foot();
 if (PART=="tower_top")         tower_top();
-if (PART=="rack")              rack_segment(0);
+if (PART=="rack_bottom")       rack_segment(0);
+if (PART=="rack_top")          rack_segment(1);
+if (PART=="rack_splice")       rack_splice();
 if (PART=="rack_test")         rack_test();
 if (PART=="pinion")            pinion();
 if (PART=="carriage")          carriage();
@@ -376,7 +392,7 @@ if (PART=="nano_cradle")       nano_cradle();
 if (PART=="nock_plate")        nock_plate();
 if (PART=="all") {
   for (r=[0:90:270]) rotate(r) base_quarter();
-  tower_foot(); tower_top(); rack_segment(0);
+  tower_foot(); tower_top(); rack_segment(0); rack_segment(1); rack_splice();
   pinion(); carriage(); boom(); latch_arm(); bow();
   sensor_holder(); control_panel(); battery_cradle(); nano_cradle();
 }

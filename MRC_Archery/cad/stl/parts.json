@@ -46,19 +46,49 @@
    "note": "Top face on the bed."
   },
   {
-   "part": "rack",
+   "part": "rack_bottom",
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    154.6,
-    154.9,
+    18.8,
+    103.5,
     12.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 42.7,
-   "est_g_each": 37.4,
-   "note": "One piece, on its side (tooth profile flat), turned 45 deg to fit the bed diagonally. 0.12 mm layers."
+   "solid_cm3": 21.2,
+   "est_g_each": 19.2,
+   "note": "On its side: tooth profile flat on the bed. 0.12 mm layers."
+  },
+  {
+   "part": "rack_top",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    18.8,
+    103.5,
+    12.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 21.2,
+   "est_g_each": 19.2,
+   "note": "On its side: tooth profile flat on the bed. 0.12 mm layers."
+  },
+  {
+   "part": "rack_splice",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    64.0,
+    12.0,
+    5.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 3.7,
+   "est_g_each": 4.6,
+   "note": "Flat. 100 % infill. Joins the 2 rack pieces with 4 x M3 x 12 self-tapping screws."
   },
   {
    "part": "rack_test",
@@ -226,5 +256,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 455
+ "total_g": 460
 }
