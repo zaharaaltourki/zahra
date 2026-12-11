@@ -333,7 +333,23 @@ module control_panel() {
 }
 
 // =========================================================
-// 13. BATTERY CRADLE (2S LiPo up to 75 x 36 x 20) with strap slots.
+// SNAP HOOK into an open square of the base grid (plate 1.6 mm, z -1.6..0).
+// (x,y) = the edge of the bar it catches, ang = direction from the opening into the bar.
+// The hook flexes toward the part as it goes through, then its barb clicks under the bar.
+// To remove: lift the robot and push the barb back from under the base.
+module base_hook(x, y, ang, top, arm, w=6, barb=0.8, t=1.5) {
+  translate([x,y,0]) rotate([0,0,ang]) {
+    box([-0.2-t,-0.2],[-w/2,w/2],[-3,top]);                            // flexing beam
+    box([-0.2-arm,-0.2],[-w/2,w/2],[top-2,top]);                        // arm back to the part
+    hull() {                                                            // barb with lead-in
+      box([-0.2,barb],[-w/2,w/2],[-2.2,-1.75]);
+      box([-0.2,-0.1],[-w/2,w/2],[-3,-2.9]);
+    }
+  }
+}
+
+// =========================================================
+// 13. BATTERY CRADLE (2S LiPo up to 75 x 36 x 20) with strap slots. Clips into the base.
 module battery_cradle() {
   difference() {
     union() {
@@ -341,14 +357,15 @@ module battery_cradle() {
       box([10,90],[-21,-19],[0,12]); box([10,90],[19,21],[0,12]);
       box([10,12],[-21,21],[0,12]);
     }
-    for (x=[30,70]) for (y=[-10,10]) { m3z(-1,3,x,y); translate([x,y,1.2]) cylinder(r1=1.7,r2=3.2,h=0.81); }
     for (x=[22,58]) box([x,x+10],[-22,22],[4,7]);                       // strap slots in walls
     box([84,91],[-12,12],[-1,13]);                                      // connector exit
   }
+  // 4 hooks, out past the side walls, into the base squares at x 40 / 80
+  for (x=[40,80]) for (sg=[1,-1]) base_hook(x, sg*27.5, sg>0?90:-90, 12, 6.5);
 }
 
 // =========================================================
-// 14. ARDUINO NANO CRADLE (PCB slides into side rails).
+// 14. ARDUINO NANO CRADLE (PCB slides into side rails). Clips into the base.
 module nano_cradle() {
   difference() {
     union() {
@@ -358,8 +375,11 @@ module nano_cradle() {
     }
     box([-50,1],[43.6,64.1],[8,9.8]);                                   // PCB slot (Nano 18.5 wide, 1.6 thick)
     box([-49,1],[45,62.7],[2,8.1]);                                     // room for header pins
-    for (x=[-30,-10]) m3z(-1,3,x,50);
-    for (x=[-30,-10]) translate([x,50,1.2]) cylinder(r1=1.7,r2=3.2,h=0.81);
+  }
+  // 2 hooks on each side; the +Y side has little room, so its barbs are shallower
+  for (x=[-20,-40]) {
+    base_hook(x, 32.5, -90, 11.5, 10.1);
+    base_hook(x, 67.5, 90, 11.5, 2.5, barb=0.5, t=1.3);
   }
 }
 

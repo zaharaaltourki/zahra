@@ -34,8 +34,8 @@ PARTS = {
     "bow":               (1, "PETG", [("x", -90)], "Flat on its +Y face. 5 walls, 40 % infill."),
     "sensor_holder":     (1, "PLA",  [("y", -90)], "On its back, horns pointing up; supports only under the arm."),
     "control_panel":     (1, "PLA",  [("x", 180)], "Top face on the bed."),
-    "battery_cradle":    (1, "PLA",  [],           "As modelled."),
-    "nano_cradle":       (1, "PLA",  [],           "As modelled."),
+    "battery_cradle":    (1, "PLA",  [("x", 180)], "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."),
+    "nano_cradle":       (1, "PLA",  [("x", 180)], "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."),
     "nock_plate":        (1, "PLA",  [],           "10 arrow nocks. 0.12 mm layers."),
 }
 DENSITY = {"PLA": 1.24, "PETG": 1.27}

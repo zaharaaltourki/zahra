@@ -132,11 +132,11 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
 | `sensor_holder.stl` | 1 | PLA | 32 × 78 × 36 | 19.6 | On its back, horns pointing up; supports only under the arm. |
 | `control_panel.stl` | 1 | PLA | 28 × 54 × 30 | 14.5 | Top face on the bed. |
-| `battery_cradle.stl` | 1 | PLA | 80 × 42 × 12 | 12.5 | As modelled. |
-| `nano_cradle.stl` | 1 | PLA | 52 × 23 × 12 | 5.3 | As modelled. |
+| `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
+| `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
 | `nock_plate.stl` | 1 | PLA | 46 × 16 × 11 | 3.2 | 10 arrow nocks. 0.12 mm layers. |
 
-Printed parts on the robot: about **450 g**. Plus bought parts without the tubes (~210 g) and the 2 tubes (35–130 g) = **695–790 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
+Printed parts on the robot: about **452 g**. Plus bought parts without the tubes (~210 g) and the 2 tubes (35–130 g) = **695–790 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
 ### Print settings
 | Part group | Layer | Walls | Infill |
@@ -158,7 +158,6 @@ Printed parts on the robot: about **450 g**. Plus bought parts without the tubes
 | M3 × 12 screw | 8 | Control panel posts (2), sensor holder into the boom's left rail (2), rack splice (4) |
 | M3 × 10 + nut | 4 | Tower foot to base |
 | M3 × 8 + nut + washer | 2 | Motor ears |
-| M3 × 8 countersunk + nut | 6 | Battery cradle (4), Nano cradle (2) |
 | M3 × 25 + nut | 2 | Band pins at the limb tips |
 | M3 × 30 + nut | 2 | Bow to boom (nuts slide into side slots) |
 | M2 × 12 + nut | 2 | Home switch |

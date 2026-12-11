@@ -216,14 +216,14 @@
    "material": "PLA",
    "size_mm": [
     80.0,
-    42.0,
-    12.0
+    56.6,
+    15.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 10.0,
-   "est_g_each": 12.5,
-   "note": "As modelled."
+   "solid_cm3": 10.9,
+   "est_g_each": 13.6,
+   "note": "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."
   },
   {
    "part": "nano_cradle",
@@ -231,14 +231,14 @@
    "material": "PLA",
    "size_mm": [
     52.0,
-    22.7,
-    11.5
+    36.3,
+    14.5
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 4.3,
-   "est_g_each": 5.3,
-   "note": "As modelled."
+   "solid_cm3": 5.0,
+   "est_g_each": 6.3,
+   "note": "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."
   },
   {
    "part": "nock_plate",
@@ -256,5 +256,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 460
+ "total_g": 462
 }
