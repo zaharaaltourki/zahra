@@ -346,18 +346,62 @@ module sensor_holder() {
 }
 
 // =========================================================
-// 12. CONTROL PANEL: START/STOP button, 4 shot LEDs, power switch.
+// 12. CONTROL PANEL: 1 START/STOP push button + 2 shot LEDs. 2 x M3x12 self-tapping from under the base.
+//     (no power switch: the robot turns on when you plug in the LiPo)
+CP_BTN  = [-97, 76];                 // 12 mm push button (its nut is up to 16 mm wide)
+CP_LED  = [[-97, 97], [-97, 88]];    // LED 1 (A0, left) and LED 2 (A1, right), 5 mm
+CP_POST = [[-110, 70], [-110, 90]];  // on base grid holes
 module control_panel() {
   difference() {
     union() {
-      difference() { box([-118,-90],[64,118],[0,30]); box([-116.4,-91.6],[65.6,116.4],[-1,28]); }
-      for (p=[[-110,70],[-110,110]]) cylz(4, 0, 27.6, p[0], p[1]);
+      difference() { box([-120,-86],[62,104],[0,30]); box([-118.4,-87.6],[63.6,102.4],[-1,28]); }
+      for (p=CP_POST) cylz(4, 0, 27.6, p[0], p[1]);
     }
-    cylz(6.1, 26, 31, -104, 76);                                        // 12 mm push button
-    for (y=[90,97,104,111]) cylz(2.55, 26, 31, -100, y);                // 5 mm LEDs
-    box([-119,-115],[88.4,101.6],[6,25.2]);                             // KCD11 rocker 13x19
-    for (p=[[-110,70],[-110,110]]) cylz(1.4, -1, 22, p[0], p[1]);       // self-tap M3 from below
-    box([-91,-89],[70,80],[-1,8]);                                      // cable exit
+    cylz(6.1, 26, 31, CP_BTN[0], CP_BTN[1]);                            // push button
+    for (p=CP_LED) cylz(2.55, 26, 31, p[0], p[1]);                      // 5 mm LEDs
+    for (p=CP_POST) cylz(1.4, -1, 22, p[0], p[1]);                      // self-tap M3 from below
+    box([-87,-85],[66,78],[-1,8]);                                      // cable exit (toward the Nano)
+  }
+}
+
+// =========================================================
+// 13. CABLE MANAGEMENT
+// a) base_cable_clip: clicks into ANY open square of the base grid (no screws).
+//    The wires press in from the top between the 2 lips. Turn it 90 deg before you push it in
+//    to have the channel run the other way.
+CC_W = 8;  CC_H = 7;  CC_GAP = 4;    // channel inside width, height, opening between the lips
+module base_cable_clip(cx=0, cy=0) {
+  top = 10;  hw = CC_W/2 + 1.6;
+  translate([cx,cy,0]) {
+    box([-7,7],[-hw,hw],[top-2,top]);                                   // plate over the square
+    for (sx=[-1,1]) box(sx>0?[8,12]:[-12,-8],[-4,4],[0,top]);           // feet on the 2 bars
+    for (sx=[-1,1]) box(sx>0?[7,12]:[-12,-7],[-4,4],[top-2,top]);
+    base_hook(0,  7.5,  90, top, 6, barb=0.6);
+    base_hook(0, -7.5, -90, top, 6, barb=0.6);
+    for (sy=[-1,1]) {                                                   // channel walls along X + lips
+      box([-7,7], sy>0?[CC_W/2,hw]:[-hw,-CC_W/2], [top, top+CC_H+1.6]);
+      hull() {
+        box([-7,7], sy>0?[CC_GAP/2,hw]:[-hw,-CC_GAP/2], [top+CC_H, top+CC_H+1.6]);
+        box([-7,7], sy>0?[CC_W/2,hw]:[-hw,-CC_W/2], [top+CC_H-2, top+CC_H+1.6]);
+      }
+    }
+  }
+}
+// b) tube_cable_clip: snaps onto a 10 mm tube BELOW the carriage (z < 130) and holds the wires
+//    that go up to the carriage. Use 2: one low, one high; the wires make a loose loop above the top one.
+//    ang = direction the channel points (the open side of the C points the other way).
+module tube_cable_clip(r=R1, z=110, ang=-90) {
+  h = 8;
+  translate([r[0],r[1],z]) rotate([0,0,ang]) difference() {
+    union() {
+      cylz(7, 0, h);                                                    // C ring
+      box([5,15.6],[-4.6,4.6],[0,h]);                                   // channel block
+    }
+    cylz(ROD_D/2 + 0.05, -1, h+1);                                      // tube (10 mm)
+    translate([0,0,-1]) linear_extrude(h+2)                             // C opening 8.5 mm (tube 10): snaps on
+      polygon([[0,-4.25],[-5.5,-4.25],[-7.5,-5.6],[-7.5,5.6],[-5.5,4.25],[0,4.25]]);
+    translate([0,0,-1]) box([8,14],[-3,3],[0,h+2]);                     // wire channel 6 x 6
+    translate([0,0,-1]) box([13,16],[-1.5,1.5],[0,h+2]);                // 3 mm slot to press wires in
   }
 }
 
@@ -439,6 +483,8 @@ if (PART=="control_panel")     control_panel();
 if (PART=="battery_cradle")    battery_cradle();
 if (PART=="nano_cradle")       nano_cradle();
 if (PART=="nock_plate")        nock_plate();
+if (PART=="base_cable_clip")   base_cable_clip(-60, 80);     // example spot; fits any open square
+if (PART=="tube_cable_clip")   tube_cable_clip(R1, 110, -90); // right tube (away from the rack), channel outward (-Y)
 if (PART=="all") {
   for (r=[0:90:270]) rotate(r) base_quarter();
   tower_foot(); tower_top(); rack_segment(0); rack_segment(1); rack_splice();

@@ -200,14 +200,14 @@
    "qty": 1,
    "material": "PLA",
    "size_mm": [
-    28.0,
-    54.0,
+    34.0,
+    42.0,
     30.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 11.7,
-   "est_g_each": 14.5,
+   "solid_cm3": 11.5,
+   "est_g_each": 14.2,
    "note": "Top face on the bed."
   },
   {
@@ -241,6 +241,36 @@
    "note": "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."
   },
   {
+   "part": "base_cable_clip",
+   "qty": 4,
+   "material": "PLA",
+   "size_mm": [
+    24.0,
+    16.2,
+    21.6
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 1.8,
+   "est_g_each": 2.2,
+   "note": "Upside down (lips on the bed, hooks pointing up). Clicks into any open square of the base."
+  },
+  {
+   "part": "tube_cable_clip",
+   "qty": 2,
+   "material": "PETG",
+   "size_mm": [
+    14.0,
+    21.1,
+    8.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 0.8,
+   "est_g_each": 1.0,
+   "note": "Flat as it is. PETG flexes better for the snap (PLA works too). Snaps onto a tube below the carriage."
+  },
+  {
    "part": "nock_plate",
    "qty": 1,
    "material": "PLA",
@@ -256,5 +286,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 458
+ "total_g": 469
 }

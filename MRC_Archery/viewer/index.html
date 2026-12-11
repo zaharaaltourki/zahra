@@ -116,8 +116,8 @@ const LEVEL=25;                       // lift at which the arrow is level with t
 
 // ---------- part list + weights ----------
 const NOT_ON_ROBOT=['rack_test','nock_plate'];
-const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
-const bought=[['2 × 10 mm aluminium tube, 410 mm (worst case, weigh yours)',130],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, LEDs, buzzer, switch, buck',20],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
+const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel (button + 2 LEDs)',base_cable_clip:'Base cable clip',tube_cable_clip:'Tube cable clip',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
+const bought=[['2 × 10 mm aluminium tube, 410 mm (worst case, weigh yours)',130],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, 2 LEDs, buzzer, buck',18],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
 function renderWeights(printed){
  const b=bought.reduce((s,p)=>s+p[1],0),tot=Math.round(printed+b);
  $('total').textContent=tot+' g';
@@ -213,8 +213,9 @@ tag('2S LiPo 7.4 V',lipo,0,6,0);
 box(Rf,[92,114],[-62,-45],[3,6],mat.pcbBlu);box(Rf,[98,105],[-57,-50],[6,10],mat.black);
 const sw=box(Rf,[-82,-62],[-18.4,-12],[118,128.2],mat.black);rod(Rf,[-80,-15,128],[-70,-15,133],.6,mat.steel);
 tag('Home limit switch',sw,0,0,0);
-cz(Rf,6,30,35,-104,76,mat.red);
-const leds=[90,97,104,111].map(y=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.ledOff);m.position.set(-100,y,31);Rf.add(m);return m});
+cz(Rf,6,30,35,-97,76,mat.red);
+const leds=[97,88].map(y=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.ledOff);m.position.set(-97,y,31);Rf.add(m);return m});
+const LED_PAT=[[1,0],[0,1],[1,1],[1,1]];   // shot 1..4 (shot 4 blinks on the robot)
 [[88,a+85],[88,a-85]].forEach(([x,z])=>cy(lift,1.5,-10,10,x,z,mat.steel,10));
 // band
 const TOP=[88,0,a+85],BOT=[88,0,a-85],AP1=[-2.6,0,a+9.5],AP2=[-2.6,0,a+4.5];   // band wraps the latch blade's back face
@@ -247,6 +248,8 @@ const STL=[
  ['control_panel',Rf,mat.pla,'START / STOP + shot LEDs',[0,0,0]],
  ['battery_cradle',Rf,mat.pla,'',null],
  ['nano_cradle',Rf,mat.pla,'',null],
+ ['base_cable_clip',Rf,mat.pla,'Cable clips (snap in, no screws)',[0,0,0]],
+ ['tube_cable_clip',Rf,mat.petg,'',null],
  ['carriage',lift,mat.petg,'Carriage (70 mm bushings)',[0,0,0]],
  ['boom',lift,mat.petg,'Boom with arrow groove',[0,0,0]],
  ['latch_arm',latchG,mat.gear,'Latch arm (trigger)',[0,0,0]],
@@ -257,7 +260,7 @@ let loaded=0;
 function loadMesh(n,ok,bad){fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
  const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));ok(geo)}).catch(bad)}
-const LABEL_AT={base_quarter:[60,-90,-2],tower_foot:[-73,-17,70],tower_top:[-98,0,416],rack_bottom:[-100,41,300],control_panel:[-104,92,30],carriage:[-62,-20,CB+50],boom:[40,-8,a-8],latch_arm:[16,-4,a+7],bow:[104,-4,a+40],sensor_holder:[90,60,a-8]};
+const LABEL_AT={base_quarter:[60,-90,-2],tower_foot:[-73,-17,70],tower_top:[-98,0,416],rack_bottom:[-100,41,300],control_panel:[-100,100,30],base_cable_clip:[-60,80,20],carriage:[-62,-20,CB+50],boom:[40,-8,a-8],latch_arm:[16,-4,a+7],bow:[104,-4,a+40],sensor_holder:[90,60,a-8]};
 STL.forEach(([n,parent,m,label])=>{
  loadMesh(n,geo=>{
   geo.computeVertexNormals();
@@ -302,7 +305,7 @@ function drawGhost(){if(ghost)scene.remove(ghost);const {t,lift:lh}=liftFor(DIST
  ghost=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xe5383b,dashSize:12,gapSize:10}));ghost.computeLineDistances();scene.add(ghost)}
 function hud(s){$('hudShot').textContent=`Shot ${st.shot+1} · target ${NAMES[st.shot]}`;$('hudH').textContent='+'+st.h.toFixed(1)+' mm';$('hudState').textContent=s}
 function selectShot(i){if(st.fly||loaded<STL.length)return;st.shot=i;[0,1,2,3].forEach(k=>$('s'+k).setAttribute('aria-pressed',k===i));
- leds.forEach((m,k)=>m.material=k===i?mat.ledOn:mat.ledOff);loadArrow();setBand(true);
+ leds.forEach((m,k)=>m.material=LED_PAT[i][k]?mat.ledOn:mat.ledOff);loadArrow();setBand(true);
  const goal=liftFor(DIST[i]).lift;st.queue=goal<st.h?[goal-2,goal]:[goal];
  st.tgtX=LINE_X+DIST[i];st.busy=true;$('fire').disabled=true;ping.t=0;ping.h=st.h;
  hud(`Sonar reads ${DIST[i]/10+16} cm → ${NAMES[i]} target. `+(goal<st.h?'Lowering, overshoot 2 mm, then up…':'Raising bow…'));drawGhost()}

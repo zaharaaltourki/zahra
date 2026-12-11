@@ -91,9 +91,9 @@ Precision from printed parts comes from three tricks:
 | Micro limit switch | 1 | 3 | Sensor 2, home (bottom) |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
 | 10 mm **aluminium tube**, cut from 520 to **410 mm** | 2 | 35–130 | The 2 guide rods. Must be straight! Weigh one: the weight depends on the wall (0.5 mm wall ≈ 17 g, 5 mm hole ≈ 65 g per 410 mm). |
-| 2S LiPo 7.4 V ~1000 mAh + switch (or a slim 5 V power bank) | 1 | 60 | LOW in the base |
+| 2S LiPo 7.4 V ~1000 mAh with a plug (unplug = off; or a slim 5 V power bank) | 1 | 60 | LOW in the base |
 | Buck converter 7.4 → 5 V, ≥ 2 A + 470 µF capacitor | 1 | 6 | Powers Nano, stepper, servo. Not needed with a power bank. |
-| 4 LEDs + resistors, buzzer | | 5 | Show which shot is next |
+| 2 LEDs + 2 × 220 Ω, buzzer | | 4 | Show which shot is next (LED code below) |
 | M3 screws/nuts, wires | | 50 | |
 | 3D-printed parts | | ~420 | See section 3: real STL files, weights from the models |
 | Rubber bands #32/#33 (~3 mm) | 1 pack | | All from the SAME pack |
@@ -131,12 +131,14 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `latch_arm.stl` | 1 | PETG | 24 × 12 × 14 | 1.2 | On its side (drop-bar face down). 100 % infill. |
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
 | `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. |
-| `control_panel.stl` | 1 | PLA | 28 × 54 × 30 | 14.5 | Top face on the bed. |
+| `control_panel.stl` | 1 | PLA | 34 × 42 × 30 | 14.2 | Top face on the bed. Push button + 2 LEDs, 2 × M3 × 12 from under the base. |
 | `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
+| `base_cable_clip.stl` | 4 | PLA | 24 × 16 × 22 | 2.2 | Upside down (lips on the bed). Clicks into any open square of the base; wires press in between the lips. |
+| `tube_cable_clip.stl` | 2 | PETG | 14 × 21 × 8 | 1.0 | Flat. Snaps onto the right tube (away from the rack) below 130 mm (the carriage comes down to 135) and holds the wire bundle going up to the carriage. |
 | `nock_plate.stl` | 1 | PLA | 46 × 16 × 11 | 3.2 | 10 arrow nocks. 0.12 mm layers. |
 
-Printed parts on the robot: about **452 g**. Plus bought parts without the tubes (~210 g) and the 2 tubes (35–130 g) = **695–790 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
+Printed parts on the robot: about **460 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes (35–130 g) = **703–798 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
 ### Print settings
 | Part group | Layer | Walls | Infill |
@@ -208,9 +210,9 @@ Everything is 5 V, so all parts plug in directly. The Nano has no Wi-Fi/Bluetoot
 | D10 | HC-SR04 TRIG |
 | D11 | HC-SR04 ECHO (direct, no divider needed) |
 | D12 | Buzzer + (buzzer − to GND) |
-| A0, A1, A2, A3 | LEDs for shot 1 to 4 (each through 220 Ω to GND) |
+| A0, A1 | LED 1, LED 2 (each through 220 Ω to GND) |
 | 5V pin | Buck converter 5 V out (also feeds ULN2003 +, servo +, HC-SR04 VCC) |
-| GND | **All grounds together**: buck −, ULN2003 −, servo −, sensor GND, switch, button |
+| GND | **All grounds together**: buck −, ULN2003 −, servo −, sensor GND, home switch, button |
 
 Power notes:
 * Feed the servo and the ULN2003 **directly from the buck converter's 5 V**, not through the Nano's 5V pin, so motor current doesn't pass through the board. Just connect the Nano's 5V pin to the same buck 5 V.
@@ -218,9 +220,9 @@ Power notes:
 * **Unplug the battery while USB is connected** for uploading (or use a diode), so two 5 V sources don't fight.
 * Arduino IDE: Board "Arduino Nano". If upload fails, choose Processor "ATmega328P (Old Bootloader)" (common on clone Nanos with a CH340 USB chip, which may need the CH340 driver on your laptop).
 
-**Moving wires:** the ULN2003 board rides on the carriage's right-hand side plate (2 cable ties), next to its motor, so the motor's own 24 cm lead reaches at every height. Only jumper wires go down to the base: ULN IN1–IN4 + power (6), servo (3) and HC-SR04 (4), each about 45 cm. Tie them into one bundle on the carriage and leave a loose loop down to the base; run the carriage from 0 to 180 mm and check nothing pulls or touches the rack.
+**Moving wires:** the ULN2003 board rides on the carriage's right-hand side plate (2 cable ties), next to its motor, so the motor's own 24 cm lead reaches at every height. Only jumper wires go down to the base: ULN IN1–IN4 + power (6), servo (3) and HC-SR04 (4), each about 45 cm. Tie them into one bundle on the carriage's right side, press it into the 2 **tube cable clips** on the right tube (about 40 and 110 mm high) and leave a loose loop between the carriage and the top clip. From the bottom clip, run the bundle to the Nano through **base cable clips**. Run the carriage from 0 to 180 mm and check nothing pulls or touches the rack.
 
-**Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, or if the slow approach misses it, the motor stops, all 4 LEDs light, it beeps 5 times and the robot refuses to move or shoot until it homes correctly.
+**Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, or if the slow approach misses it, the motor stops, the 2 LEDs blink in turn, it beeps 5 times and the robot refuses to move or shoot until it homes correctly.
 
 **Trigger angles:** `SERVO_LOCK_DEG = 90` (latch points at the target), `SERVO_FIRE_DEG = 45`. The band lets go at about 20°; the rest is margin. If your servo swings the latch to the right instead of the left, use 135. Don't go past 50° from LOCK: at 60° the arm touches the cradle.
 
@@ -228,7 +230,9 @@ Power notes:
 
 ## 6. How the robot runs a shot
 
-1. Power on → robot **homes** (carriage down to the switch). LED 1 = next shot.
+1. Power on → robot **homes** (carriage down to the switch). LED 1 on = next shot is shot 1.
+
+   **LED code (next shot):** LED 1 = shot 1 · LED 2 = shot 2 · both on = shot 3 · both blinking = shot 4 · blinking in turn = homing failed. There is no power switch: plug in the LiPo to switch on, unplug it to switch off.
 2. Technician loads the arrow, hooks the band in the latch, presses **START**, and steps back **behind** the robot (keep out of the sensor's view).
 3. **5 s countdown** with beeps. Press START again = **STOP/cancel**.
 4. The **ultrasonic sensor takes 15 readings** and uses the median. It compares that to the 4 known positions (`EXPECTED_CM`) and picks the closest one, within ±15 cm.

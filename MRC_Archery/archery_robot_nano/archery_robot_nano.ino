@@ -38,7 +38,9 @@ const int PIN_SERVO  = 9;
 const int PIN_TRIG   = 10;   // HC-SR04 TRIG
 const int PIN_ECHO   = 11;   // HC-SR04 ECHO (5 V is fine on the Nano, no divider)
 const int PIN_BUZZER = 12;
-const int PIN_LED[4] = {A0, A1, A2, A3};   // analog pins work as digital outputs
+const int PIN_LED[2] = {A0, A1};   // 2 LEDs (analog pins work as digital outputs)
+// Next shot:  1 = left LED   2 = right LED   3 = both on   4 = both blinking
+// Error (homing failed): the 2 LEDs blink in turn
 
 // ---------------- MECHANICS ----------------
 // 28BYJ-48 in half-step mode: about 4076 steps per output turn.
@@ -97,8 +99,26 @@ void beep(int ms) {
   digitalWrite(PIN_BUZZER, LOW);
 }
 
+const int LED_ERROR = 9;
+int ledMode = 0;                 // 0..3 = next shot, LED_ERROR = homing failed
+
+void updateLeds() {              // called all the time from loop() so blinking works
+  bool ph = (millis() / 250) % 2;
+  bool a = false, b = false;
+  switch (ledMode) {
+    case 0: a = true;  break;
+    case 1: b = true;  break;
+    case 2: a = b = true; break;
+    case 3: a = b = ph;  break;
+    case LED_ERROR: a = ph; b = !ph; break;
+  }
+  digitalWrite(PIN_LED[0], a ? HIGH : LOW);
+  digitalWrite(PIN_LED[1], b ? HIGH : LOW);
+}
+
 void showShot(int idx) {
-  for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], i == idx ? HIGH : LOW);
+  ledMode = idx;
+  updateLeds();
 }
 
 bool buttonDown() { return digitalRead(PIN_BUTTON) == LOW; }
@@ -141,7 +161,7 @@ bool homeFailed(const __FlashStringHelper* why) {
   homed = false;
   Serial.print(F("HOMING FAILED: ")); Serial.println(why);
   Serial.println(F("Fix it, then hold START 2 s to try again."));
-  for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], HIGH);   // all 4 LEDs on = error
+  ledMode = LED_ERROR; updateLeds();                            // LEDs blink in turn = error
   for (int i = 0; i < 5; i++) { beep(80); delay(80); }          // 5 quick beeps
   return false;
 }
@@ -324,7 +344,7 @@ void setup() {
   pinMode(PIN_TRIG, OUTPUT);
   pinMode(PIN_ECHO, INPUT);
   pinMode(PIN_BUZZER, OUTPUT);
-  for (int i = 0; i < 4; i++) pinMode(PIN_LED[i], OUTPUT);
+  for (int i = 0; i < 2; i++) pinMode(PIN_LED[i], OUTPUT);
 
   lift.setMaxSpeed(SPEED_STEPS);
   lift.setAcceleration(ACCEL_STEPS);
@@ -342,6 +362,7 @@ void setup() {
 
 void loop() {
   serialCommands();
+  updateLeds();
 
   if (buttonDown()) {
     unsigned long t0 = millis();

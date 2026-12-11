@@ -104,7 +104,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 </tbody></table></div>
 <p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 4 LEDs + 4 × 220 Ω · buzzer · KCD11 rocker switch · 2S LiPo ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 10 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -171,13 +171,14 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-6" data-step="6">
 <h2><span class="num">6</span>Electronics on the base</h2>
-<ul class="need"><li class="p">battery_cradle</li><li class="p">nano_cradle</li><li class="p">control_panel</li><li>2 × M3 × 12</li><li>Nano, buck, LiPo, button, 4 LEDs, buzzer, rocker</li></ul>
+<ul class="need"><li class="p">battery_cradle</li><li class="p">nano_cradle</li><li class="p">control_panel</li><li>2 × M3 × 12</li><li class="p">base_cable_clip × 4</li><li>Nano, buck, LiPo, button, 2 LEDs, buzzer</li></ul>
 <ol>
 <li><b>Battery cradle</b>, front centre, connector end toward the target: line its 4 hooks up with the base squares and push it straight down until all 4 click. Thread the Velcro strap through its side slots.</li>
 <li><b>Nano cradle</b>, left of centre behind the battery: push it down until its 4 hooks click into the base squares. To take a cradle off again, tip the robot up and press each hook's barb back from under the base. The Nano slides in from the front so its USB port faces the target and stays easy to reach.</li>
-<li><b>Control panel</b>, back left corner. First press the 12 mm button and the 4 LEDs in from inside (LED 1 is the one nearest the button; a drop of glue holds them) and clip the rocker switch into the back wall. Then screw the panel down with 2 × M3 × 12 from under the base into its two posts.</li>
+<li><b>Control panel</b>, back left corner. First fit the 12 mm button through the big hole and tighten its nut from inside. Press the 2 LEDs in from inside (LED 1 is the one farthest from the button, LED 2 is between them; a drop of glue holds them). There is no power switch: the robot turns on when you plug in the LiPo and off when you unplug it. Then screw the panel down with 2 × M3 × 12 from under the base into its two posts.</li>
 <li>Stick the <b>buck converter</b> down at the front right with foam tape. (The ULN2003 does not go on the base: it rides on the carriage, step 7.)</li>
-<li>Wire it all as in the table below. Run wires through the base's square holes and along the underside between the ribs.</li>
+<li>Wire it all as in the table below. The panel's wires leave through the notch at the bottom of its front wall.</li>
+<li><b>Cable clips:</b> click a <b>base cable clip</b> into any free square of the base wherever a bundle needs holding (it fits either way round: turn it 90° to make the channel run the other way). Press the wires down between its lips. Use them for the panel wires to the Nano and the bundle from the tower to the Nano. Wires can still go under the base through the squares if you prefer.</li>
 </ol>
 <div class="scroll"><table class="stack"><thead><tr><th>Nano pin</th><th>Goes to</th></tr></thead><tbody>
 <tr><td>D2</td><td>Button, other leg to GND</td></tr>
@@ -186,11 +187,11 @@ code{font-size:14px;overflow-wrap:anywhere}
 <tr><td>D9</td><td>Servo signal (orange)</td></tr>
 <tr><td>D10 / D11</td><td>HC-SR04 TRIG / ECHO</td></tr>
 <tr><td>D12</td><td>Buzzer +, buzzer − to GND</td></tr>
-<tr><td>A0 to A3</td><td>LEDs 1 to 4, each through 220 Ω to GND</td></tr>
-<tr><td>5V and GND</td><td>Buck 5 V out, which also feeds ULN2003 +, servo + and HC-SR04 VCC. LiPo → rocker → buck in. 470 µF across 5 V and GND near the servo. All grounds together.</td></tr>
+<tr><td>A0 / A1</td><td>LED 1 / LED 2, each through 220 Ω to GND. Next shot: LED 1 = shot 1, LED 2 = shot 2, both on = shot 3, both blinking = shot 4. Blinking in turn = homing failed.</td></tr>
+<tr><td>5V and GND</td><td>Buck 5 V out, which also feeds ULN2003 +, servo + and HC-SR04 VCC. LiPo plug → buck in (unplug the LiPo to switch off). 470 µF across 5 V and GND near the servo. All grounds together.</td></tr>
 </tbody></table></div>
 <p class="warn"><b>Careful:</b> set the buck converter to 5.0 V with the multimeter <b>before</b> anything is connected to its output. Upload <code>archery_robot_nano.ino</code> over USB with the battery unplugged.</p>
-<p class="check"><b>Check:</b> with the motor not plugged in, switch on and hold the home switch down. The buzzer beeps, LED 1 lights and the Serial Monitor (115200) says "Ready".</p>
+<p class="check"><b>Check:</b> with the motor not plugged in, plug in the LiPo and hold the home switch down. The buzzer beeps, LED 1 lights and the Serial Monitor (115200) says "Ready".</p>
 </article>
 
 <article class="step" id="step-7" data-step="7">
@@ -259,12 +260,13 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-12" data-step="12">
 <h2><span class="num">12</span>Fit the ultrasonic sensor</h2>
-<ul class="need"><li class="p">sensor_holder</li><li>HC-SR04</li><li>2 × M3 × 12 screw</li><li>4 jumper wires, about 45 cm</li></ul>
+<ul class="need"><li class="p">sensor_holder</li><li class="p">tube_cable_clip × 2</li><li>HC-SR04</li><li>2 × M3 × 12 screw</li><li>4 jumper wires, about 45 cm</li></ul>
 <ol>
 <li>Plug the 4 jumper wires onto the HC-SR04's pins first.</li>
 <li>Push the board into the holder <b>from the back</b>: the two round transducers go forward through the holes into the short horns, pins pointing down through the slot in the bottom wall. Push until the 4 clip fingers (2 on top, 2 underneath) click behind the board. To take it out, lift the two top fingers and pull it back.</li>
 <li>Hold the holder against the left side of the beam and drive 2 × M3 × 12 through the holder (heads in its pocket) into the beam's left rail. They cut their own thread; stop when snug. Don't use longer screws: they would poke into the band slot.</li>
-<li>Bundle the 4 sensor wires with the servo and motor wires, tie the bundle to the carriage, and leave a loose loop down to the base so the carriage can travel its full 18 cm.</li>
+<li>Bundle the 4 sensor wires with the servo and motor wires and tie the bundle to the carriage.</li>
+<li><b>Tube cable clips:</b> snap one onto the <b>right</b> tube (the one away from the rack, so no wire can reach the gear) at about 40 mm high and one at about 110 mm (always below 130 mm: the carriage comes down to 135). Push the open side of the C onto the tube, channel facing out to the right. Press the bundle into both channels through their slots. Leave a loose loop between the carriage and the top clip so the carriage can travel its full 18 cm; from the bottom clip the wires go to a base cable clip and on to the Nano.</li>
 </ol>
 <p class="check"><b>Check:</b> stand the target 80 cm past the black line and send <code>d</code>: it should read about 96 cm and say "80 cm". Then run <code>h 180</code> / <code>h 0</code> again; no wire may snag.</p>
 </article>
@@ -353,14 +355,15 @@ const IT=[
  {s:5,g:'s',mesh:'rack_splice',m:'petg',off:[-50,0,220],t:'Splice plate + 4 × M3 × 12',at:[-117,41,275]},
  {s:6,g:'s',mesh:'battery_cradle',m:'pla',off:[0,0,50],t:'Battery cradle',at:[50,-21,12]},
  {s:6,g:'s',mesh:'nano_cradle',m:'pla',off:[0,0,50],t:'Nano cradle',at:[-26,65,10]},
- {s:6,g:'s',mesh:'control_panel',m:'pla',off:[0,0,60],t:'Control panel',at:[-104,118,28]},
+ {s:6,g:'s',mesh:'control_panel',m:'pla',off:[0,0,60],t:'Control panel',at:[-100,104,28]},
+ {s:6,g:'s',mesh:'base_cable_clip',m:'pla',off:[0,0,40],t:'Base cable clip (× 4)',at:[-60,80,20]},
  {s:6,g:'s',off:[0,0,50],b:p=>{box(p,[13,87],[-18,18],[2,20],mat.lipo);box(p,[87,93],[-5,5],[6,14],mat.yellow);
    box(p,[-50,-6.8],[44.5,63],[8,9.6],mat.pcbNano);box(p,[-6,0],[50,57],[9.6,12],mat.steel);
    box(p,[92,114],[-62,-45],[3,6],mat.pcbBlu);
-   const btn=new THREE.Mesh(new THREE.CylinderGeometry(6,6,5,20),mat.red);btn.rotation.x=Math.PI/2;btn.position.set(-104,76,32.5);p.add(btn);
-   [90,97,104,111].forEach(y=>{const l=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.led);l.position.set(-100,y,31);p.add(l)});
+   const btn=new THREE.Mesh(new THREE.CylinderGeometry(6,6,5,20),mat.red);btn.rotation.x=Math.PI/2;btn.position.set(-97,76,32.5);p.add(btn);
+   [97,88].forEach(y=>{const l=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.led);l.position.set(-97,y,31);p.add(l)});
    [[30,10],[30,-10],[70,10],[70,-10],[-30,50],[-10,50]].forEach(([x,y])=>bolt(p,[x,y,2.2],[x,y,-4]));
-   [[-110,70],[-110,110]].forEach(([x,y])=>bolt(p,[x,y,-3.5],[x,y,11]));},t:'Nano, LiPo, buck',at:[100,-62,6]},
+   [[-110,70],[-110,90]].forEach(([x,y])=>bolt(p,[x,y,-3.5],[x,y,11]));},t:'Nano, LiPo, buck',at:[100,-62,6]},
  {s:7,g:'l',mesh:'carriage',m:'petg',off:[60,0,0],t:'Carriage',at:[-62,-25,CB+50]},
  {s:7,g:'l',mesh:'pinion',m:'petg',off:[-60,0,0],t:'Pinion',at:[-95,40,CB+35]},
  {s:7,g:'l',off:[0,70,0],b:p=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(14,14,19,32),mat.motor);c.position.set(PX+8,60.5,CB+35);sh(c);p.add(c);
@@ -380,6 +383,7 @@ const IT=[
  {s:11,g:'l',mesh:'bow',m:'petg',off:[90,0,0],t:'Bow',at:[104,-4,a+40]},
  {s:11,g:'l',off:[90,0,0],b:p=>{[a-24,a-12].forEach(z=>bolt(p,[112.5,-11.5,z],[80,-11.5,z]));[a+85,a-85].forEach(z=>bolt(p,[88,-12.5,z],[88,13,z]));
    seg(p,[88,0,a+85],[-2.6,0,a+9.5],1.6,mat.band,8);seg(p,[-2.6,0,a+9.5],[-2.6,0,a+4.5],1.6,mat.band,8);seg(p,[-2.6,0,a+4.5],[88,0,a-85],1.6,mat.band,8);},t:'Band + 4 bolts',at:[45,0,a+40]},
+ {s:12,g:'s',mesh:'tube_cable_clip',m:'petg',off:[0,-50,0],t:'Tube clip × 2',at:[-90,-34,118]},
  {s:12,g:'l',mesh:'sensor_holder',m:'pla',off:[0,80,0],t:'Sensor holder',at:[60,86,a+8]},
  {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64.4,66],[40.5,85.5],[a-18,a+2],mat.pcbBlu);[50,76].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
    [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
