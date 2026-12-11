@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archery robot 3D</title>
+<meta name="claude:search" content="Interactive 3D model of a vertical-lift archery robot for a robotics competition, built from real component sizes: NEMA17 stepper, T8 lead screw, MGN9 rail, MG90S servo, ESP32 and a rubber-band bow. Orbit the model, pick a target distance and watch the bow rise and fire in slow motion. Includes a rules check and a weight budget, like a CAD viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#0c1116,#eef2f5);--soft:light-dark(#5a6570,#9aa7b3);--line:light-dark(#e3e7ea,#232b34);--sky:light-dark(#f2f4f5,#151b22);--blue:#00a8e8;--red:#e5383b;--panel:light-dark(rgba(255,255,255,.92),rgba(14,18,24,.9))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Montserrat,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+header{background:var(--blue);color:#04121c}
+header p{margin:10px 0 0;max-width:62ch;font-size:17px}
+#stage{position:relative;height:min(72vh,680px);min-height:420px;background:var(--sky)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;transform:translate(8px,-50%);padding:2px 7px;border-radius:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.lb::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--red)}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar .grp{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);padding:6px;border-radius:10px;border:1px solid var(--line)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.fire{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#hud{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;max-width:300px}
+#hud b{font-size:22px;font-family:Montserrat,Inter,sans-serif}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,56px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .v{font-weight:600;text-align:right}
+.ok{color:light-dark(#0b7a3b,#4ade80)}
+.tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tr i{display:block;height:100%;background:var(--blue)}
+.big{font-family:Montserrat,Inter,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Vertical-lift archery robot</h1>
+<p>Every part at its real size, standing on the MRC mat. Pick a distance and the bow rises to the height from the code, then fires. Drag to orbit, scroll or pinch to zoom.</p>
+</div></header>
+
+<section id="stage">
+<div id="loading">Loading 3D engine…</div>
+<canvas id="cv" aria-label="3D model of the archery robot"></canvas>
+<div id="labels"></div>
+<div id="hud"><span id="hudShot">Shot 1 · target 40 cm</span><br><b id="hudH">+37.0 mm</b> bow lift<br><span id="hudState">Loaded, ready to fire</span></div>
+<div id="bar">
+ <div class="grp" role="group" aria-label="Distance">
+  <button id="s0" aria-pressed="true">40 cm</button><button id="s1" aria-pressed="false">80 cm</button><button id="s2" aria-pressed="false">120 cm</button><button id="s3" aria-pressed="false">160 cm</button>
+ </div>
+ <div class="grp"><button id="fire" class="fire">Fire</button></div>
+ <div class="grp" role="group" aria-label="View">
+  <button id="vRobot" aria-pressed="true">Robot</button><button id="vSide" aria-pressed="false">Side</button><button id="vField" aria-pressed="false">Field</button><button id="vLab" aria-pressed="true">Labels</button>
+ </div>
+</div>
+</section>
+
+<section class="band"><div class="wrap cols">
+<div>
+ <h2>Within the rules</h2>
+ <div id="rules"></div>
+ <div class="legend-row"><span><span class="sw" style="background:#16b5c9"></span>3D-printed PETG</span><span><span class="sw" style="background:#4a4f57"></span>3D-printed PLA base, 4 quarters</span><span><span class="sw" style="background:#b06a2c"></span>Rubber band</span></div>
+</div>
+<div>
+ <h2>Weight budget</h2>
+ <div><span class="big" id="total"></span> <span class="note">of 800 g allowed</span></div>
+ <div id="parts"></div>
+</div>
+</div>
+<div class="wrap"><p class="note">Bought parts use their datasheet sizes (NEMA17 pancake 42.3 × 42.3 × 23 mm, MGN9 rail, T8 lead screw with 8 mm lead, MG90S 22.8 × 12.2 mm, ESP32 DevKit 51 × 28 mm). The printed parts are a proposal to adapt in CAD. Bow lifts use an assumed arrow speed of 12 m/s and an assumed 15 cm from release point to black line. Measure both on your own robot and mat. The flight is shown in slow motion (× 15).</p></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DIST=[400,800,1200,1600], NAMES=['40 cm','80 cm','120 cm','160 cm'];
+const ROBOT={x:210,y:105,z:570};      // robot base top, world mm
+const LINE_X=450;                     // black line of the blue frame
+const A0=215;                         // arrow height above base at home
+const V=12000, G=9810, SLOW=15;       // mm/s, mm/s^2
+
+// ---------- rules + weights ----------
+const parts=[
+ ['NEMA17 pancake stepper (lift)',140],['T8 lead screw 250 mm + brass nut + coupler',104],['MGN9 rail 250 mm + carriage',105],
+ ['Printed parts (base quarters, tower, carriage, bow)',230],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',55],
+ ['MG90S servo (trigger)',14],['ESP32 DevKit',10],['TMC2209 driver + perfboard',12],['Button, LEDs, buzzer, switch, buck',16],['Home limit switch',3]];
+const tot=parts.reduce((s,p)=>s+p[1],0);
+$('total').textContent=tot+' g';
+$('parts').innerHTML=parts.map(p=>`<div class="row"><span>${p[0]}</span><span class="v">${p[1]} g</span><div class="tr"><i style="width:${p[1]/1.4}%"></i></div></div>`).join('')+`<div class="row"><span>Spare margin. Weigh every part!</span><span class="v">${800-tot} g</span></div>`;
+const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','294 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors (button, home switch)','2','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers, cameras, wireless','None','none allowed']];
+$('rules').innerHTML=rules.map(r=>`<div class="row"><span>${r[0]} <span class="note">(${r[2]})</span></span><span class="v ok">${r[1]} ✓</span></div>`).join('');
+
+if(!window.THREE){$('loading').textContent='The 3D engine could not load.';}
+else{
+$('loading').remove();
+const cv=$('cv'), stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,1,30000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;
+
+// theme -> scene background
+const probe=document.createElement('div');probe.style.cssText='position:absolute;width:0;height:0;background:var(--sky)';document.body.appendChild(probe);
+const theme=()=>{scene.background=new THREE.Color(getComputedStyle(probe).backgroundColor)};
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-600,1800,1400);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1500,right:1500,top:1500,bottom:-1500,near:100,far:5000});
+sun.target.position.set(1100,0,570);scene.add(sun,sun.target);
+
+// ---------- helpers ----------
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o));
+const mat={petg:M(0x16b5c9,{roughness:.35}),pla:M(0x4a4f57,{roughness:.7}),steel:M(0xb9c0c8,{metalness:.85,roughness:.3}),alu:M(0xd5d9de,{metalness:.7,roughness:.35}),
+ black:M(0x1c1e22,{roughness:.5}),brass:M(0xc9a03f,{metalness:.8,roughness:.3}),band:M(0xb06a2c,{roughness:.8}),bamboo:M(0xe2c58f,{roughness:.7}),
+ red:M(0xd62828),white:M(0xf7f7f5,{roughness:.9}),pcbBlk:M(0x15171a),pcbPur:M(0x5b2a86),pcbBlu:M(0x1565c0),pcbGrn:M(0x2e7d32),
+ lipo:M(0x2f3e55,{roughness:.4}),yellow:M(0xf2c230),blue:M(0x1b2a6b),ledOff:M(0x2f6b3a,{roughness:.2}),ledOn:M(0x5cff7a,{emissive:0x39ff5a,emissiveIntensity:1.2}),
+ orange:M(0xff6b1a),grey:M(0xd9dde1,{roughness:.9})};
+function box(p,[x0,x1],[y0,y1],[z0,z1],m){const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cylY(p,r,y0,y1,x,z,m,s=28){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,s),m);o.position.set(x,(y0+y1)/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function beam(p,a,b,w,d,m,round){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);
+ const g=round?new THREE.CylinderGeometry(w,w,L,12):new THREE.BoxGeometry(w,L,d);const o=new THREE.Mesh(g,m);
+ o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());o.castShadow=true;p.add(o);return o}
+
+// ---------- field ----------
+const field=new THREE.Group();scene.add(field);
+box(field,[0,2360],[-2,0],[0,1140],mat.white);
+[[[0,2360],[0,50]],[[0,2360],[1090,1140]],[[0,50],[0,1140]],[[2310,2360],[0,1140]]].forEach(([x,z])=>box(field,x,[0,.6],z,mat.black));
+[[[-3,0],[0,1140]],[[2360,2363],[0,1140]],[[-3,2363],[-3,0]],[[-3,2363],[1140,1143]]].forEach(([x,z])=>box(field,x,[0,50],z,mat.grey));
+const bz=[570-525,570+525];
+box(field,[50,450],[0,.8],[bz[0],bz[0]+20],mat.blue);box(field,[50,450],[0,.8],[bz[1]-20,bz[1]],mat.blue);
+box(field,[50,70],[0,.8],bz,mat.blue);box(field,[430,452],[0,.9],bz,mat.black);
+box(field,[60,360],[0,.7],[420,720],mat.red);
+box(field,[85,335],[0,100],[445,695],M(0xc81e1e));
+// distance marks
+DIST.forEach(d=>box(field,[LINE_X+d-3,LINE_X+d+3],[0,.9],[300,340],mat.black));
+
+// target
+const tc=document.createElement('canvas');tc.width=tc.height=1024;const g=tc.getContext('2d');
+const ringCol=['#f5f5f0','#f5f5f0','#222','#222','#2e8bd8','#2e8bd8','#e03131','#e03131','#ffd43b','#ffd43b'];
+for(let i=0;i<10;i++){const r=512*(10-i)/10;g.beginPath();g.arc(512,512,r,0,7);g.fillStyle=ringCol[i];g.fill();g.lineWidth=3;g.strokeStyle=i>=2&&i<4?'#888':'#333';g.stroke()}
+g.beginPath();g.moveTo(497,512);g.lineTo(527,512);g.moveTo(512,497);g.lineTo(512,527);g.strokeStyle='#000';g.stroke();
+const tex=new THREE.CanvasTexture(tc);tex.encoding=THREE.sRGBEncoding;
+const target=new THREE.Group();scene.add(target);
+const disk=new THREE.Mesh(new THREE.CylinderGeometry(200,200,30,72),[mat.white,M(0xffffff,{map:tex,roughness:.9}),mat.white]);
+disk.rotation.z=Math.PI/2;disk.position.set(15,350,0);disk.castShadow=true;target.add(disk);
+box(target,[20,40],[0,160],[-60,-40],mat.pla);box(target,[20,40],[0,160],[40,60],mat.pla);box(target,[0,120],[0,10],[-90,90],mat.pla);
+target.position.set(LINE_X+DIST[0],0,570);
+
+// ---------- robot ----------
+const robot=new THREE.Group();robot.position.set(ROBOT.x,ROBOT.y,ROBOT.z);scene.add(robot);
+const L=[];const tag=(t,o,dx=0,dy=0,dz=0)=>L.push({t,o,off:new THREE.Vector3(dx,dy,dz)});
+// base: four printed quarters
+[[-120,-0.5],[0.5,120]].forEach(x=>[[-120,-0.5],[0.5,120]].forEach(z=>box(robot,x,[-5,0],z,mat.pla)));
+// tower column + top cap + motor mount
+box(robot,[-120,-100],[0,420],[-25,25],mat.petg);
+box(robot,[-120,-55],[405,420],[-20,20],mat.petg);
+box(robot,[-100,-52],[0,8],[-26,26],mat.petg);
+beam(robot,[-112,0,-25],[-112,120,-25],4,24,mat.petg);
+// stepper
+const mot=box(robot,[-96.15,-53.85],[8,31],[-21.15,21.15],mat.black);
+box(robot,[-96.2,-53.8],[27,31],[-21.2,21.2],mat.alu);box(robot,[-96.2,-53.8],[8,11],[-21.2,21.2],mat.alu);
+cylY(robot,11,31,33,-75,0,mat.alu);
+tag('NEMA17 pancake stepper',mot,0,0,22);
+const spin=new THREE.Group();spin.position.set(-75,0,0);robot.add(spin);
+cylY(spin,2.5,33,40,0,0,mat.steel);cylY(spin,9.5,38,63,0,0,mat.alu);
+// lead screw with thread texture
+const sc=document.createElement('canvas');sc.width=64;sc.height=64;const s2=sc.getContext('2d');s2.fillStyle='#c4cad1';s2.fillRect(0,0,64,64);s2.strokeStyle='#7d858e';s2.lineWidth=10;
+for(let k=-64;k<128;k+=32){s2.beginPath();s2.moveTo(0,k);s2.lineTo(64,k+20);s2.stroke()}
+const stex=new THREE.CanvasTexture(sc);stex.wrapS=stex.wrapT=THREE.RepeatWrapping;stex.repeat.set(1,43);
+const screw=cylY(spin,4,58,405,0,0,M(0xffffff,{map:stex,metalness:.7,roughness:.35}),20);
+tag('T8 lead screw',screw,0,90,6);
+cylY(robot,8,398,405,-75,0,mat.brass);
+// rail
+const rail=box(robot,[-100,-93.5],[150,400],[-4.5,4.5],mat.steel);
+tag('MGN9 linear rail',rail,0,90,-6);
+// home switch
+box(robot,[-100,-80],[148,152],[12,28],mat.petg);
+const sw=box(robot,[-82,-70],[152,160],[14,26],mat.black);beam(robot,[-80,160,20],[-72,165,20],.8,0,mat.steel,true);
+tag('Home limit switch',sw,0,0,8);
+
+// lift group (everything that moves with the bow)
+const lift=new THREE.Group();robot.add(lift);
+const a=A0;
+const blk=box(lift,[-100.5,-87],[a-52,a-12],[-10,10],mat.steel);
+box(lift,[-87,-55],[a-50,a-14],[-28,28],mat.petg);
+cylY(lift,11,a-53.5,a-50,-75,0,mat.brass);cylY(lift,5.1,a-68,a-53.5,-75,0,mat.brass);
+tag('Carriage + brass nut',blk,0,-40,-12);
+const boom=box(lift,[-87,112],[a-14,a-2],[-10,10],mat.petg);
+// latch + servo
+const latch=box(lift,[-14,-2],[a-2,a+8],[-6,6],mat.orange);box(lift,[-2,3],[a+4,a+9],[-6,6],mat.orange);
+tag('Release latch',latch,0,10,0);
+const servo=box(lift,[-20,2.8],[a-36.5,a-14],[-6.1,6.1],mat.black);box(lift,[-25,7.8],[a-22,a-19.5],[-6.1,6.1],mat.black);
+box(lift,[-12,-6],[a-30,a-20],[6.1,8.5],mat.white);
+tag('MG90S trigger servo',servo,0,-6,8);
+// bow: riser, bridges, limbs
+box(lift,[96,110],[a-38,a+38],[-26,-8],mat.petg);
+box(lift,[96,110],[a+28,a+38],[-26,10],mat.petg);box(lift,[96,110],[a-38,a-28],[-26,10],mat.petg);
+const TOP=[88,a+85,0],BOT=[88,a-85,0];
+const limb=beam(lift,[103,a+33,0],TOP,8,20,mat.petg);beam(lift,[103,a-33,0],BOT,8,20,mat.petg);
+tag('Vertical bow limbs',limb,0,20,10);
+// band
+let bandObjs=[];const bandG=new THREE.Group();lift.add(bandG);
+function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
+ bandObjs=drawn?[beam(bandG,TOP,[0,a,0],1.6,0,mat.band,true),beam(bandG,[0,a,0],BOT,1.6,0,mat.band,true)]:[beam(bandG,TOP,BOT,1.6,0,mat.band,true)]}
+setBand(true);
+tag('Rubber band (#33)',bandG,44,a+42,0);
+// arrow
+const arrow=new THREE.Group();
+beam(arrow,[0,0,0],[170,0,0],1.5,0,mat.bamboo,true);
+cylY(arrow,3.6,-4,4,0,0,mat.orange).rotation.z=Math.PI/2;arrow.children[1].position.set(4,0,0);
+const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(171,0,0);arrow.add(tip);
+for(let k=0;k<3;k++){const v=new THREE.Mesh(new THREE.BoxGeometry(30,9,.6),mat.red);const q=k*2*Math.PI/3;v.position.set(25,6*Math.cos(q),6*Math.sin(q));v.rotation.x=-q;arrow.add(v)}
+arrow.traverse(o=>{o.castShadow=true});
+const loadArrow=()=>{lift.attach(arrow);arrow.position.set(0,a+.5,0);arrow.rotation.set(0,0,0)};
+lift.add(arrow);loadArrow();
+tag('Arrow 170 mm, round tip',arrow,120,0,0);
+
+// electronics on the base
+const lipo=box(robot,[15,85],[0,18],[-17,17],mat.lipo);box(robot,[85,92],[4,12],[-5,5],mat.yellow);
+box(robot,[30,34],[0,20],[-19,19],mat.petg);box(robot,[66,70],[0,20],[-19,19],mat.petg);
+tag('2S LiPo 7.4 V',lipo,0,0,-18);
+const esp=box(robot,[-45,6],[6,7.6],[38,66],mat.pcbBlk);box(robot,[-12,6],[7.6,10.6],[44,60],mat.steel);box(robot,[-48,-41],[7.6,10],[48,56],mat.steel);
+box(robot,[-45,6],[0,6],[38,41],mat.black);box(robot,[-45,6],[0,6],[63,66],mat.black);
+tag('ESP32 DevKit',esp,0,4,0);
+box(robot,[-50,-10],[3,4.6],[-75,-40],mat.pcbGrn);
+const tmc=box(robot,[-40,-20],[10,11.6],[-66,-51],mat.pcbPur);box(robot,[-35,-26],[11.6,17],[-63,-54],mat.black);
+box(robot,[-40,-20],[4.6,10],[-66,-64],mat.black);box(robot,[-40,-20],[4.6,10],[-53,-51],mat.black);
+cylY(robot,4,4.6,14.6,-15,-48,mat.pcbBlu);
+tag('TMC2209 driver',tmc,0,6,0);
+const buck=box(robot,[40,62],[3,6],[45,62],mat.pcbBlu);box(robot,[46,53],[6,10],[50,57],mat.black);
+tag('Buck 7.4 → 5 V',buck,0,0,0);
+// back panel: start button + LEDs
+const pan=box(robot,[-118,-92],[0,22],[60,112],mat.petg);
+cylY(robot,6,22,28,-105,72,mat.red);
+tag('START / STOP + shot LEDs',pan,0,12,26);
+const leds=[86,94,102,110].map(z=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.ledOff);m.position.set(-105,24,z-2);robot.add(m);return m});
+box(robot,[-118,-98],[0,20],[-110,-90],mat.black);box(robot,[-112,-104],[20,23],[-105,-95],mat.red);
+cylY(robot,6,0,9,-62,95,mat.black);
+// a few wires
+const wire=(p,c)=>{for(let i=0;i<p.length-1;i++)beam(robot,p[i],p[i+1],1,0,M(c),true)};
+wire([[-20,10,-58],[-55,12,-40],[-75,12,-21]],0xd62828);wire([[-20,10,-52],[-52,14,-30],[-72,14,-21]],0x222222);
+wire([[-30,8,-40],[-30,8,38]],0x1e88e5);wire([[-105,8,60],[-60,8,52],[-45,8,52]],0xffb300);
+wire([[85,8,0],[90,8,30],[51,8,45]],0xd62828);
+
+// ---------- labels ----------
+const lbBox=$('labels');
+L.forEach(l=>{l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l.t;lbBox.appendChild(l.el)});
+let showLab=true;
+const tmp=new THREE.Vector3();
+function drawLabels(){const w=cv.clientWidth,h=cv.clientHeight,far=cam.position.distanceTo(ctl.target)>1600;
+ L.forEach(l=>{if(!showLab||far){l.el.style.display='none';return}
+  l.o.updateWorldMatrix(true,false);
+  if(l.o===bandG||l.o===arrow){tmp.copy(l.off);(l.o===arrow?arrow:lift).localToWorld(tmp)}else{l.o.getWorldPosition(tmp);tmp.add(l.off)}
+  tmp.project(cam);
+  if(tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1){l.el.style.display='none';return}
+  l.el.style.display='block';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'})}
+
+// ---------- views ----------
+const views={vRobot:[[215,250,570],[215+600,250+300,570+640]],vSide:[[1120,300,570],[1120,520,570+2700]],vField:[[1180,80,570],[700,1900,570+2300]]};
+const pose={from:null,to:null,t:1};
+function setView(id,instant){['vRobot','vSide','vField'].forEach(k=>$(k).setAttribute('aria-pressed',k===id));
+ const [t,p]=views[id];const to={t:new THREE.Vector3(...t),p:new THREE.Vector3(...p)};
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.target.copy(to.t);cam.position.copy(to.p);pose.t=1;return}
+ pose.from={t:ctl.target.clone(),p:cam.position.clone()};pose.to=to;pose.t=0}
+['vRobot','vSide','vField'].forEach(k=>$(k).addEventListener('click',()=>setView(k)));
+$('vLab').addEventListener('click',()=>{showLab=!showLab;$('vLab').setAttribute('aria-pressed',showLab)});
+
+// ---------- physics & state ----------
+const tipX0=ROBOT.x+174.5;
+function liftFor(d){const D=(LINE_X+d-0)-tipX0,t=D/V;return {lift:30+.5*G*t*t,t}}
+const st={shot:0,h:liftFor(DIST[0]).lift,queue:[],tgtX:LINE_X+DIST[0],busy:false,fly:null};
+let ghost=null;
+function drawGhost(){if(ghost){scene.remove(ghost)}const d=DIST[st.shot],{t}=liftFor(d),pts=[];
+ const y0=ROBOT.y+a+.5+liftFor(d).lift;for(let i=0;i<=40;i++){const tt=t*i/40;pts.push(new THREE.Vector3(tipX0+V*tt,y0-.5*G*tt*tt,ROBOT.z))}
+ ghost=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xe5383b,dashSize:12,gapSize:10}));ghost.computeLineDistances();scene.add(ghost)}
+function hud(state){$('hudShot').textContent=`Shot ${st.shot+1} · target ${NAMES[st.shot]}`;$('hudH').textContent='+'+st.h.toFixed(1)+' mm';$('hudState').textContent=state}
+function selectShot(i){if(st.fly)return;st.shot=i;[0,1,2,3].forEach(k=>$('s'+k).setAttribute('aria-pressed',k===i));
+ leds.forEach((m,k)=>m.material=k===i?mat.ledOn:mat.ledOff);
+ loadArrow();setBand(true);
+ const goal=liftFor(DIST[i]).lift;st.queue=goal<st.h?[goal-2,goal]:[goal];   // anti-backlash: arrive from below
+ st.tgtX=LINE_X+DIST[i];st.busy=true;$('fire').disabled=true;hud(goal<st.h?'Lowering (overshoot 2 mm, then up)…':'Raising bow…');drawGhost()}
+[0,1,2,3].forEach(k=>$('s'+k).addEventListener('click',()=>selectShot(k)));
+$('fire').addEventListener('click',()=>{if(st.busy||st.fly)return;
+ if(arrow.parent!==lift){loadArrow();setBand(true);hud('Reloaded, ready to fire');return}
+ setBand(false);scene.attach(arrow);const p0=arrow.position.clone();
+ st.fly={p0,t:0,T:liftFor(DIST[st.shot]).t};$('fire').disabled=true;hud('Fired!')});
+
+// ---------- loop ----------
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+setView('vRobot',true);selectShot(0);st.h=liftFor(DIST[0]).lift;st.queue=[];st.busy=false;$('fire').disabled=false;hud('Loaded, ready to fire');
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ // lift motion: 25 mm/s real, shown x4
+ if(st.queue.length){const goal=st.queue[0],step=100*dt,dh=goal-st.h;
+  if(Math.abs(dh)<=step){st.h=goal;st.queue.shift()}else st.h+=Math.sign(dh)*step;
+  if(!st.queue.length){st.busy=false;$('fire').disabled=false;hud('Settled. Loaded, ready to fire')}else if(st.queue.length===1&&st.h<st.queue[0])hud('Coming up from below…')}
+ lift.position.y=st.h-30;spin.rotation.y=-(st.h/8)*Math.PI*2;
+ // target slide
+ const tx=target.position.x;target.position.x+= (st.tgtX-tx)*Math.min(1,dt*4);
+ // arrow flight (slow motion)
+ if(st.fly){const f=st.fly;f.t=Math.min(f.T,f.t+dt/SLOW);
+  const ang=Math.atan2(-G*f.t,V),tx=f.p0.x+174.5+V*f.t,ty=f.p0.y-.5*G*f.t*f.t;arrow.rotation.z=ang;arrow.position.set(tx-174.5*Math.cos(ang),ty-174.5*Math.sin(ang),f.p0.z);
+  if(f.t>=f.T){st.fly=null;$('fire').disabled=false;$('fire').textContent='Reload';
+   hud('Hit: 10 points. Press Reload')}}
+ const lbl=(arrow.parent!==lift&&!st.fly)?'Reload':'Fire';if($('fire').textContent!==lbl)$('fire').textContent=lbl;
+ // camera tween
+ if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.6);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;
+  ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
+ ctl.update();R.render(scene,cam);drawLabels();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

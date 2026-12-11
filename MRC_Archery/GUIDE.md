@@ -105,12 +105,12 @@ Other precision choices:
 ## 3. 3D printing on the Bambu A1 mini (bed 180 × 180 × 180 mm)
 
 The 24 × 24 cm base **does not fit** on the bed. Pick one:
-* Print the base in **2 halves** with an overlapping joint and M3 bolts, or
+* Print the base in **4 quarters** (12 × 12 cm each; halves would still be 24 cm long) joined with overlapping tabs and M3 bolts, or
 * Cut the base from **5 mm plywood/acrylic** (lighter and stiffer) and print only the brackets.
 
 | Part | Material | Settings |
 |---|---|---|
-| Base halves / brackets | PLA | 0.2 mm, 3 walls, 20 % gyroid, skeleton/ribbed design |
+| Base quarters / brackets | PLA | 0.2 mm, 3 walls, 20 % gyroid, skeleton/ribbed design |
 | Tower motor mount + bottom bracket | PLA or PETG | 4 walls, 40 % |
 | Carriage + boom with arrow V-groove | PETG preferred | 4 walls, 40 %. Print groove **facing up** for a smooth surface. |
 | Bow riser + limbs (rigid; the band stores the energy) | PETG | 100 % infill, **print lying flat** so layers run along the limb |
