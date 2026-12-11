@@ -182,7 +182,7 @@ module carriage() {
     cyly(4.9, 47, 52, PX, z+PZL);                                      // motor boss
     for (dz=[-17.5,17.5]) cyly(1.7, 47, 52, PX+8, z+PZL+dz);           // motor ears
     box([-96,-77],[33,47.9],[z+PZL-10, z+PZL+10]);                     // pinion + rack clearance
-    for (y=[-20,20]) for (zz=[z+22, z+58]) m3x(-64,-59,y,zz);          // boom bolts
+    for (y=[-16,16]) for (zz=[z+22, z+58]) m3x(-64,-59,y,zz);          // boom bolts (nuts fit inside the side walls)
     for (y=[-8,8,36]) cylx(7,-64,-59,y,z+40);                          // lightening
     for (y=[-8,8]) cylx(5,-64,-59,y,z+14);
     for (y=[-8,8]) cylx(5,-64,-59,y,z+62);
@@ -213,9 +213,9 @@ module boom() {
     cyly(1.7, -9, 1, 3, a-24);                                          // pivot hole
     box([-21,-15],[-6.4,6.4],[a-69.3,a-45.7]);                          // MG90S body
     for (zz=[a-43.75, a-71.25]) cylx(0.9,-21,-15,0,zz);                 // MG90S tab screws (M2)
-    for (y=[-20,20]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
+    for (y=[-16,16]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
     box([-61,-55],[-11,11],[a-52,a-28]);                                // flange lightening
-    for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); translate([82,-11.5,zz]) rotate([0,90,0]) cylinder(r=3.2,h=3,$fn=6); }
+    for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); box([82,85],[-19,-11.5],[zz-2.85,zz+2.85]); translate([82,-11.5,zz]) rotate([0,90,0]) rotate([0,0,30]) cylinder(r=3.3,h=3,$fn=6); }  // nut slides in from -Y
     for (x=[55,63]) cyly(1.7,-9,9,x,a-8);                               // sensor-holder bolts
   }
 }
@@ -227,13 +227,13 @@ module release_lever() {
   difference() {
     union() {
       cyly(4.5, -2.4, 2.4, 3, a-24);                                   // pivot boss
-      box([0,6],[-2.4,2.4],[a-24,a-3.5]);                              // upper arm
-      cyly(3, -2.4, 2.4, 3, a-3.5);                                    // rounded hook top
+      box([0,6],[-2.4,2.4],[a-24,a-8]);                                // upper arm
+      cyly(3, -2.4, 2.4, 3, a-8);                                      // rounded top (top at a-5, below the nock)
       box([0,6],[-2.4,2.4],[a-45,a-24]);                               // tail
       box([0,6],[2.4,7],[a-19,a-15]);                                  // spring lug (+Y side)
     }
     cyly(1.75, -3, 8, 3, a-24);                                        // pivot hole
-    translate([0,0,a-5]) rotate([90,0,0]) cylinder(r=1.1, h=6, center=true);  // band notch
+    translate([0,0,a-9.5]) rotate([90,0,0]) cylinder(r=1.1, h=6, center=true);  // band notch
     cyly(1, 2, 8, 3, a-17);                                            // spring hole
   }
 }
@@ -274,12 +274,12 @@ module sensor_holder() {
       box([58,66],[34,40],[zc-16,zc+16]);                               // rail end / arm join
       for (y=[47,73]) cylx(10.2, 69, 88, y, zc);                        // horns
     }
-    for (x=[55,63]) { cyly(1.7,7,41,x,a-8); }                           // bolts to boom
-    for (x=[55,63]) translate([x,40,a-8]) rotate([90,0,0]) cylinder(r=3.2,h=3,$fn=6);
+    for (x=[55,63]) cyly(1.25,7,15,x,a-8);                              // M3 self-tapping screws from the boom side
     for (y=[47,73]) cylx(8.4, 65, 89, y, zc);                           // transducer holes
     box([63.9,66.1],[40,87],[zc-10.7,zc+10.7]);                         // PCB slot
     box([58.5,64],[40,82],[zc-10.5,zc+10.5]);                           // room for parts
     box([54,64],[14,34],[a-12,a-4]);                                    // lighten arm
+    box([60.5,64.2],[52,88],[zc-17,zc-10.4]);                           // slot: header pins point down through the rail
   }
 }
 

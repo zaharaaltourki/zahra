@@ -148,21 +148,24 @@ Printed parts on the robot: about **420 g**. Plus bought parts (~280 g) = **~700
 
 **Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with an 8 mm drill bit by hand; if loose, change `BORE` (8.35) to 8.25.
 
-### Hardware for the printed parts
-* 3 × 8 mm aluminium tube, cut to 410 mm (file the ends square).
-* M3 bolts + nuts: 8 × 16 mm (base joints), 4 × 25 mm (tower foot), 4 × 12 mm (boom → carriage), 2 × 12 mm (bow → boom), 2 × 10 mm (sensor holder), 1 × 20 mm (lever pivot), 2 × 8 mm (motor ears), plus a few spares. About 25 in total.
-* 2 × M2 × 8 screws for the servo, 2 × M2 × 10 for the home switch.
-* 1 M3 bolt or 3 mm steel pin at each limb tip to hold the band.
-* 1 small spring or rubber band for the release lever's return.
+### Hardware and assembly
+**Step-by-step assembly with a 3D model of every step:** `assembly/index.html` (also published as a page). Short version of the screw list:
 
-### Assembly order
-1. Bolt the 4 base quarters together (ribs down). Bolt the tower foot to the base.
-2. Push the 3 tubes into the foot sockets. Slide the carriage onto the 2 front tubes.
-3. Slide the 2 rack segments onto the 3rd tube (tab into notch), stack them on the foot's rack seat. Put the tower top on all 3 tubes.
-4. Fit the 28BYJ-48 to the carriage's motor plate, press the pinion on its shaft. It should mesh with the rack.
-5. Bolt the boom to the carriage, the bow to the boom, the servo and the lever, then the sensor holder.
-6. Mount the home switch on the switch post so the carriage presses it at the bottom.
-7. Electronics: battery cradle in front, Nano cradle and control panel at the back (section 5).
+| Size | Qty | Used in |
+|---|---|---|
+| M3 × 12 + nut | 12 | Base joints (8), boom to carriage (4) |
+| M3 × 12 screw | 2 | Control panel posts |
+| M3 × 10 + nut | 4 | Tower foot to base |
+| M3 × 8 + nut + washer | 2 | Motor ears |
+| M3 × 8 countersunk + nut | 6 | Battery cradle (4), Nano cradle (2) |
+| M3 × 16 + nyloc | 1 | Release lever pivot |
+| M3 × 25 + nut | 2 | Band pins at the limb tips |
+| M3 × 25 screw | 2 | Sensor holder (self-threading) |
+| M3 × 30 + nut | 2 | Bow to boom (nuts slide into side slots) |
+| M2 × 12 + nut | 2 | Home switch |
+| M3 × 6 set screw | 4 | Optional: lock the tubes |
+
+Order: base → tower foot → home switch → tubes → rack → electronics → carriage with motor → carriage onto the tower (the robot's own homing walks the pinion onto the rack) → tower top → boom → servo + lever → bow + band → sensor → arrow.
 
 ### Other design rules
 * The arrow must sit in the exact **centre of the band** (centre-shot). The bow riser has a window so the arrow passes straight.

@@ -102,7 +102,7 @@
    "fits_bed": true,
    "watertight": true,
    "solid_cm3": 46.1,
-   "est_g_each": 58.5,
+   "est_g_each": 58.6,
    "note": "As modelled: bushings vertical for round holes."
   },
   {
@@ -116,8 +116,8 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 42.8,
-   "est_g_each": 52.2,
+   "solid_cm3": 42.7,
+   "est_g_each": 52.3,
    "note": "Standing on its flange (groove comes out perfect); tree supports under servo plate and cheek."
   },
   {
@@ -126,13 +126,13 @@
    "material": "PETG",
    "size_mm": [
     9.0,
-    44.5,
+    40.0,
     9.4
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 1.4,
-   "est_g_each": 1.7,
+   "solid_cm3": 1.2,
+   "est_g_each": 1.6,
    "note": "Flat. 100 % infill."
   },
   {
@@ -161,8 +161,8 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 15.8,
-   "est_g_each": 19.6,
+   "solid_cm3": 15.4,
+   "est_g_each": 19.2,
    "note": "On its back, horns pointing up; supports only under the arm."
   },
   {
