@@ -177,6 +177,10 @@ module carriage() {
       box([-63,-60],[-29,51],[z,z+70]);                                // front plate
       for (y=[[-23,-21],[21,23]]) box([-86,-63],y,[z,z+70]);           // side walls
       box([-92,-62],[48,51],[z,z+70]);                                 // motor plate
+      // ULN2003 board mount on the right side: the driver rides with its motor,
+      // so the motor's own 24 cm lead reaches at every height.
+      box([-96,-58],[-31,-28.5],[z,z+70]);                             // side plate
+      for (x=[-89,-67]) box([x-1,x+1],[-34,-31],[z+8,z+62]);           // 3 mm standoff ribs
     }
     for (r=[R1,R2]) cylz(BORE/2, z-1, z+71, r[0], r[1]);
     cyly(4.9, 47, 52, PX, z+PZL);                                      // motor boss
@@ -188,6 +192,8 @@ module carriage() {
     for (y=[-8,8]) cylx(5,-64,-59,y,z+62);
     for (zz=[z+12, z+58]) cylx(5,-87,-67,0,zz);
     cyly(9,-60,60,-76,z+35);                                           // window in side walls
+    for (x=[-80,-66]) for (zz=[z+6, z+55]) box([x-1.8,x+1.8],[-32,-28],[zz-1,zz+1]);  // zip-tie slots
+    for (x=[-85,-71]) for (zz=[z+18, z+45]) cyly(3.5,-32,-28,x,zz);    // lightening
   }
 }
 

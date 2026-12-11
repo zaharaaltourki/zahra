@@ -55,6 +55,7 @@ th{font-size:14px;color:var(--soft);font-weight:600}
 td.n{text-align:right;white-space:nowrap}
 code{font-size:14px;overflow-wrap:anywhere}
 .foot{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;color:var(--soft);font-size:14px}
+@media(min-width:901px){#nav{top:84px;bottom:auto}}
 @media(max-width:900px){
  .layout{grid-template-columns:minmax(0,1fr);gap:0}
  #stage{order:0;top:0;height:46vh;margin:0 calc(-1*max(2vw,16px));border-radius:0;z-index:2}
@@ -171,18 +172,18 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-6" data-step="6">
 <h2><span class="num">6</span>Electronics on the base</h2>
-<ul class="need"><li class="p">battery_cradle</li><li class="p">nano_cradle</li><li class="p">control_panel</li><li>6 × M3 × 8 countersunk + nut</li><li>2 × M3 × 12</li><li>Nano, ULN2003, buck, LiPo, button, 4 LEDs, buzzer, rocker</li></ul>
+<ul class="need"><li class="p">battery_cradle</li><li class="p">nano_cradle</li><li class="p">control_panel</li><li>6 × M3 × 8 countersunk + nut</li><li>2 × M3 × 12</li><li>Nano, buck, LiPo, button, 4 LEDs, buzzer, rocker</li></ul>
 <ol>
 <li><b>Battery cradle</b>, front centre, connector end toward the target: 4 countersunk M3 × 8 from inside, nuts under the base. Thread the Velcro strap through its side slots.</li>
 <li><b>Nano cradle</b>, left of centre behind the battery: 2 countersunk M3 × 8. The Nano slides in from the front so its USB port faces the target and stays easy to reach.</li>
 <li><b>Control panel</b>, back left corner. First press the 12 mm button and the 4 LEDs in from inside (LED 1 is the one nearest the button; a drop of glue holds them) and clip the rocker switch into the back wall. Then screw the panel down with 2 × M3 × 12 from under the base into its two posts.</li>
-<li>Stick the <b>ULN2003</b> board (back right) and the <b>buck converter</b> (front right) down with foam tape.</li>
+<li>Stick the <b>buck converter</b> down at the front right with foam tape. (The ULN2003 does not go on the base: it rides on the carriage, step 7.)</li>
 <li>Wire it all as in the table below. Run wires through the base's square holes and along the underside between the ribs.</li>
 </ol>
 <div class="scroll"><table class="stack"><thead><tr><th>Nano pin</th><th>Goes to</th></tr></thead><tbody>
 <tr><td>D2</td><td>Button, other leg to GND</td></tr>
 <tr><td>D3</td><td>Home switch NO, COM to GND</td></tr>
-<tr><td>D4, D5, D6, D7</td><td>ULN2003 IN1, IN2, IN3, IN4</td></tr>
+<tr><td>D4, D5, D6, D7</td><td>ULN2003 IN1, IN2, IN3, IN4 (45 cm wires: the board moves with the carriage)</td></tr>
 <tr><td>D9</td><td>Servo signal (orange)</td></tr>
 <tr><td>D10 / D11</td><td>HC-SR04 TRIG / ECHO</td></tr>
 <tr><td>D12</td><td>Buzzer +, buzzer − to GND</td></tr>
@@ -195,16 +196,17 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-7" data-step="7">
 <h2><span class="num">7</span>Build up the carriage</h2>
-<ul class="need"><li class="p">carriage</li><li class="p">pinion</li><li>28BYJ-48</li><li>2 × M3 × 8 + nut + washer</li><li>8 mm drill bit</li></ul>
+<ul class="need"><li class="p">carriage</li><li class="p">pinion</li><li>28BYJ-48 + ULN2003</li><li>2 × M3 × 8 + nut + washer</li><li>2 small cable ties</li><li>8 mm drill bit</li></ul>
 <p>Do this on the bench; the model shows the carriage held above the tower, ready for step 8.</p>
 <ol>
 <li>Turn the 8 mm drill bit slowly by hand through both long bushings. Try the carriage on a spare piece of tube: it should slide under its own weight with almost no wobble.</li>
 <li>Drop the pinion into the pocket on the rack side of the carriage (the open side next to the motor plate), hub toward the motor plate.</li>
 <li>From outside, push the motor's shaft through the round hole and into the pinion's D-shaped hole, flat to flat. The motor body sits on the left.</li>
 <li>Bolt the motor's two ears with M3 × 8 and washers, nuts inside.</li>
-<li>Extend the motor lead to about 45 cm with jumper wires; it has to follow the carriage 18 cm up.</li>
+<li>Lay the <b>ULN2003</b> board on the two ribs of the carriage's right-hand side plate, components facing out, and strap it with 2 cable ties through the slots above and below it. Plug the motor straight in: its own 24 cm lead reaches because driver and motor always move together. Tie the spare lead to the carriage, clear of the rack.</li>
+<li>Plug 6 jumper wires, about 45 cm, onto IN1 to IN4 and the + and − pins. They run down to the Nano and the buck in one loose loop.</li>
 </ol>
-<p class="check"><b>Check:</b> the pinion turns with the shaft without rubbing the carriage anywhere.</p>
+<p class="check"><b>Check:</b> the pinion turns with the shaft without rubbing the carriage anywhere, and no wire crosses the rack.</p>
 </article>
 
 <article class="step" id="step-8" data-step="8">
@@ -212,7 +214,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <ul class="need"><li class="p">tower_top</li><li>2 × M3 × 6 set screw (optional)</li></ul>
 <p>The pinion can't be pushed down past the rack teeth, and the motor's gearbox is too stiff to turn by hand. So let the robot drive it down: it homes by itself every time it switches on.</p>
 <ol>
-<li>Plug the motor into the ULN2003. Slide the carriage down onto the two guide rods from the top, motor on the left, and hold it so the pinion sits just above the top of the rack.</li>
+<li>Slide the carriage down onto the two guide rods from the top, motor on the left, and hold it so the pinion sits just above the top of the rack.</li>
 <li>Switch on. The robot starts homing and the pinion turns downward. Lower the carriage gently until the teeth catch; the motor walks it down the rack until it presses the home switch.</li>
 <li>If the pinion pushes the carriage <b>up</b> instead, switch off and reverse the motor in the code: change <code>PIN_IN1, PIN_IN3, PIN_IN2, PIN_IN4</code> to <code>PIN_IN4, PIN_IN2, PIN_IN3, PIN_IN1</code>, upload, try again.</li>
 <li>At home the carriage should stop about 7 mm above the switch post. If it stops too high or touches the post, bend the switch lever slightly and switch on again.</li>
@@ -353,17 +355,19 @@ const IT=[
  {s:6,g:'s',mesh:'control_panel',m:'pla',off:[0,0,60],t:'Control panel',at:[-104,118,28]},
  {s:6,g:'s',off:[0,0,50],b:p=>{box(p,[13,87],[-18,18],[2,20],mat.lipo);box(p,[87,93],[-5,5],[6,14],mat.yellow);
    box(p,[-50,-6.8],[44.5,63],[8,9.6],mat.pcbNano);box(p,[-6,0],[50,57],[9.6,12],mat.steel);
-   box(p,[-50,-15],[-80,-48],[3,4.6],mat.pcbGrn);box(p,[-42,-24],[-70,-60],[4.6,8],mat.black);
    box(p,[92,114],[-62,-45],[3,6],mat.pcbBlu);
    const btn=new THREE.Mesh(new THREE.CylinderGeometry(6,6,5,20),mat.red);btn.rotation.x=Math.PI/2;btn.position.set(-104,76,32.5);p.add(btn);
    [90,97,104,111].forEach(y=>{const l=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.led);l.position.set(-100,y,31);p.add(l)});
    [[30,10],[30,-10],[70,10],[70,-10],[-30,50],[-10,50]].forEach(([x,y])=>bolt(p,[x,y,2.2],[x,y,-4]));
-   [[-110,70],[-110,110]].forEach(([x,y])=>bolt(p,[x,y,-3.5],[x,y,11]));},t:'Nano, ULN2003, LiPo, buck',at:[-30,-64,6]},
+   [[-110,70],[-110,110]].forEach(([x,y])=>bolt(p,[x,y,-3.5],[x,y,11]));},t:'Nano, LiPo, buck',at:[100,-62,6]},
  {s:7,g:'l',mesh:'carriage',m:'petg',off:[60,0,0],t:'Carriage',at:[-62,-25,CB+50]},
  {s:7,g:'l',mesh:'pinion',m:'petg',off:[-60,0,0],t:'Pinion',at:[-95,40,CB+35]},
  {s:7,g:'l',off:[0,70,0],b:p=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(14,14,19,32),mat.motor);c.position.set(PX+8,60.5,CB+35);sh(c);p.add(c);
    box(p,[PX+8-14,PX+8-4],[60,70],[CB+18,CB+52],mat.cap);box(p,[PX+5,PX+11],[51,52],[CB+14,CB+56],mat.motor);
    [CB+17.5,CB+52.5].forEach(z=>bolt(p,[PX+8,53.5,z],[PX+8,44,z]));},t:'28BYJ-48 + 2 × M3 × 8',at:[PX+8,70,CB+35]},
+ {s:7,g:'l',off:[0,-70,0],b:p=>{box(p,[-93,-61],[-35.6,-34],[CB+15,CB+50],mat.pcbGrn);box(p,[-86,-66],[-45,-35.6],[CB+24,CB+31],mat.black);
+   box(p,[-90,-80],[-42,-35.6],[CB+38,CB+46],mat.white);[-76,-72,-68,-64].forEach(x=>box(p,[x-.8,x+.8],[-41,-35.6],[CB+44,CB+46],mat.steel));
+   [-80,-66].forEach(x=>{box(p,[x-1.3,x+1.3],[-37,-28],[CB+5.4,CB+6.6],mat.white);box(p,[x-1.3,x+1.3],[-37,-28],[CB+54.4,CB+55.6],mat.white);box(p,[x-1.3,x+1.3],[-37.2,-36],[CB+6,CB+55],mat.white)})},t:'ULN2003 on the side plate, 2 cable ties',at:[-61,-40,CB+42]},
  {s:8,g:'s',mesh:'tower_top',m:'petg',off:[0,0,90],t:'Tower top',at:[-98,0,418]},
  {s:9,g:'l',mesh:'boom',m:'petg',off:[90,0,0],t:'Boom',at:[30,-8,a-8]},
  {s:9,g:'l',off:[90,0,0],b:p=>{for(const y of[-16,16])for(const z of[157,193])bolt(p,[-54,y,z],[-67,y,z])},t:'4 × M3 × 12',at:[-54,-16,157]},
@@ -408,7 +412,7 @@ meshItems.forEach(it=>loadMesh(it.mesh).then(geo=>{
 
 // ---------- cameras per step: [target, camera] in robot mm ----------
 const CAMS=[[[0,0,190],[560,-520,430]],[[0,0,0],[300,-330,300]],[[-90,0,40],[180,-260,230]],[[-75,-15,110],[110,-250,230]],[[-90,0,210],[430,-560,430]],
- [[-100,40,250],[230,360,430]],[[-20,0,10],[290,-300,290]],[[-80,20,360],[230,420,560]],[[-80,0,260],[340,-460,440]],[[-20,0,190],[190,-270,290]],
+ [[-100,40,250],[230,360,430]],[[-20,0,10],[290,-300,290]],[[-80,10,360],[300,-330,560]],[[-80,0,260],[340,-460,440]],[[-20,0,190],[190,-270,290]],
  [[-8,0,185],[80,-190,235]],[[55,0,215],[280,-270,320]],[[70,55,207],[250,240,290]],[[10,0,200],[470,-470,400]]];
 const pose={from:null,to:null,t:1};
 function aim(n,instant){const [t,c]=CAMS[n];const to={t:W(...t),p:W(...c)};
@@ -439,7 +443,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))re
 // the step whose box crosses a reading line (below the sticky model on phones) is the current one
 let lockUntil=0;
 const narrow=matchMedia('(max-width: 900px)');
-function onScroll(){if(performance.now()<lockUntil)return;const y=innerHeight*(narrow.matches?.56:.3);
+function onScroll(){if(performance.now()<lockUntil)return;const y=narrow.matches?innerHeight*.46+70:120;
  let n=0;arts.forEach((el,i)=>{if(el.getBoundingClientRect().top<=y)n=i});setStep(n)}
 addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
 arts.forEach(el=>el.addEventListener('click',()=>{lockUntil=performance.now()+1200;setStep(+el.dataset.step)}));

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band and trigger in 3D</title>
+<meta name="claude:search" content="Animated 3D close-up of an archery robot's rubber band and trigger: how the band is tied to the bow's limb pins, hooked on a printed release lever, held by a servo horn, and released when the servo turns. Step through tying, locking, drawing, loading and firing in slow motion, like an exploded how-it-works diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#0c1116,#eef2f5);--soft:light-dark(#56616c,#9aa7b3);--line:light-dark(#e3e7ea,#252d36);--sky:light-dark(#eef1f3,#151b22);--blue:#00a8e8;--new:#ff7a1a;--panel:light-dark(rgba(255,255,255,.93),rgba(14,18,24,.9));--tint:light-dark(#f4f7f9,#131920)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Montserrat,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(19px,2.2vw,23px);display:flex;gap:12px;align-items:baseline}
+header{background:var(--blue);color:#04121c;padding:clamp(20px,3vw,36px) max(4vw,16px)}
+header .w{max-width:1240px;margin:0 auto}
+header p{margin:10px 0 0;max-width:72ch;font-size:17px}
+.layout{max-width:1300px;margin:0 auto;padding:0 max(2vw,16px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px)}
+#stage{position:sticky;top:12px;height:calc(100vh - 24px);margin-top:12px;border-radius:14px;overflow:hidden;background:var(--sky);order:2}
+#steps{order:1;padding-bottom:45vh}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;transform:translate(8px,-50%);padding:2px 7px;border-radius:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.lb::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--new)}
+#chip{position:absolute;left:12px;top:12px;right:12px;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+#chip b{display:block;font-size:17px}
+#nav{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.fire{background:#e5383b;color:#fff;border-color:#e5383b}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.step{padding:22px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:16px;cursor:pointer}
+.step .num{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--line);font-size:17px}
+.step.on .num{background:var(--new);color:#1b0d00}
+.step p{margin:10px 0 0}
+.check,.warn{padding:10px 14px;border-radius:8px;background:var(--tint);font-size:15px}
+.warn{border-left:4px solid var(--new)}
+code{font-size:14px}
+@media(min-width:901px){#nav{top:84px;bottom:auto}}
+@media(max-width:900px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ #stage{order:0;top:0;height:46vh;margin:0 calc(-1*max(2vw,16px));border-radius:0;z-index:2}
+ .step{scroll-margin-top:48vh}
+ #chip{font-size:13px;padding:6px 10px}#chip b{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>How the band and trigger work</h1>
+<p>The rubber band never touches the servo. It is tied to the two limb tips and hooked on a small printed lever; the servo's horn only blocks that lever's tail. Step through, or press Fire to watch the release in slow motion. The boom is drawn see-through so you can see the lever inside its slot.</p>
+</div></header>
+
+<div class="layout">
+<section id="stage" aria-label="3D close-up of the band and trigger">
+ <div id="loading">Loading 3D engine…</div>
+ <canvas id="cv" aria-label="3D close-up of the bow, band, release lever and servo"></canvas>
+ <div id="labels"></div>
+ <div id="chip"><span id="chipN">Step 1 of 8</span><b id="chipT">Cut the band</b></div>
+ <div id="nav"><button id="prev">Previous</button><button id="next" class="go">Next</button><button id="fire" class="fire">Fire</button><button id="xray" aria-pressed="true">See-through boom</button></div>
+</section>
+
+<main id="steps">
+<article class="step" data-step="0">
+<h2><span class="num">1</span>Cut the band</h2>
+<p>Take one #33 band (3.2 mm wide, under the 4 mm rule) and cut it once, so it becomes one straight strand about 17 to 18 cm long. Use bands from the same pack for every test and on competition day.</p>
+</article>
+
+<article class="step" data-step="1">
+<h2><span class="num">2</span>Tie it to the top limb</h2>
+<p>Each limb tip has a slot with an M3 × 25 bolt across it. Loop one end of the band around the bolt inside the slot and tie a double knot, then push the bolt through and add the nut. The knot sits inside the slot, so it can't slide off the tip.</p>
+</article>
+
+<article class="step" data-step="2">
+<h2><span class="num">3</span>Tie the bottom end</h2>
+<p>Tie the other end the same way at the bottom tip, so the strand is <b>just straight</b> between the tips: not slack, not stretched. Trim the tails to about 5 mm.</p>
+<p class="check"><b>Check:</b> the band runs down the exact middle of the bow, in line with the arrow groove. If it sits to one side, the arrow will fly to that side.</p>
+</article>
+
+<article class="step" data-step="3">
+<h2><span class="num">4</span>Lock the trigger</h2>
+<p>Switch the robot on. The servo goes to its LOCK angle and the horn points straight up, right behind the lever's lower tail. Push the top of the lever forward with a finger: it must not move, because the tail is pressing on the horn.</p>
+</article>
+
+<article class="step" data-step="4">
+<h2><span class="num">5</span>Pull the band back and hook it</h2>
+<p>Pull the middle of the band straight back along the groove and drop it into the notch on the <b>back</b> of the lever's top. The band now pulls the lever forward; the lever can only tip forward if its tail swings back, and the horn is in the way.</p>
+<p class="check"><b>Why it's easy on the servo:</b> the band pulls 14.5 mm above the pivot, the horn holds 21 mm below it, so the servo feels only about 70 % of the band's pull, and that pull pushes straight against the horn, not around the servo's shaft.</p>
+</article>
+
+<article class="step" data-step="5">
+<h2><span class="num">6</span>Load the arrow</h2>
+<p>Lay the shaft in the V-groove and push the nock onto the band, slot vertical. The band crosses the arrow's height just in front of the lever top, so the nock sits on the band, not on the lever.</p>
+<p class="warn"><b>Careful:</b> from now on keep fingers out of the band's path. To unload safely, send <code>f</code> with nothing in front of the bow.</p>
+</article>
+
+<article class="step" data-step="6">
+<h2><span class="num">7</span>Fire</h2>
+<p>The servo turns 60° and the horn swings sideways, clear of the tail. The band pulls the lever top forward and down; the band slides up the lever's back face, off the top, and snaps forward, pushing the arrow out through the bow window. Press <b>Fire</b> to watch it at 1/30 speed.</p>
+<p class="check"><b>Why 60°:</b> at only 30° the horn's edge still overlaps the bottom corner of the tail by about 1 mm and can jam. The code now uses LOCK 90° and FIRE 30°.</p>
+</article>
+
+<article class="step" data-step="7">
+<h2><span class="num">8</span>Reset</h2>
+<p>The small spring between the lever's lug and the hook on the boom stands the lever back up. 0.4 s after firing (the code's <code>delay(400)</code>), the servo returns to LOCK and the horn is behind the tail again. Ready to draw the next shot.</p>
+</article>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const arts=[...document.querySelectorAll('.step')];const LAST=arts.length-1;
+if(!window.THREE||!THREE.OrbitControls){$('loading').textContent='The 3D engine could not load.'}
+else{
+const cv=$('cv'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(32,1,1,5000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;
+const probe=document.createElement('div');probe.style.cssText='position:absolute;width:0;height:0;background:var(--sky)';document.body.appendChild(probe);
+const theme=()=>{scene.background=new THREE.Color(getComputedStyle(probe).backgroundColor)};
+theme();const tmo=new MutationObserver(theme);tmo.observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-200,500,300);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o));
+const mat={petg:M(0x16b5c9,{roughness:.35}),glass:M(0x16b5c9,{roughness:.35,transparent:true,opacity:.28,depthWrite:false}),steel:M(0xb9c0c8,{metalness:.85,roughness:.3}),
+ black:M(0x1c1e22),white:M(0xf4f4f2,{roughness:.8}),band:M(0xb06a2c,{roughness:.8}),bamboo:M(0xe2c58f,{roughness:.7}),nock:M(0xf2c230),lever:M(0xff7a1a,{roughness:.45}),carr:M(0x16b5c9,{roughness:.35,transparent:true,opacity:.18,depthWrite:false})};
+
+// robot frame: X to target, Y left, Z up; a = arrow height
+const Rf=new THREE.Group();Rf.rotation.x=-Math.PI/2;scene.add(Rf);
+const a=215,W=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const box=(p,[x0,x1],[y0,y1],[z0,z1],m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);p.add(o);return o};
+const rod=(r,m,n=12)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,n),m);
+const place=(o,P,Q)=>{const d=Q.clone().sub(P),L=d.length();o.position.copy(P).add(Q).multiplyScalar(.5);o.scale.set(1,Math.max(L,.01),1);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+// STL parts
+const parts={boom:[Rf,'glass'],bow:[Rf,'petg'],carriage:[Rf,'carr']};
+const pivot=new THREE.Group();pivot.position.set(3,0,a-24);Rf.add(pivot);       // lever pivots here (about Y)
+let loaded=0;const need=4;
+const done=()=>{loaded++;$('loading').textContent=`Loading parts ${loaded} of ${need}…`;if(loaded===need)$('loading').remove()};
+function loadMesh(n){return fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));g.computeVertexNormals();return g})}
+const meshes={};
+Object.entries(parts).forEach(([n,[p,m]])=>loadMesh(n).then(g=>{const o=new THREE.Mesh(g,mat[m]);if(m==='glass'||m==='carr')o.renderOrder=2;p.add(o);meshes[n]=o;done()}).catch(()=>{$('loading').textContent='A part could not load.'}));
+loadMesh('release_lever').then(g=>{const o=new THREE.Mesh(g,mat.lever);o.position.set(-3,0,-(a-24));pivot.add(o);done()}).catch(()=>{$('loading').textContent='A part could not load.'});
+
+// servo (body through the plate, shaft along X) and its horn, which turns about X
+box(Rf,[-30,-7.5],[-6.1,6.1],[a-68.9,a-46.1],mat.black);box(Rf,[-16.6,-14.1],[-6.1,6.1],[a-73.75,a-41.25],mat.black);
+const hub=rod(2.4,mat.white);place(hub,V(-7.5,0,a-52),V(-2,0,a-52));Rf.add(hub);
+const horn=new THREE.Group();horn.position.set(-1,0,a-52);Rf.add(horn);box(horn,[-1,1],[-2.5,2.5],[-2,14],mat.white);
+// bolts: lever pivot, limb pins
+const pv=rod(1.5,mat.steel);place(pv,V(3,-9.5,a-24),V(3,5.5,a-24));Rf.add(pv);
+[a+85,a-85].forEach(z=>{const b=rod(1.5,mat.steel);place(b,V(88,-12.5,z),V(88,13,z));Rf.add(b)});
+// spring: lug on the lever (+Y side) to hook on the boom
+const spring=rod(.8,mat.steel,8);Rf.add(spring);const hook=V(-12,6,a-17.5);
+// band: up to 3 straight pieces, plus knots
+const TOP=V(88,0,a+85),BOT=V(88,0,a-85);
+const bandA=rod(1.6,mat.band,8),bandB=rod(1.6,mat.band,8);Rf.add(bandA,bandB);
+const knots=[TOP,BOT].map(P=>{const k=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.band);k.position.copy(P).add(V(0,2.5,0));Rf.add(k);return k});
+// arrow (nock rear at x=0 in its own frame)
+const arrow=new THREE.Group();Rf.add(arrow);
+{const s=rod(1.5,mat.bamboo);place(s,V(2,0,0),V(165,0,0));arrow.add(s);const n=rod(3.2,mat.nock,14);place(n,V(0,0,0),V(11,0,0));arrow.add(n);
+ const t=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);t.position.set(168,0,0);arrow.add(t);}
+
+// labels
+const LB=[['Top limb pin + knot',()=>TOP.clone().add(V(0,0,6)),[1,2]],['Bottom limb pin',()=>BOT.clone(),[2]],['Release lever',()=>pivot.localToWorld(V(-3,0,12)),[3,4,5,6,7],true],
+ ['Servo horn',()=>horn.localToWorld(V(0,0,12)),[3,6,7],true],['Notch: band hooks here',()=>pivot.localToWorld(V(-3,0,14.5)),[4],true],['Pivot bolt',()=>V(3,-9.5,a-24),[3]],
+ ['Spring',()=>V(-5,6,a-17),[7]],['Nock on the band',()=>arrow.localToWorld(V(4,0,0)),[5],true],['Band',()=>bandMid.clone(),[0,4]]];
+const lbBox=$('labels');LB.forEach(l=>{l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l[0];lbBox.appendChild(l.el)});
+let bandMid=V(88,0,a);
+
+// ---------- pose ----------
+// per step: band mode, horn angle (deg), lever angle (deg), arrow
+const POSE=[{band:'loose',horn:0,lev:0,arrow:false},{band:'top',horn:0,lev:0,arrow:false},{band:'straight',horn:0,lev:0,arrow:false},
+ {band:'straight',horn:0,lev:0,arrow:false},{band:'cocked',horn:0,lev:0,arrow:false},{band:'cocked',horn:0,lev:0,arrow:true},
+ {band:'cocked',horn:0,lev:0,arrow:true},{band:'straight',horn:0,lev:0,arrow:false}];
+const CAMS=[[[60,0,a-40],[330,-260,a+150]],[[88,0,a+70],[200,-120,a+150]],[[60,0,a],[300,-300,a+60]],[[0,0,a-35],[-40,-150,a+10]],
+ [[20,0,a-5],[-120,150,a+80]],[[30,0,a],[-110,140,a+90]],[[40,0,a-10],[-70,190,a+110]],[[0,0,a-30],[-60,150,a+40]]];
+const st={horn:0,lev:0,apex:V(88,0,a),mode:'straight',arrowOn:false,arrowX:5,fire:null};
+let cur=-1;
+const toRobot=v=>Rf.worldToLocal(v.clone());
+function setBand(mode,apex){
+ if(mode==='loose'){place(bandA,V(110,40,a-25),V(150,40,a-25));bandB.visible=false;bandA.visible=true;knots.forEach(k=>k.visible=false);bandMid=V(130,40,a-25);return}
+ knots.forEach(k=>k.visible=true);bandA.visible=true;
+ if(mode==='top'){place(bandA,TOP,V(96,0,a+5));bandB.visible=false;knots[1].visible=false;bandMid=V(92,0,a+45);return}
+ if(mode==='straight'){place(bandA,TOP,BOT);bandB.visible=false;bandMid=V(88,0,a+30);return}
+ bandB.visible=true;place(bandA,TOP,apex);place(bandB,apex,BOT);bandMid=TOP.clone().lerp(apex,.45)}
+// where the band crosses arrow height, given the apex: arrow rear sits ~3.8 mm behind it
+const crossX=ap=>ap.x+(TOP.x-ap.x)*((a-ap.z)/(TOP.z-ap.z));
+
+function apply(){
+ horn.rotation.x=-st.horn*Math.PI/180;
+ pivot.rotation.y=st.lev*Math.PI/180;
+ Rf.updateMatrixWorld(true);
+ const lug=toRobot(pivot.localToWorld(V(0,5,7)));place(spring,lug,hook);
+ let ap;
+ if(st.mode==='cocked'){ap=toRobot(pivot.localToWorld(V(-3,0,14.5)))}else ap=st.apex;
+ setBand(st.mode==='released'?'cocked':st.mode,ap);
+ arrow.visible=st.arrowOn;
+ if(st.arrowOn){const x=st.fire&&st.fire.free?st.arrowX:Math.max(crossX(ap)-3.8,st.arrowX);arrow.position.set(x,0,a)}
+}
+
+function setStep(n,instant){n=Math.max(0,Math.min(LAST,n));if(n===cur)return;const prev=cur;cur=n;
+ arts.forEach((el,i)=>el.classList.toggle('on',i===n));
+ $('chipN').textContent=`Step ${n+1} of ${LAST+1}`;$('chipT').textContent=arts[n].querySelector('h2').textContent.replace(/^\d+/,'');
+ $('prev').disabled=n===0;$('next').disabled=n===LAST;
+ st.fire=null;const P=POSE[n];st.mode=P.band;st.horn=P.horn;st.lev=P.lev;st.arrowOn=P.arrow;st.arrowX=5;st.apex=V(88,0,a);
+ if(n===7){st.horn=60;st.lev=32;st.resetT=0}else st.resetT=null;
+ aim(n,prev<0||instant)}
+function fire(){if(cur!==6)go(6);setTimeout(()=>{st.mode='cocked';st.arrowOn=true;st.horn=0;st.lev=0;st.arrowX=5;st.fire={t:0}},cur===6?0:900)}
+
+const pose={from:null,to:null,t:1};
+function aim(n,instant){const [t,c]=CAMS[n];const to={t:W(...t),p:W(...c)};
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.target.copy(to.t);cam.position.copy(to.p);pose.t=1;return}
+ pose.from={t:ctl.target.clone(),p:cam.position.clone()};pose.to=to;pose.t=0}
+
+let lockUntil=0;const narrow=matchMedia('(max-width: 900px)');
+const go=n=>{n=Math.max(0,Math.min(LAST,n));lockUntil=performance.now()+1200;setStep(n);arts[n].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+function onScroll(){if(performance.now()<lockUntil)return;const y=narrow.matches?innerHeight*.46+70:120;let n=0;arts.forEach((el,i)=>{if(el.getBoundingClientRect().top<=y)n=i});setStep(n)}
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
+arts.forEach((el,i)=>el.addEventListener('click',()=>{lockUntil=performance.now()+1200;setStep(i)}));
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));$('fire').addEventListener('click',fire);
+let xr=true;$('xray').addEventListener('click',()=>{xr=!xr;$('xray').setAttribute('aria-pressed',xr);if(meshes.boom)meshes.boom.material=xr?mat.glass:mat.petg});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+setStep(0,true);
+
+// fire timeline in real seconds at 1/15 speed: horn turns, lever tips, band slips off, arrow leaves
+const SLOW=30;let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const f=st.fire;
+ if(f){f.t+=dt/SLOW*1000;           // f.t in real-robot milliseconds
+  const t=f.t;
+  st.horn=Math.min(60,t/100*60);                       // MG90S: ~0.1 s for 60 deg
+  if(t>55&&!f.slip){st.lev=Math.min(28,st.lev+dt/SLOW*1000*0.9)}   // tail free once the horn has moved ~35 deg
+  if(st.lev>=26&&!f.slip){f.slip=true;f.ts=t;f.ap0=toRobot(pivot.localToWorld(V(-3,0,14.5)));st.mode='released'}
+  if(f.slip){const k=Math.min(1,(t-f.ts)/6);           // band snaps straight in ~6 ms
+   st.apex=f.ap0.clone().lerp(V(88,0,a),1-(1-k)**2);st.mode=k<1?'free':'straight';
+   if(k<1){st.arrowX=crossX(st.apex)-3.8}else{f.free=true;st.arrowX+=dt/SLOW*12000}
+   st.lev=Math.max(0,st.lev-dt/SLOW*1000*0.2)}
+  if(t>260){st.horn=Math.max(0,60-(t-260)/100*60)}
+  if(st.arrowX>420){st.arrowOn=false}
+  if(t>380){st.fire=null;st.horn=0;st.lev=0;st.mode='straight'}
+ }
+ if(st.resetT!=null){st.resetT+=dt;const k=Math.min(1,st.resetT/1.6);st.lev=32*(1-k);if(st.resetT>1.2)st.horn=Math.max(0,60*(1-(st.resetT-1.2)/.5));if(st.resetT>2)st.resetT=null}
+ // 'free' band: draw through the moving apex
+ if(st.mode==='free'){apply2()}else apply();
+ if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.5);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
+ ctl.update();R.render(scene,cam);
+ const w=cv.clientWidth,h=cv.clientHeight,tmp=new THREE.Vector3();
+ LB.forEach(l=>{if(!l[2].includes(cur)||st.fire){l.el.style.display='none';return}
+  tmp.copy(l[3]?l[1]():Rf.localToWorld(l[1]().clone()));tmp.project(cam);   // l[3]: point is already in world space
+  if(tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1){l.el.style.display='none';return}
+  l.el.style.display='block';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'});
+ requestAnimationFrame(frame)}
+function apply2(){horn.rotation.x=-st.horn*Math.PI/180;pivot.rotation.y=st.lev*Math.PI/180;Rf.updateMatrixWorld(true);
+ const lug=toRobot(pivot.localToWorld(V(0,5,7)));place(spring,lug,hook);setBand('cocked',st.apex);arrow.visible=st.arrowOn;arrow.position.set(st.arrowX,0,a)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

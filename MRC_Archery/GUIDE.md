@@ -212,7 +212,11 @@ Power notes:
 * **Unplug the battery while USB is connected** for uploading (or use a diode), so two 5 V sources don't fight.
 * Arduino IDE: Board "Arduino Nano". If upload fails, choose Processor "ATmega328P (Old Bootloader)" (common on clone Nanos with a CH340 USB chip, which may need the CH340 driver on your laptop).
 
-The stepper's cable moves with the carriage. Leave a gentle loop and tie it to the tower so it can't snag.
+**Moving wires:** the ULN2003 board rides on the carriage's right-hand side plate (2 cable ties), next to its motor, so the motor's own 24 cm lead reaches at every height. Only jumper wires go down to the base: ULN IN1–IN4 + power (6), servo (3) and HC-SR04 (4), each about 45 cm. Tie them into one bundle on the carriage and leave a loose loop down to the base; run the carriage from 0 to 180 mm and check nothing pulls or touches the rack.
+
+**Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, or if the slow approach misses it, the motor stops, all 4 LEDs light, it beeps 5 times and the robot refuses to move or shoot until it homes correctly.
+
+**Trigger angles:** `SERVO_LOCK_DEG = 90`, `SERVO_FIRE_DEG = 30` (a 60° swing). A 30° swing is not enough: the horn's edge still catches the lever tail.
 
 The ESP32 version (`archery_robot/archery_robot.ino`) does the same thing and still works. It needs a 1 kΩ / 2 kΩ divider on ECHO and has Wi-Fi/BT turned off in code.
 

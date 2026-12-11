@@ -95,14 +95,14 @@
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    37.0,
-    80.0,
+    39.0,
+    85.0,
     70.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 46.1,
-   "est_g_each": 58.6,
+   "solid_cm3": 52.0,
+   "est_g_each": 66.0,
    "note": "As modelled: bushings vertical for round holes."
   },
   {
@@ -226,5 +226,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 430
+ "total_g": 437
 }

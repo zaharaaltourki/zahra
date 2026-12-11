@@ -54,7 +54,8 @@ const float ACCEL_STEPS     = 1200;
 
 // ---------------- SERVO (trigger) ----------------
 const int SERVO_LOCK_DEG = 90;   // latch closed (holds the band)
-const int SERVO_FIRE_DEG = 60;   // latch open  (releases the band)
+const int SERVO_FIRE_DEG = 30;   // latch open: horn swings 60 deg sideways, clear of the lever tail
+                                 // (30 deg is NOT enough: the horn edge still catches the tail)
 
 // ---------------- CALIBRATION TABLE ----------------
 // Height of the carriage above the home switch, in mm, for each distance.
@@ -122,21 +123,54 @@ void moveToPrecise(float mm) {
   moveTo(mm);
 }
 
-void homeLift() {
+// ---- Homing, with safety limits ----
+// The stepper has no position sensor, so the home switch is the robot's "zero".
+// If the switch is never reached (loose wire, broken switch, jammed carriage) the
+// motor must NOT keep grinding: we stop after more travel than any real way down.
+const float HOME_SEARCH_MM = MAX_TRAVEL_MM + 40.0;
+bool homed = false;          // false = position unknown, the robot refuses to move or shoot
+
+bool homeFailed(const __FlashStringHelper* why) {
+  lift.disableOutputs();
+  homed = false;
+  Serial.print(F("HOMING FAILED: ")); Serial.println(why);
+  Serial.println(F("Fix it, then hold START 2 s to try again."));
+  for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], HIGH);   // all 4 LEDs on = error
+  for (int i = 0; i < 5; i++) { beep(80); delay(80); }          // 5 quick beeps
+  return false;
+}
+
+bool homeLift() {
   Serial.println(F("Homing..."));
+  homed = false;
   lift.enableOutputs();
   lift.setMaxSpeed(SPEED_STEPS);
+  lift.setCurrentPosition(0);
   lift.setSpeed(-SPEED_STEPS * 0.8);          // fast-ish down
-  while (!homeSwitch()) lift.runSpeed();
+  long limit = mmToSteps(HOME_SEARCH_MM);
+  while (!homeSwitch()) {
+    lift.runSpeed();
+    if (-lift.currentPosition() > limit)
+      return homeFailed(F("switch never pressed (wire loose? carriage jammed?)"));
+  }
   lift.setCurrentPosition(0);
   lift.setAcceleration(ACCEL_STEPS);
   moveTo(3.0);                                // back off 3 mm
+  delay(50);
+  if (homeSwitch())                           // still pressed after moving away?
+    return homeFailed(F("switch stays pressed (stuck lever or shorted wires?)"));
   lift.enableOutputs();
   lift.setSpeed(-STEPS_PER_MM * 1.0);         // re-approach at 1 mm/s
-  while (!homeSwitch()) lift.runSpeed();
+  while (!homeSwitch()) {
+    lift.runSpeed();
+    if (lift.currentPosition() < -mmToSteps(3.0))   // 6 mm down and no click
+      return homeFailed(F("switch not found on the slow approach"));
+  }
   lift.setCurrentPosition(0);
   lift.disableOutputs();
+  homed = true;
   Serial.println(F("Homed."));
+  return true;
 }
 
 // ---------------- ULTRASONIC ----------------
@@ -254,6 +288,7 @@ void serialCommands() {
   char c = Serial.read();
   if (c == 'h') {
     float mm = Serial.parseFloat();
+    if (!homed) { Serial.println(F("Not homed: send nothing, hold START 2 s.")); return; }
     moveToPrecise(mm);
     Serial.print(F("At ")); Serial.print(mm, 1); Serial.println(F(" mm"));
   } else if (c == 'f') {
@@ -291,11 +326,12 @@ void setup() {
   trigger.attach(PIN_SERVO);
   trigger.write(SERVO_LOCK_DEG);              // latch closed BEFORE anyone loads
 
-  homeLift();
-  shotIndex = 0;
-  showShot(shotIndex);
-  beep(150);
-  Serial.println(F("Ready. Load arrow, press START."));
+  if (homeLift()) {
+    shotIndex = 0;
+    showShot(shotIndex);
+    beep(150);
+    Serial.println(F("Ready. Load arrow, press START."));
+  }
 }
 
 void loop() {
@@ -309,11 +345,15 @@ void loop() {
       Serial.println(F("Reset to shot 1."));
       beep(100); delay(100); beep(100);
       while (buttonDown()) delay(5);
-      homeLift();
-      shotIndex = 0;
-      showShot(shotIndex);
+      if (homeLift()) {
+        shotIndex = 0;
+        showShot(shotIndex);
+      }
     } else if (millis() - t0 > 30) {          // short press -> shoot
-      if (countdown()) shoot();
+      if (!homed) {                           // position unknown: never move
+        Serial.println(F("Not homed. Hold START 2 s to home again."));
+        for (int i = 0; i < 3; i++) { beep(80); delay(80); }
+      } else if (countdown()) shoot();
     }
   }
 }
