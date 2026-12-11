@@ -216,6 +216,12 @@ module carriage() {
 //    The rails are split by a 2.6 mm slot from the latch to the front: when the
 //    band fires, its lower strand sweeps forward through the beam and must not hit it.
 TRIG_AX = -16;                       // latch servo shaft axis (x), on the arrow line (y=0)
+// MG90S + single-arm horn, upside down. MEASURE yours: with the horn pressed on, the distance
+// from the underside of the mounting tabs (the face toward the horn) to the underside of the
+// horn's arm. Typical MG90S: about 11 mm. The servo plate height follows from it, so the
+// latch (screwed under the horn) always hangs at the same height above the arrow.
+SERVO_D = 11.0;
+SERVO_PT = A0 + 15 + SERVO_D;        // top of the servo plate (tabs rest here)
 module boom() {
   a = A0;  ax = TRIG_AX;
   difference() {
@@ -227,16 +233,16 @@ module boom() {
       box([70,80],[-18,-5],[a-14,a-2]);                                // prong root
       // servo cradle: MG90S hangs upside down, shaft pointing down at x = ax
       box([-60,-18],[-10,10],[a-2,a+1]);                               // pad on the beam
-      for (s=[-1,1]) box([-60,-20],s>0?[7.5,10]:[-10,-7.5],[a-2,a+25.1]);   // side walls
-      box([-60,-3.5],[-10,10],[a+22.6,a+25.1]);                        // servo plate
-      for (s=[-1,1]) box([-60,-3.5],s>0?[8,10]:[-10,-8],[a+25.1,a+29]);    // stiffening ribs
+      for (s=[-1,1]) box([-60,-20],s>0?[7.5,10]:[-10,-7.5],[a-2,SERVO_PT]);   // side walls
+      box([-60,-3.5],[-10,10],[SERVO_PT-2.5,SERVO_PT]);                  // servo plate
+      for (s=[-1,1]) box([-60,-3.5],s>0?[8,10]:[-10,-8],[SERVO_PT,SERVO_PT+3.9]);  // stiffening ribs
     }
     translate([-6,0,a-2]) rotate([0,90,0]) cylinder(r=2.4, h=90, $fn=4);   // arrow V-groove
     box([-6,80],[-1.3,1.3],[a-15,a+1]);                                 // band slot (rails)
     box([-50,-12],[-6,6],[a-12,a-5.5]);                                 // hollow beam
-    box([-55,-22],[-5.5,5.5],[a+1.5,a+21]);                             // lighten cradle
-    box([ax-17.6,ax+6.8],[-6.4,6.4],[a+21,a+30]);                       // MG90S body
-    for (x=[ax-19.3, ax+8.5]) cylz(0.9, a+21, a+30, x, 0);              // MG90S tab screws (M2 self-tapping)
+    box([-55,-22],[-5.5,5.5],[a+1.5,SERVO_PT-4.1]);                     // lighten cradle
+    box([ax-17.6,ax+6.8],[-6.4,6.4],[SERVO_PT-5,SERVO_PT+5]);           // MG90S body (22.8 x 12.2 + clearance)
+    for (x=[ax-19.3, ax+8.5]) cylz(0.9, SERVO_PT-5, SERVO_PT+5, x, 0);  // MG90S tab screws, 27.8 apart (M2 self-tapping)
     for (y=[-16,16]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
     box([-61,-55],[-11,11],[a-52,a-28]);                                // flange lightening
     for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); box([82,85],[-19,-11.5],[zz-2.85,zz+2.85]); translate([82,-11.5,zz]) rotate([0,90,0]) rotate([0,0,30]) cylinder(r=3.3,h=3,$fn=6); }  // nut slides in from -Y
@@ -264,10 +270,10 @@ module latch_arm() {
         box([1,2],[-5,8],[a+4.5,a+9.5]);
       }
     }
-    box([ax,ax+18],[-3.2,3.2],[a+15,a+17]);                             // horn arm recess, 1 mm
+    box([ax,3],[-3.2,3.2],[a+15,a+17]);                                 // horn arm recess, 1 mm, open at the end so any horn length fits
     cylz(4.2, a+15, a+17, ax, 0);                                       // horn hub recess
     cylz(3, a+12, a+17, ax, 0);                                         // screwdriver hole for the horn screw
-    for (x=[ax+8, ax+12]) cylz(1.1, a+12, a+17, x, 0);                  // M2 screws into the horn
+    hull() for (x=[ax+7, ax+16]) cylz(1.1, a+12, a+17, x, 0);           // slot: M2 screws into any 2 of the horn's holes
   }
 }
 
@@ -297,22 +303,45 @@ module bow() {
 // =========================================================
 // 10. ULTRASONIC SENSOR HOLDER: bolts to the side of the boom, moves with the bow.
 //     HC-SR04 board slides in from +Y; printed horns narrow the beam.
+// HC-SR04 sizes (measure yours with a caliper and change these if they differ)
+HC_L = 45;  HC_W = 20;  HC_T = 1.6;   // PCB length, height, thickness
+HC_CAN_D = 16;  HC_CAN_H = 12;        // transducer can diameter, height above the PCB
+HC_PITCH = 26;                        // centre-to-centre distance of the 2 cans
 module sensor_holder() {
-  a = A0;  zc = a - 8;
+  a = A0;  zc = a - 8;  yc = 63;      // board centre
+  pf = 66;                            // PCB front face = back of the front plate
+  pb = pf - HC_T;                     // PCB back face
+  y0 = yc - HC_L/2;  y1 = yc + HC_L/2;
+  h  = HC_W/2 + 0.3;                  // half the gap between top and bottom walls
+  fp = pf + 4.6;                      // front of the front plate
+  cans = [yc - HC_PITCH/2, yc + HC_PITCH/2];
+  fingers = [y0 + 5.5, y1 - 5.5];
   difference() {
     union() {
       box([52,66],[8,40],[a-14,a-2]);                                   // arm against the boom
-      box([66,69],[34,86],[zc-16,zc+16]);                               // front plate
-      box([58,66],[36,84],[zc-16,zc-10.5]); box([58,66],[36,84],[zc+10.5,zc+16]); // PCB rails
-      box([58,66],[34,40],[zc-16,zc+16]);                               // rail end / arm join
-      for (y=[47,73]) cylx(10.2, 69, 88, y, zc);                        // horns
+      box([pf,fp],[y0-2.5,y1+2.5],[zc-h-2,zc+h+2]);                     // front plate
+      box([52,fp],[y0-2.5,y1+2.5],[zc+h,zc+h+2]);                       // top wall
+      box([52,fp],[y0-2.5,y1+2.5],[zc-h-2,zc-h]);                       // bottom wall
+      box([52,fp],[y0-4.5,y0-0.3],[zc-h-2,zc+h+2]);                     // side wall (-Y), joins the arm
+      box([60,fp],[y1+0.5,y1+2.5],[zc-h-2,zc+h+2]);                     // side wall (+Y)
+      for (y=cans) cylx(HC_CAN_D/2+2.2, fp, pf+HC_CAN_H+2.5, y, zc);    // short horns: 2.5 mm past the cans
     }
     for (x=[57,61]) cyly(1.7,7,15,x,a-8);                               // M3x12 self-tapping screws into the boom rail (heads in the pocket)
-    for (y=[47,73]) cylx(8.4, 65, 89, y, zc);                           // transducer holes
-    box([63.9,66.1],[40,87],[zc-10.7,zc+10.7]);                         // PCB slot
-    box([58.5,64],[40,82],[zc-10.5,zc+10.5]);                           // room for parts
     box([54,64],[14,34],[a-12,a-4]);                                    // lighten arm
-    box([60.5,64.2],[52,88],[zc-17,zc-10.4]);                           // slot: header pins point down through the rail
+    for (y=cans) cylx(HC_CAN_D/2+0.3, pf-1, pf+HC_CAN_H+3, y, zc);      // can holes
+    box([pf-0.1,pf+3.8],[yc-6,yc+6],[zc-HC_W/2-0.3,zc+HC_W/2+0.3]);    // pocket for the crystal between the cans
+    box([51,66],[yc-7,yc+7],[zc-h-2.5,zc-h+0.1]);                       // slot for the 4 header pins + jumper plugs
+    for (y=fingers) for (sz=[1,-1]) {                                   // free the 4 clip fingers from the walls
+      box([53,pf+0.1],[y-3.6,y-3],sz>0?[zc+h-0.1,zc+h+2.5]:[zc-h-2.5,zc-h+0.1]);
+      box([53,pf+0.1],[y+3,y+3.6],sz>0?[zc+h-0.1,zc+h+2.5]:[zc-h-2.5,zc-h+0.1]);
+      box([pb-0.1,pf+0.1],[y-3.6,y+3.6],sz>0?[zc+h-0.1,zc+h+2.5]:[zc-h-2.5,zc-h+0.1]);
+    }
+  }
+  // clip hooks at the finger tips: the board is pushed in from the back, cans first,
+  // the fingers bend out and their hooks click behind the board's back face.
+  for (y=fingers) for (sz=[1,-1]) hull() {
+    box([pb-0.4,pb-0.1],[y-3,y+3], sz>0?[zc+h-1.0,zc+h]:[zc-h,zc-h+1.0]);
+    box([pb-1.8,pb-0.1],[y-3,y+3], sz>0?[zc+h-0.1,zc+h]:[zc-h,zc-h+0.1]);
   }
 }
 

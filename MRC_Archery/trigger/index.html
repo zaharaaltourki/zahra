@@ -161,7 +161,7 @@ Object.entries(parts).forEach(([n,[p,m]])=>loadMesh(n).then(g=>{const o=new THRE
 loadMesh('latch_arm').then(g=>{const o=new THREE.Mesh(g,mat.lever);o.position.set(-AX,0,0);latch.add(o);done()}).catch(()=>{$('loading').textContent='A part could not load.'});
 
 // MG90S upside down: case through the plate, tabs on top of it, shaft down at x=AX
-box(Rf,[-32.8,-10],[-6.1,6.1],[a+21.5,a+44],mat.black);box(Rf,[-37.65,-5.15],[-6.1,6.1],[a+25.1,a+27.6],mat.black);
+box(Rf,[-32.8,-10],[-6.1,6.1],[a+21.4,a+44.1],mat.black);box(Rf,[-37.65,-5.15],[-6.1,6.1],[a+26,a+28.5],mat.black);
 {const w=rod(1.2,mat.band,8);place(w,V(-31,0,a+40),V(-60,0,a+52));Rf.add(w)}
 // horn (turns with the latch)
 {const h=rod(3.4,mat.white,16);h.rotation.x=Math.PI/2;h.scale.y=4.4;h.position.set(0,0,a+18.6);latch.add(h);box(latch,[0,17.5],[-2.6,2.6],[a+15.2,a+16.6],mat.white)}

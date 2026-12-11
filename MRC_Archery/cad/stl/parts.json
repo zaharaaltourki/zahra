@@ -140,14 +140,14 @@
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    93.0,
+    93.9,
     52.0,
     156.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 51.7,
-   "est_g_each": 59.6,
+   "solid_cm3": 51.9,
+   "est_g_each": 59.9,
    "note": "Standing on its flange (groove comes out perfect); no supports needed."
   },
   {
@@ -161,7 +161,7 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 1.0,
+   "solid_cm3": 0.9,
    "est_g_each": 1.2,
    "note": "On its side (drop-bar face down). 100 % infill."
   },
@@ -185,15 +185,15 @@
    "qty": 1,
    "material": "PLA",
    "size_mm": [
-    32.0,
-    78.0,
-    36.0
+    24.6,
+    80.0,
+    28.5
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 15.4,
-   "est_g_each": 19.1,
-   "note": "On its back, horns pointing up; supports only under the arm."
+   "solid_cm3": 12.0,
+   "est_g_each": 14.9,
+   "note": "Open back on the bed, horns pointing up. No supports."
   },
   {
    "part": "control_panel",
@@ -256,5 +256,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 462
+ "total_g": 458
 }

@@ -261,9 +261,10 @@ code{font-size:14px;overflow-wrap:anywhere}
 <h2><span class="num">12</span>Fit the ultrasonic sensor</h2>
 <ul class="need"><li class="p">sensor_holder</li><li>HC-SR04</li><li>2 × M3 × 12 screw</li><li>4 jumper wires, about 45 cm</li></ul>
 <ol>
-<li>Slide the HC-SR04 into the holder from its open left end: transducers forward into the two horns, header pins pointing down through the slot in the bottom rail.</li>
+<li>Plug the 4 jumper wires onto the HC-SR04's pins first.</li>
+<li>Push the board into the holder <b>from the back</b>: the two round transducers go forward through the holes into the short horns, pins pointing down through the slot in the bottom wall. Push until the 4 clip fingers (2 on top, 2 underneath) click behind the board. To take it out, lift the two top fingers and pull it back.</li>
 <li>Hold the holder against the left side of the beam and drive 2 × M3 × 12 through the holder (heads in its pocket) into the beam's left rail. They cut their own thread; stop when snug. Don't use longer screws: they would poke into the band slot.</li>
-<li>Plug the 4 wires onto the pins. Bundle them with the servo and motor wires, tie the bundle to the carriage, and leave a loose loop down to the base so the carriage can travel its full 18 cm.</li>
+<li>Bundle the 4 sensor wires with the servo and motor wires, tie the bundle to the carriage, and leave a loose loop down to the base so the carriage can travel its full 18 cm.</li>
 </ol>
 <p class="check"><b>Check:</b> stand the target 80 cm past the black line and send <code>d</code>: it should read about 96 cm and say "80 cm". Then run <code>h 180</code> / <code>h 0</code> again; no wire may snag.</p>
 </article>
@@ -371,7 +372,7 @@ const IT=[
  {s:8,g:'s',mesh:'tower_top',m:'petg',off:[0,0,90],t:'Tower top',at:[-98,0,418]},
  {s:9,g:'l',mesh:'boom',m:'petg',off:[90,0,0],t:'Boom',at:[30,-8,a-8]},
  {s:9,g:'l',off:[90,0,0],b:p=>{for(const y of[-16,16])for(const z of[157,193])bolt(p,[-54,y,z],[-67,y,z])},t:'4 × M3 × 12',at:[-54,-16,157]},
- {s:10,g:'l',off:[0,0,60],b:p=>{box(p,[-32.8,-10],[-6.1,6.1],[a+21.5,a+44],mat.black);box(p,[-37.65,-5.15],[-6.1,6.1],[a+25.1,a+27.6],mat.black);
+ {s:10,g:'l',off:[0,0,60],b:p=>{box(p,[-32.8,-10],[-6.1,6.1],[a+21.4,a+44.1],mat.black);box(p,[-37.65,-5.15],[-6.1,6.1],[a+26,a+28.5],mat.black);
    [-35.3,-7.5].forEach(x=>bolt(p,[x,0,a+28.5],[x,0,a+21],1));},t:'MG90S, upside down',at:[-22,-6,a+44]},
  {s:10,g:'l',off:[0,-45,-20],b:p=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,4.4,16),mat.white);h.rotation.x=Math.PI/2;h.position.set(-16,0,a+18.6);p.add(h);box(p,[-16,1.5],[-2.6,2.6],[a+15.2,a+16.6],mat.white)},t:'Single-arm horn',at:[-6,2.6,a+17]},
  {s:10,g:'l',mesh:'latch_arm',m:'petg',off:[0,-45,-40],t:'Latch arm',at:[0,-4,a+7]},
@@ -380,7 +381,7 @@ const IT=[
  {s:11,g:'l',off:[90,0,0],b:p=>{[a-24,a-12].forEach(z=>bolt(p,[112.5,-11.5,z],[80,-11.5,z]));[a+85,a-85].forEach(z=>bolt(p,[88,-12.5,z],[88,13,z]));
    seg(p,[88,0,a+85],[-2.6,0,a+9.5],1.6,mat.band,8);seg(p,[-2.6,0,a+9.5],[-2.6,0,a+4.5],1.6,mat.band,8);seg(p,[-2.6,0,a+4.5],[88,0,a-85],1.6,mat.band,8);},t:'Band + 4 bolts',at:[45,0,a+40]},
  {s:12,g:'l',mesh:'sensor_holder',m:'pla',off:[0,80,0],t:'Sensor holder',at:[60,86,a+8]},
- {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64,65.6],[40,85],[a-18,a+2],mat.pcbBlu);[47,73].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
+ {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64.4,66],[40.5,85.5],[a-18,a+2],mat.pcbBlu);[50,76].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
    [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
  {s:13,g:'l',off:[120,0,0],b:p=>{const g=new THREE.Group();seg(g,[0,0,0],[165,0,0],1.5,mat.bamboo,10);seg(g,[-1,0,0],[10,0,0],3.2,mat.yellow,12);
    const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);g.add(tip);g.position.set(-0.5,0,a);p.add(g)},t:'Arrow, 16.5 cm',at:[120,0,a]},

@@ -130,7 +130,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `boom.stl` | 1 | PETG | 93 × 52 × 156 | 59.6 | Standing on its flange (groove comes out perfect); no supports needed. |
 | `latch_arm.stl` | 1 | PETG | 24 × 12 × 14 | 1.2 | On its side (drop-bar face down). 100 % infill. |
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
-| `sensor_holder.stl` | 1 | PLA | 32 × 78 × 36 | 19.6 | On its back, horns pointing up; supports only under the arm. |
+| `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. |
 | `control_panel.stl` | 1 | PLA | 28 × 54 × 30 | 14.5 | Top face on the bed. |
 | `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
@@ -174,7 +174,11 @@ Order: base → tower foot → home switch → tubes → rack → electronics �
 * If the 28BYJ-48 stalls going up, add a light **rubber-band counterweight** from the tower top to the carriage.
 
 ### Latch (trigger)
-The MG90S hangs **upside down** in a cradle on top of the boom, shaft pointing down, right on the arrow line. The printed **latch arm** (`latch_arm.stl`) screws under its single-arm horn and points at the target; its small **blade** hangs in front of the band, just above the nock. The band is hooked behind the blade, so its pull points straight at the servo shaft: the servo holds it without effort. To shoot, the servo swings the latch 45° to the left; at about 20° the blade's open (right-hand) end passes the band and the band slips off. No lever, spring or pivot bolt. It must release **identically** every time, so test it 50 times. 3D close-up: `trigger/index.html`.
+The MG90S hangs **upside down** in a cradle on top of the boom, shaft pointing down, right on the arrow line. The printed **latch arm** (`latch_arm.stl`) screws under its single-arm horn and points at the target; its small **blade** hangs in front of the band, just above the nock. The band is hooked behind the blade, so its pull points straight at the servo shaft: the servo holds it without effort. To shoot, the servo swings the latch 45° to the left; at about 20° the blade's open (right-hand) end passes the band and the band slips off. No lever, spring or pivot bolt.
+
+**Measure your servo before printing the boom:** press the horn on, then measure from the underside of the mounting tabs (the face toward the horn) to the underside of the horn's arm. Put that number in `SERVO_D` at the top of `archery_parts.scad` (default 11 mm) and export again. The servo plate moves to match, so the latch always hangs at the right height above the arrow. The latch's screw slot fits any two holes of the horn, and its recess is open at the end, so any horn length fits.
+
+It must release **identically** every time, so test it 50 times. 3D close-up: `trigger/index.html`.
 
 **Slot in the boom:** with a vertical bow the band's lower strand sweeps forward *through* the beam when it fires. The beam is therefore split into two rails by a 2.6 mm slot from the latch to the front. The 3 mm skewer rides on the slot edges; the band passes between them. Check from behind that the band runs in the middle of the slot and doesn't rub its walls.
 
@@ -237,7 +241,7 @@ Why both the sensor and the counter: the sensor protects you if the referee does
 
 ### Making the ultrasonic reading reliable
 * It rides on the boom beside the bow, so it is always level with the arrow and points **straight** at the target. Check it is level when you bolt it on.
-* Put **printed horns** (tubes) on the transducers. They narrow the beam so the sensor doesn't see the floor, side barriers or the target stand.
+* Put **printed horns** (short tubes, 2.5 mm past the transducer cans) on the transducers. The holder is drawn for a standard HC-SR04 (board 45 × 20 × 1.6 mm, cans Ø16 × 12 mm, 26 mm apart). Check yours with a ruler; if anything differs, change `HC_L`, `HC_W`, `HC_T`, `HC_CAN_D`, `HC_CAN_H` or `HC_PITCH` at the top of the sensor holder in `archery_parts.scad` and export again. They narrow the beam so the sensor doesn't see the floor, side barriers or the target stand.
 * Positions are 40 cm apart and the code accepts ±15 cm, so a few cm of error doesn't matter.
 * **Calibrate `EXPECTED_CM` at home:** put the target at each distance, send `d` in the Serial Monitor, and write the readings into the code.
 * Test with people standing near the field. A body close to the beam can cause a wrong echo, which is why the counter backup exists.
