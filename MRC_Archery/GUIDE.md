@@ -1,6 +1,7 @@
 # MRC Global Olympiad: Archery (Teens), robot design and strategy
 
-Competition: **24 December 2026**. Rules version: 09/12/2026 (website = always valid, re-check it before you leave!).
+Competition: **24 December 2026**. Rules version: 09/12/2026 (the website is always the valid version, so re-check it before you leave!).
+3D view of the design: `robot_3d.html` (also published as an artifact).
 
 ---
 
@@ -11,134 +12,137 @@ Competition: **24 December 2026**. Rules version: 09/12/2026 (website = always v
 | 25 × 25 cm footprint (+2 mm), **≤ 800 g**, height unlimited | Design the base at **24 × 24 cm**. Weigh every part. Tall is OK. |
 | Robot + arrow, fully drawn, **≤ 30 cm** in shot direction | Arrow tip may stick out max ~5 cm in front of the base. |
 | **Vertical bow** (not crossbow), common rubber band **≤ 4 mm wide** | Limbs point up/down, band runs vertically. Use #32/#33 bands (~3 mm). |
-| 1 microcontroller · **4 motors · 4 sensors** max | We use 2 motors and 2 to 3 sensors. |
-| No vision, **no lasers** | Do **not** use VL53L0X/VL53L1X ToF sensors: they are lasers! |
+| 1 microcontroller · **4 motors · 4 sensors** max | We use 2 motors and 3 sensors. |
+| No vision sensors, **no lasers** | **No ToF sensors.** VL53L0X, VL53L1X, TF-Luna and TFmini all use a laser. We use an **ultrasonic** sensor. |
 | No pneumatics, no pullback motors, no remote control, **no Wi-Fi/BT during match** | ESP32 radio is switched OFF in code. |
-| Robot stays still; target moves: **40 / 80 / 120 / 160 cm** from the black line | Robot must know which shot it is → shot counter. |
+| Robot stays still; target moves: **40 / 80 / 120 / 160 cm** from the black line | The robot **measures** which position the target is at (ultrasonic), with a shot counter as backup. |
+| Height adjusted "after the start button is pressed **or by using a sensor**" | Using a sensor is explicitly allowed. |
 | Target Ø 40 cm, 10 rings, centre **35 cm above the surface** | Each ring is only **2 cm** wide → the 10-zone is a **4 cm** circle. |
-| Bow **height** adjusted autonomously after start | Our robot literally moves the bow **up and down**. |
-| Technician may only **reload the arrow** and **press start** | Each shot: load → press → 5 s delay → robot aims → fires. |
+| Technician may only **reload the arrow** and **press start** | Each shot: load → press → 5 s delay → robot measures, aims, fires. |
 | Best single attempt counts (max 40) | Many attempts, so a bad attempt costs nothing. Keep improving. |
 | Must explain the code or **−20 %** | Every team member must understand `archery_robot.ino`. |
 
 ### ⚠️ Email the organizers TODAY (Rule Zero: "if unsure, it's not allowed")
-Ask these two questions in writing and keep the answer to show the judges:
-1. *"May the Technician draw the rubber band by hand onto the robot's release latch as part of reloading the arrow, with the robot releasing it after the start button? Or must the robot draw the band itself? What exactly is a 'pullback motor'?"*
-2. *"Our robot raises and lowers the whole bow on a vertical lead screw to adjust its height. Is that compliant?"* (Also ask whether a **tilting** bow counts as "height adjustment".)
+1. *"May the Technician draw the rubber band by hand onto the robot's release latch as part of reloading the arrow? Or must the robot draw the band itself? What exactly is a 'pullback motor'?"*
+2. *"Our robot raises and lowers the whole bow on a vertical rack to adjust its height, using an ultrasonic sensor to detect the target distance. Is that compliant?"*
 3. *"Is the target centre 35 cm above the mat, or above the 10 cm robot platform?"*
 
-The design below assumes **hand-cocking onto a latch + robot release** (most likely meaning of the rules). There is a Plan B at the end if they say the robot must draw.
+The design assumes **hand-cocking onto a latch + robot release**. There is a Plan B in section 9.
 
 ---
 
-## 1. Why this design: "Vertical-Lift Bow"
+## 1. The design: "Vertical-Lift Bow", made from printed parts + common parts
 
-There are two ways to aim at the 4 distances:
-
+### Why lift instead of tilt
 | Method | Error at 160 cm | Verdict |
 |---|---|---|
-| **Tilt** the bow (change angle) | 1° error → ~3 cm miss (grows with distance) | Servo repeatability ~0.5° → misses the 10-zone |
+| **Tilt** the bow (change angle) | 1° error → ~3 cm miss (grows with distance) | Misses the 4 cm 10-zone easily |
 | **Lift** the bow (change height, angle fixed) | 1 mm error → 1 mm miss (does NOT grow) | ✅ Precise, and it matches the rule's word "height" |
 
-Lift is also the **easiest to calibrate**. If the arrow lands 2.3 cm low, raise the bow 23 mm. That's all.
+### Only common parts, no lead screws or linear rails
+| Job | Part | Where to get it |
+|---|---|---|
+| Lift motor | **28BYJ-48 stepper + ULN2003 board** | In almost every Arduino starter kit |
+| Up/down movement | **3D-printed rack + pinion** (module 1, 14-tooth pinion) | Your A1 mini |
+| Guide | **2 × 8 mm aluminium rods** + printed long bushings | Hardware/DIY store (aluminium rod or tube). Steel is too heavy. |
+| Trigger | MG90S (or SG90) micro servo | Kit / hobby shop |
+| Target finder | **HC-SR04 ultrasonic** (or 3.3 V HC-SR04P / RCWL-1601) | Kit |
 
-Other precision choices:
-* **Fixed draw length** (latch at a fixed spot) → same arrow speed every shot. Battery level does not affect the shot.
-* **Lead screw + stepper** → 0.01 mm resolution, holds position, no drift.
-* **Arrow guide rail** → no left/right wobble at release.
-* **Always approach the target height from below** (anti-backlash, done in code).
+Precision from printed parts comes from three tricks:
+* **Lift error is 1:1.** 0.3 mm of play in the gears = 0.3 mm on the target. Printed gears are good enough.
+* **Gravity + "arrive from below".** The carriage's weight always presses the pinion on the same tooth side. The code always finishes a move going **up**, so the play is the same every time.
+* **Long bushings (70 mm).** Play in the bushings would tilt the boom, and tilt is what hurts. Long bushings + the bow's weight hanging forward always push the carriage the same way, so any tilt is repeatable and the calibration absorbs it.
 
 ### Side view (sketch)
 
 ```
-                       ┌─┐  NEMA17 pancake stepper (top) or bottom-mounted
-                       │ │
-          upper limb   │ │  ← MGN9 linear rail + T8 lead screw (vertical tower)
-              ║        │ │
-  arrow ══════╬═══[latch]┤  ← carriage + horizontal "boom" (arrow rail on top)
-   (tip)      ║        │ │     servo-released latch holds the band at full draw
-          lower limb   │ │
-              ║        │ │
-                       │ │  home limit switch at the bottom
-   ────────────────────┴─┴──────────  base 24 × 24 cm (battery + electronics low)
-   ← target side                    back →
+            ┌┐  printed tower (2 pieces)          HC-SR04 on its own post,
+            ││  ║ ║ rack + 2 × 8 mm rods            at the side so the bow
+  upper limb││  ║ ║                                never blocks it
+      ║     ││  ║ ║        ((o o))──►  measures target distance
+ arrow╬═[latch]─╫─╢◄─ carriage with 28BYJ-48 + pinion
+      ║     ││  ║ ║
+  lower limb││  ║ ║
+            ││  ╚═╝  home switch
+ ───────────┴┴───────────── base 24 × 24 cm (battery + electronics low)
+ ← target                                   back →
 ```
 
-* The tower stands at the **back** of the base. The boom points **forward** toward the target.
-* The bow (riser + 2 limbs) is at the **front** of the boom. The band runs vertically between the limb tips (**vertical bow**).
-* The latch sits ~10 cm behind the band's rest position. That is your **draw length**.
-* The arrow lies in a V-groove on the boom. Its nock sits on the band, held in the latch.
+* The **tower** stands at the back: printed column + 2 rods + the printed rack.
+* The **carriage** slides on the rods. It carries the 28BYJ-48, whose pinion climbs the rack. It also carries the horizontal **boom**: arrow V-groove on top, latch + servo at the back, the **vertical bow** at the front.
+* The **ultrasonic sensor** sits on its own printed post **beside** the bow, at about 30 cm high, looking straight at the target. It never moves, and the bow never passes in front of it.
+* The latch sits ~9 cm behind the band's rest position (**draw length**, fixed).
 
 ### Heights
-* Target centre = 35 cm above the mat. If the robot stands on the 10 cm platform, the target centre is **25 cm above the robot's base**. (Confirm this! See question 3.)
-* The arrow will drop at long range, so the bow must go **higher** for far shots. Plan an arrow height range of about **22 to 40 cm above the base**: **~180 mm of lift travel**.
-* Make the bow's mounting on the carriage use **2 or 3 sets of bolt holes**. If the platform question turns out differently, you just move the bow up one set at home.
+* Target centre = 35 cm above the mat → **25 cm above the robot's base** if the robot stands on the 10 cm platform (confirm with question 3).
+* The arrow drops at long range, so the bow must go higher for far shots. The design gives **~180 mm of travel** (arrow height ~21 to 40 cm above the base).
+* Give the bow 2 or 3 sets of mounting holes on the carriage, so you can shift it if the platform answer is different.
 
 ---
 
-## 2. Parts list (target total ≤ 750 g)
+## 2. Parts list (target total ≤ 750 g, estimate ~620 g)
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
-| ESP32 DevKit (or Arduino Nano) | 1 | 10 | The 1 microprocessor |
-| NEMA17 **pancake** stepper (e.g. 17HS4023, 20 to 23 mm) | 1 | 140 | Motor 1, lift |
-| TMC2209 (or TMC2208/A4988) driver | 1 | 8 | TMC works from 7.4 V. A4988 needs ≥ 8 V. |
-| T8 lead screw, 8 mm lead, 200 to 250 mm + brass nut + 5→8 mm coupler | 1 | 80 | |
-| MGN9 linear rail 200 to 250 mm + carriage (or 2 × 8 mm rods + LM8UU) | 1 | 85 | Stiffness = accuracy |
-| MG90S metal-gear micro servo | 1 | 14 | Motor 2, trigger release |
-| Micro limit switch | 1 to 2 | 5 | Sensor 1 = home (bottom), optional sensor 2 = top |
-| Start/stop push button | 1 | 3 | Sensor 3 (count it as a sensor to be safe) |
-| 2S LiPo 7.4 V 800 to 1000 mAh (or 2 × 18650) + switch | 1 | 50 to 110 | Put it LOW in the base |
-| Buck converter 7.4 V → 5 V (≥ 2 A) | 1 | 10 | Powers ESP32 + servo |
-| 4 LEDs + resistors, small buzzer | | 5 | Show which shot is next (LEDs are not sensors) |
-| 100 µF capacitor across driver power | 1 | 2 | |
-| Rubber bands #32/#33 (~3 mm wide) | **1 big pack** | | All from the SAME pack |
-| Bamboo skewers 3 mm, round-head nails/pins, tape | | | Arrows |
-| 3D-printed parts | | ~250 | See section 3 |
+| ESP32 DevKit (or Arduino Nano/Uno) | 1 | 10 | The 1 microprocessor |
+| 28BYJ-48 stepper (5 V) + ULN2003 board | 1 | 47 | Motor 1, lift |
+| MG90S metal-gear micro servo | 1 | 14 | Motor 2, trigger |
+| HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. The 5 V version needs a 1 kΩ / 2 kΩ divider on ECHO for the ESP32. |
+| Micro limit switch | 1 | 3 | Sensor 2, home (bottom) |
+| Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
+| 8 mm **aluminium** rod or tube, ~400 mm | 2 | 112 | A tube is even lighter. Must be straight! |
+| 2S LiPo 7.4 V ~1000 mAh + switch (or a slim 5 V power bank) | 1 | 60 | LOW in the base |
+| Buck converter 7.4 → 5 V, ≥ 2 A | 1 | 5 | Powers ESP32, stepper, servo. Not needed with a power bank. |
+| 4 LEDs + resistors, buzzer | | 5 | Show which shot is next |
+| M3 screws/nuts, wires | | 50 | |
+| 3D-printed parts | | ~300 | See section 3 |
+| Rubber bands #32/#33 (~3 mm) | 1 pack | | All from the SAME pack |
+| Bamboo skewers 3 mm, round-head nails, tape | | | Arrows |
 
-**Weigh as you build.** If you go over 800 g, the robot is disqualified. If weight gets tight, use a 28BYJ-48 stepper instead of the NEMA17 (35 g, much slower), and a 2S LiPo instead of 18650s.
-
-**Shopping:** only 13 days left, so buy locally if you can. If you can't get the rail/lead screw in time, use Plan B (section 9).
+**Weigh as you build.** Over 800 g = disqualified.
 
 ---
 
 ## 3. 3D printing on the Bambu A1 mini (bed 180 × 180 × 180 mm)
 
-The 24 × 24 cm base **does not fit** on the bed. Pick one:
-* Print the base in **4 quarters** (12 × 12 cm each; halves would still be 24 cm long) joined with overlapping tabs and M3 bolts, or
-* Cut the base from **5 mm plywood/acrylic** (lighter and stiffer) and print only the brackets.
+The bed is 180 mm in every direction, so plan the big parts:
+* **Base 24 × 24 cm:** print **4 quarters** (12 × 12 cm) joined with overlapping tabs + M3 bolts, or cut it from 5 mm plywood.
+* **Tower column (~42 cm tall):** print it in **2 or 3 pieces** that join with a lap joint + M3 bolts. Lying on its side, a piece can be up to ~240 mm long **diagonally** on the bed.
+* **Rack (~280 mm):** print in **2 pieces** lying flat, teeth up, with a pin + bolt joint. Line up the tooth spacing across the joint (use a 4th piece of rack as a jig).
 
 | Part | Material | Settings |
 |---|---|---|
-| Base quarters / brackets | PLA | 0.2 mm, 3 walls, 20 % gyroid, skeleton/ribbed design |
-| Tower motor mount + bottom bracket | PLA or PETG | 4 walls, 40 % |
-| Carriage + boom with arrow V-groove | PETG preferred | 4 walls, 40 %. Print groove **facing up** for a smooth surface. |
-| Bow riser + limbs (rigid; the band stores the energy) | PETG | 100 % infill, **print lying flat** so layers run along the limb |
-| Latch claw + band hooks at limb tips | PETG | 100 %. Round all edges so the band doesn't cut. |
-| Arrow nocks | PLA | Tiny, print 10 at once |
+| Base quarters | PLA | 0.2 mm, 3 walls, 20 % gyroid, ribbed |
+| Tower pieces, rod clamps | PETG or PLA | 4 walls, 40 % |
+| **Rack** (module 1, 20° pressure angle) | PETG or PLA | **0.12 mm layers**, 4 walls, 60 %, teeth facing UP |
+| **Pinion** (14 teeth, 5 mm D-shaft hole for 28BYJ) | PETG | 0.12 mm, 100 %, print flat |
+| Carriage + **long bushings** (8.2 to 8.3 mm holes, 70 mm long) | PETG | 0.16 mm, 4 walls. Print holes **vertical** for roundness, then ream with an 8 mm drill bit. |
+| Boom with arrow V-groove | PETG | Groove facing up |
+| Bow riser + limbs (rigid, the band stores the energy) | PETG | 100 %, lying flat |
+| Latch claw | PETG | 100 %, round all edges |
+| Sensor post + horns | PLA | Horns: 2 tubes, ~20 mm inside, 30 mm long, fit over the transducers |
 
-CAD: Onshape (free, browser) or Fusion 360. Tinkercad is OK for simple parts.
+**Making gears:** in Fusion 360 use *Utilities → Add-ins → SpurGear*. In Onshape use the free "Spur Gear" and "Rack" FeatureScripts. Module **1**, pinion **14 teeth**. Print a short test rack + pinion first and check they mesh smoothly with ~0.2 mm clearance.
 
-**Design rules for accuracy**
-* The arrow must sit in the exact **centre of the band** ("centre-shot"). Cut a window through the riser so the arrow passes straight.
-* The latch must hold the band **exactly** in the arrow's line. If the band is off-centre, the arrow flies sideways.
-* Add a **yaw trim**: mount the boom to the carriage with one pivot bolt + one slotted bolt. You then fix left/right aim once, at 160 cm.
-* Make everything stiff. Any flex = random misses.
-* Use a spirit level (or phone level app) to set the boom **level**.
+**Other design rules:**
+* The arrow must sit in the exact **centre of the band** (centre-shot). Cut the riser so the arrow passes straight.
+* Add a **yaw trim**: boom fixed with one pivot bolt + one slotted bolt. You fix left/right aim once, at 160 cm.
+* Keep the rods **parallel**: clamp both ends in printed blocks, and check the carriage slides from bottom to top without binding.
+* A drop of PTFE dry lube / silicone spray on the rods and rack. No grease that collects dust.
+* If the 28BYJ-48 stalls going up, add a light **rubber-band counterweight** from the tower top to the carriage.
 
 ### Latch (trigger)
-Simplest reliable version: a printed **claw** (a hook pivoting on an M3 bolt) holds the band. The servo arm blocks the claw's tail. The servo turns ~30°, the claw is free, the band pulls it open and goes. The release must be **clean and identical every time**. Test it 50 times.
+A printed **claw** pivots on an M3 bolt and holds the band. The servo arm blocks the claw's tail. The servo turns ~30°, the claw opens, the band goes. It must release **identically** every time, so test it 50 times.
 
 ---
 
 ## 4. Arrow making (makes or breaks your score)
 
-* Body: 3 mm bamboo skewer, ~16 to 18 cm (check the 30 cm total-length rule when fully drawn).
-* Tip: a **round-head** nail/pin glued into the front. It must be **rounded, not sharp**: file it smooth. The front weight makes the arrow fly straight.
-* Rear: printed or cut **nock** slot for the band + 3 small paper/tape **vanes** (fletching).
-* Weight: ~5 to 10 g (limit < 30 g). Lighter = faster = less drop, but it must still stick in styrofoam. Test both!
-* Make **8 to 10 identical arrows**. Weigh them and keep those within ±0.2 g. Number them. Throw away the ones that group badly.
-* You bring your own arrow to the competition. Bring **at least 4 tested ones**.
+* Body: 3 mm bamboo skewer, ~16 to 18 cm (check the 30 cm total-length rule when drawn).
+* Tip: a **round-head** nail glued in front, filed smooth, **not sharp**. The front weight keeps the flight straight.
+* Rear: nock slot for the band + 3 small paper/tape vanes.
+* Weight ~5 to 10 g (< 30 g). It must still stick in styrofoam, so test this!
+* Make **8 to 10 identical arrows**, weigh them (±0.2 g), number them, and keep the best-grouping ones. Bring at least 4.
 
 ---
 
@@ -146,58 +150,64 @@ Simplest reliable version: a printed **claw** (a hook pivoting on an M3 bolt) ho
 
 | ESP32 pin | Connects to |
 |---|---|
-| GPIO 25 | TMC2209 STEP |
-| GPIO 26 | TMC2209 DIR |
-| GPIO 27 | TMC2209 EN (LOW = enabled) |
-| GPIO 13 | Servo signal (servo powered from the 5 V buck, common GND!) |
-| GPIO 32 | Start/stop button → GND (internal pull-up) |
-| GPIO 33 | Home limit switch (bottom) → GND, use the NO contact |
-| GPIO 16, 17, 18, 19 | LEDs for shot 1 to 4 (with 220 Ω to GND) |
+| GPIO 25, 26, 27, 14 | ULN2003 IN1, IN2, IN3, IN4 |
+| GPIO 13 | Servo signal |
+| GPIO 32 | Start/stop button → GND |
+| GPIO 33 | Home limit switch → GND (NO contact) |
+| GPIO 4 | HC-SR04 TRIG |
+| GPIO 34 | HC-SR04 ECHO **through a divider**: ECHO → 1 kΩ → GPIO34 → 2 kΩ → GND |
+| GPIO 16, 17, 18, 19 | LEDs for shot 1 to 4 (220 Ω to GND) |
 | GPIO 23 | Buzzer |
-| VIN / 5V | Buck converter 5 V |
+| 5 V (from the buck) | ESP32 VIN, ULN2003 +, servo +, HC-SR04 VCC. **All grounds together.** |
 
-TMC2209: VM = battery 7.4 V, VIO = 3.3 V. Set the motor current with the potentiometer (start low). MS1/MS2 to GND = 1/8 microstep (matches the code).
+The stepper's cable moves with the carriage. Leave a gentle loop and tie it to the tower so it can't snag.
 
-Code: `archery_robot/archery_robot.ino` (libraries: **AccelStepper**, **ESP32Servo**).
+Code: `archery_robot/archery_robot.ino` (libraries **AccelStepper**, **ESP32Servo**). It compiles for "ESP32 Dev Module". With an Arduino Uno/Nano, remove the WiFi lines and change the pins.
 
 ---
 
 ## 6. How the robot runs a shot
 
-1. Power on → robot **homes** (goes down to the limit switch). LED 1 lights = "next shot is 40 cm".
-2. Technician loads the arrow and hooks the band into the latch.
-3. Press **START** → buzzer beeps for **5 seconds** (step back!). Pressing again during the countdown = **STOP/cancel**.
-4. The robot moves the bow to the height for this distance, waits for vibrations to settle, and fires.
-5. The shot counter moves to the next distance (LED 2, 3, 4).
-6. After shot 4, the counter goes back to shot 1 (LEDs blink).
-7. **Hold START for 2 s** while idle → reset to shot 1 and re-home. Use this if you get out of order.
+1. Power on → robot **homes** (carriage down to the switch). LED 1 = next shot.
+2. Technician loads the arrow, hooks the band in the latch, presses **START**, and steps back **behind** the robot (keep out of the sensor's view).
+3. **5 s countdown** with beeps. Press START again = **STOP/cancel**.
+4. The **ultrasonic sensor takes 15 readings** and uses the median. It compares that to the 4 known positions (`EXPECTED_CM`) and picks the closest one, within ±15 cm.
+   * Sure → shoots that distance. If it disagrees with the shot counter it gives 2 short beeps and **trusts the sensor**.
+   * Not sure (no echo / readings disagree) → **long beep**, uses the **shot counter** instead (order 40 → 80 → 120 → 160).
+5. The bow moves to the height for that distance, coming up from below. It waits 0.8 s, fires, and the counter moves on.
+6. **Hold START 2 s** while idle → reset to shot 1 + re-home.
 
-The robot works out its own height from the shot number. This is "height adjustment after the start button", which the rules allow. An ultrasonic sensor (HC-SR04) could measure the distance too, but at 1.6 m it often hears the walls/floor instead of a 40 cm target. The counter is more reliable.
+Why both the sensor and the counter: the sensor protects you if the referee does the distances in a different order or you lose count. The counter protects you if the sensor gets a bad echo. You can only lose if **both** fail.
+
+### Making the ultrasonic reading reliable
+* Mount it at ~**30 cm** above the base (≈ target height), at the side of the bow, pointing **straight** at the target and level.
+* Put **printed horns** (tubes) on the transducers. They narrow the beam so the sensor doesn't see the floor, side barriers or the target stand.
+* Positions are 40 cm apart and the code accepts ±15 cm, so a few cm of error doesn't matter.
+* **Calibrate `EXPECTED_CM` at home:** put the target at each distance, send `d` in the Serial Monitor, and write the readings into the code.
+* Test with people standing near the field. A body close to the beam can cause a wrong echo, which is why the counter backup exists.
 
 ---
 
 ## 7. Calibration: the precise strategy
 
 **Golden rule: first make it CONSISTENT, then make it ACCURATE.**
-*Grouping* (how close shots land to each other) comes from the mechanics. *Centering* (where the group is) comes from the numbers in the code.
 
 ### Step A: build the real field at home
-* Target: 40 cm styrofoam disk, draw 10 rings **2 cm apart**. Put its centre **35 cm above the floor**.
-* Put the robot on a **10 cm** high block, as in the real field.
-* Mark the black line, then 40/80/120/160 cm from it with tape.
-* Measure **how far behind the black line your release point is** (call it `OFFSET`, e.g. 15 cm).
+* Target: 40 cm styrofoam disk, 10 rings **2 cm apart**, centre **35 cm above the floor**.
+* Robot on a **10 cm** block. Mark the black line and 40/80/120/160 cm with tape.
+* Measure how far behind the black line your release point is (`OFFSET`, e.g. 15 cm).
+* Calibrate the sonar table (`d` command) as in section 6.
 
-### Step B: consistency test (most important test of the whole project!)
-At 160 cm, fix one height and shoot **10 arrows** without changing anything. Measure where each lands.
-* All 10 inside a **4 cm** circle → great, go to step C.
-* Spread bigger → fix the mechanics, not the code: band centring, latch release, arrow straightness/weight, boom stiffness, robot sliding on release.
+### Step B: consistency test (the most important test!)
+At 160 cm, fixed height, shoot **10 arrows** without changing anything.
+* All inside a **4 cm** circle → go to step C.
+* Bigger spread → fix the mechanics, not the code: band centring, latch, arrows, carriage play, boom stiffness, robot sliding.
 
 ### Step C: find your arrow speed with one measurement
-Set the arrow exactly at target-centre height. Shoot 5 arrows at **160 cm** and measure the average **drop** below centre (in cm).
-Because drop grows with distance², the other distances can be **predicted**:
+Set the arrow at target-centre height (command `h`). Shoot 5 arrows at **160 cm** and measure the average **drop**. The drop grows with distance², so:
 
 ```
-D = distance + OFFSET      (from release point to target)
+D = distance + OFFSET           (release point to target)
 drop(D) = drop160 × (D / D160)²
 ```
 
@@ -210,52 +220,46 @@ Example: OFFSET = 15 cm, drop160 = 10 cm → D160 = 175 cm
 | 120 cm | 135 | 6.0 cm | +60 mm |
 | 160 cm | 175 | 10.0 cm | +100 mm |
 
-(Arrow speed: v = D × √(g / (2·drop)) ≈ 12 m/s in this example.)
-Put these numbers in `HEIGHT_MM[]` as the starting point.
+Put these into `HEIGHT_MM[]` (plus the height where the arrow is level with the centre).
 
 ### Step D: fine-tune each distance
-For each distance: shoot **5 arrows**, measure the average vertical miss (+ = high, − = low).
-`new height = old height − average miss` (1 cm miss = 10 mm). Repeat until the average is within ±0.5 cm.
-Fix left/right **once** at 160 cm with the yaw trim screw, then check 40 cm.
+5 arrows per distance. `new height = old height − average miss` (1 cm = 10 mm). Repeat until within ±0.5 cm. Fix left/right once at 160 cm with the yaw trim.
 
-### Step E: keep a logbook
-Record date, band, arrow number, height, hit position. This is gold on competition day, and it helps you explain your program to the judges.
+### Step E: logbook
+Date, band, arrow number, height, hit position. It also helps you explain your program to the judges.
 
 ### Rubber band care
-* Rubber gets weaker with use and temperature. **Pre-stretch** each new band (pull it 20 times) before calibrating.
-* Replace the band after N shots (find N in testing). Re-check 160 cm after each change.
-* Bring 10+ pre-stretched bands from the **same pack** you calibrated with.
+Pre-stretch each new band (20 pulls). Find out how many shots a band lasts, replace it before then, and re-check 160 cm. Bring 10+ pre-stretched bands from the same pack.
 
 ---
 
 ## 8. Competition-day strategy
 
-1. **Test round**: shoot 160 cm and 40 cm. If the whole group is high/low, change only `TRIM_MM` (one number shifts all four distances).
-2. **Attempt 1, bank a safe score.** Don't change anything that worked at home.
-3. **Between attempts** you may change the code but **not test**. Use the hit positions the referee records:
-   * Correct each distance by **half** of the miss (one arrow is noisy, so don't over-correct).
-   * Only change a distance if it missed the 9/10 zones.
-4. Best attempt counts, so after a good score you can try small corrections without risk.
-5. Bring: laptop with the code **open**, USB cable, spare servo, spare ESP32 (only electronics may be swapped, with judges' permission), charged spare battery, bands, arrows, screwdriver/hex keys, tape, **safety glasses**, logbook.
-6. Unplug USB before each attempt. Wi-Fi/Bluetooth are OFF in the code. Show the judges `WiFi.mode(WIFI_OFF)` if asked.
-7. Be at the first attempt (initial inspection). Absent = disqualified.
-8. **Code questions:** every member should be able to explain homing, the countdown, the shot counter, `HEIGHT_MM`, anti-backlash, and the release.
+1. **Test round**: shoot 160 and 40. Watch the serial log / beeps to see whether the sensor detected the right positions on **their** field. If it can't, it falls back to the counter automatically. If the whole group is high/low, change `TRIM_MM` only.
+2. **Attempt 1, bank a safe score.** Don't change what worked at home.
+3. **Between attempts** (code changes allowed, no testing): correct each distance by **half** of its miss, and only if it missed 9/10.
+4. Best attempt counts, so after a good score small corrections are risk-free.
+5. Bring: laptop with the code **open**, USB cable, spare servo, spare 28BYJ-48 + ULN2003, spare ESP32 (only electronics may be swapped, with the judges' permission), spare HC-SR04, charged battery, bands, arrows, tools, tape, **safety glasses**, logbook.
+6. Unplug USB before each attempt. Wi-Fi/BT are OFF in the code.
+7. Be there for the first attempt (inspection). Absent = disqualified.
+8. **Code questions:** every member should be able to explain homing, the countdown, the **median filter + nearest-position matching**, the counter fallback, `HEIGHT_MM`, anti-backlash, and the release.
 
 ### Pre-inspection checklist
 - [ ] Fits a 25 × 25 cm cardboard box without pressure (make one!)
 - [ ] ≤ 800 g on a kitchen scale
 - [ ] Robot + drawn arrow ≤ 30 cm long
-- [ ] Bow is vertical. Band ≤ 4 mm wide. Arrow < 30 g, tip rounded.
-- [ ] Start/stop button works, 5 s delay works
-- [ ] No lasers, no camera, no wireless
+- [ ] Vertical bow, band ≤ 4 mm wide, arrow < 30 g with rounded tip
+- [ ] Start/stop button + 5 s delay work
+- [ ] No laser/ToF sensor, no camera, no wireless
 - [ ] Nothing falls off or extends out of the box during the shot
 
 ---
 
-## 9. Plan B (if parts or rules force a change)
+## 9. Plan B
 
-* **Robot must draw the band itself:** add a draw arm or rack driven by an MG996R servo (motor 3) that pulls the latch carriage back to a fixed end stop (limit switch = sensor 4). The rest stays the same. Draw before lifting, so the draw force doesn't affect the aim.
-* **Can't get rail/lead screw in time:** tilt the whole bow with an MG996R servo on a long lever (servo moves the boom's back end up/down ~5 cm away from the pivot). Add an MPU6050 IMU to read the real angle (closed loop). It is less precise than the lift, but it can be built in a weekend.
+* **Robot must draw the band itself:** add an MG996R servo (motor 3) with a draw arm pulling the latch back to a fixed stop (limit switch = sensor 4). Draw before lifting.
+* **28BYJ-48 too weak/slow:** use an MG996R servo with a printed **crank + connecting rod** to lift the carriage (fast, strong, but less precise), or add the counterweight band.
+* **No aluminium rods:** use a fully printed **dovetail slide** in the tower (longer carriage, ~100 mm, + PTFE spray). It has more play, so rely even more on gravity preload and "arrive from below".
 
 ---
 
@@ -263,9 +267,9 @@ Record date, band, arrow number, height, hit position. This is gold on competiti
 
 | Days | Task |
 |---|---|
-| Dec 11 to 12 | Email organizers. Buy parts. Build home target + field. CAD the bow + latch. |
-| Dec 12 to 14 | Print the bow module, make arrows. **Bench test the shooting consistency at fixed height** (Step B). |
-| Dec 15 to 17 | Build the lift tower + electronics, upload code, homing works. |
-| Dec 18 to 21 | Calibration (Steps C to E), band life test, weight/size checks. |
+| Dec 11 to 12 | Email organizers. Buy rods, 28BYJ-48, HC-SR04, servo. Build home target + field. CAD rack/pinion test piece. |
+| Dec 12 to 14 | Print + test the rack/pinion mesh. Print the bow + latch, make arrows. **Bench test the shooting consistency** (Step B). |
+| Dec 15 to 17 | Print tower + carriage, assemble, wire, upload code. Homing + sonar detection working. |
+| Dec 18 to 21 | Calibrate sonar + heights (Steps C to E), band life, weight/size checks. |
 | Dec 22 | **Freeze the design.** Full 4-shot runs only. Practise explaining the code. |
 | Dec 23 | Pack the checklist, charge batteries, rest. |

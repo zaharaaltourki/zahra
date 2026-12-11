@@ -1,44 +1,55 @@
 /*
-  MRC Global Olympiad 2026: Archery robot ("Vertical-Lift Bow")
+  MRC Global Olympiad 2026: Archery robot ("Vertical-Lift Bow", printed rack version)
   Board: ESP32 DevKit  (Arduino IDE: "ESP32 Dev Module")
   Libraries: AccelStepper (Mike McCauley), ESP32Servo (Kevin Harrington)
 
   HOW IT WORKS
-  - The bow sits on a carriage that a stepper motor moves UP and DOWN on a lead screw.
+  - The bow sits on a carriage that slides on two 8 mm rods. A 28BYJ-48 stepper
+    on the carriage turns a printed pinion that climbs a printed rack.
   - The technician loads the arrow and hooks the band into the latch.
-  - START pressed -> 5 s countdown (press again = STOP) -> bow moves to the
-    height for this distance -> servo opens the latch -> arrow flies.
-  - A shot counter remembers which distance is next (40, 80, 120, 160 cm).
+  - START pressed -> 5 s countdown (press again = STOP)
+      -> ultrasonic sensor measures the target distance -> picks 40/80/120/160
+      -> bow moves to the height for that distance -> servo opens the latch.
+  - If the sensor reading is not trustworthy, the robot uses its shot counter
+    (shots always come in the order 40, 80, 120, 160) and beeps a warning.
   - Hold START for 2 s while idle -> reset to shot 1 and home again.
 
+  NOTE: ToF sensors (VL53L0X, VL53L1X, TF-Luna...) use a LASER -> banned by the rules.
+        An ultrasonic sensor is allowed.
+
   Parts used (rules: max 4 motors, 4 sensors):
-    Motors : 1) lift stepper  2) trigger servo
-    Sensors: 1) start/stop button  2) home limit switch
+    Motors : 1) 28BYJ-48 lift stepper  2) MG90S trigger servo
+    Sensors: 1) start/stop button  2) home limit switch  3) HC-SR04 ultrasonic
 */
 
 #include <WiFi.h>
 #include <AccelStepper.h>
 #include <ESP32Servo.h>
-#include "esp_bt.h"
 
 // ---------------- PINS ----------------
-const int PIN_STEP   = 25;
-const int PIN_DIR    = 26;
-const int PIN_EN     = 27;   // driver enable, LOW = on
+const int PIN_IN1    = 25;   // ULN2003 IN1..IN4
+const int PIN_IN2    = 26;
+const int PIN_IN3    = 27;
+const int PIN_IN4    = 14;
 const int PIN_SERVO  = 13;
 const int PIN_BUTTON = 32;   // button to GND
 const int PIN_HOME   = 33;   // limit switch to GND (pressed = LOW)
+const int PIN_TRIG   = 4;    // ultrasonic TRIG
+const int PIN_ECHO   = 34;   // ultrasonic ECHO (HC-SR04 is 5 V: use a 1k/2k divider!)
 const int PIN_BUZZER = 23;
 const int PIN_LED[4] = {16, 17, 18, 19};
 
 // ---------------- MECHANICS ----------------
-const float STEPS_PER_REV   = 200.0;  // 1.8 degree motor
-const float MICROSTEPS      = 8.0;    // TMC2209 with MS1=MS2=GND
-const float LEAD_MM         = 8.0;    // T8 lead screw: 8 mm per turn
-const float STEPS_PER_MM    = STEPS_PER_REV * MICROSTEPS / LEAD_MM;  // = 200
+// 28BYJ-48 in half-step mode: about 4076 steps per output turn.
+// Printed pinion: module 1, 14 teeth -> pitch diameter 14 mm -> 43.98 mm per turn.
+const float STEPS_PER_REV   = 4076.0;
+const float PINION_TEETH    = 14.0;
+const float MODULE_MM       = 1.0;
+const float STEPS_PER_MM    = STEPS_PER_REV / (PI * MODULE_MM * PINION_TEETH);  // about 92.7
 const float MAX_TRAVEL_MM   = 180.0;  // never go above this (protects the robot)
 const float BACKLASH_MM     = 2.0;    // always arrive at the target from BELOW
-const bool  INVERT_DIR      = false;  // flip if the carriage moves the wrong way
+const float SPEED_STEPS     = 800;    // about 8.6 mm/s (28BYJ-48 loses steps if faster)
+const float ACCEL_STEPS     = 1200;
 
 // ---------------- SERVO (trigger) ----------------
 const int SERVO_LOCK_DEG = 90;   // latch closed (holds the band)
@@ -46,24 +57,30 @@ const int SERVO_FIRE_DEG = 60;   // latch open  (releases the band)
 
 // ---------------- CALIBRATION TABLE ----------------
 // Height of the carriage above the home switch, in mm, for each distance.
-// Example below: carriage at 30 mm = arrow exactly at target-centre height,
-// plus the predicted drop from GUIDE.md section 7 (10, 29, 60, 100 mm).
-// These are STARTING values only: tune each one by shooting.
+// Example: 30 mm = arrow exactly at target-centre height, plus the predicted drop
+// from GUIDE.md section 7. These are STARTING values only: tune each one by shooting.
 // Arrow hit 1 cm LOW  -> add 10 mm.   Arrow hit 1 cm HIGH -> subtract 10 mm.
 const char* DIST_NAME[4] = {"40 cm", "80 cm", "120 cm", "160 cm"};
 float HEIGHT_MM[4] = {40.0, 59.0, 90.0, 130.0};
+float TRIM_MM = 0.0;     // one number that moves ALL four shots
 
-// One number that moves ALL four shots (use on competition day after test round).
-float TRIM_MM = 0.0;
+// What the ultrasonic sensor reads (cm) for each target position.
+// MEASURE THESE at home with the serial command 'd' and write them here.
+// Default: target distance + 16 cm (sensor sits behind the black line).
+float EXPECTED_CM[4] = {56.0, 96.0, 136.0, 176.0};
+const float MATCH_TOLERANCE_CM = 15.0;   // positions are 40 cm apart, so +-15 is safe
+const int   SONAR_SAMPLES      = 15;
+const int   SONAR_MIN_GOOD     = 8;      // at least 8 of 15 readings must agree
 
 // ---------------- TIMING ----------------
 const unsigned long START_DELAY_MS = 5000;  // rule: robot starts 5 s after START
 const unsigned long SETTLE_MS      = 800;   // let vibrations stop before firing
 const unsigned long LONG_PRESS_MS  = 2000;
 
-AccelStepper lift(AccelStepper::DRIVER, PIN_STEP, PIN_DIR);
+// HALF4WIRE pin order for 28BYJ-48 + ULN2003 is IN1, IN3, IN2, IN4
+AccelStepper lift(AccelStepper::HALF4WIRE, PIN_IN1, PIN_IN3, PIN_IN2, PIN_IN4);
 Servo trigger;
-int shotIndex = 0;   // 0..3 = next distance to shoot
+int shotIndex = 0;   // 0..3 = next distance according to the counter
 
 // ======================================================
 void beep(int ms) {
@@ -72,8 +89,8 @@ void beep(int ms) {
   digitalWrite(PIN_BUZZER, LOW);
 }
 
-void showShot() {                // light the LED of the next shot
-  for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], i == shotIndex ? HIGH : LOW);
+void showShot(int idx) {
+  for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], i == idx ? HIGH : LOW);
 }
 
 bool buttonDown() { return digitalRead(PIN_BUTTON) == LOW; }
@@ -81,9 +98,10 @@ bool homeSwitch() { return digitalRead(PIN_HOME) == LOW; }
 
 long mmToSteps(float mm) { return lround(mm * STEPS_PER_MM); }
 
-// Blocking move to an absolute height (mm). Returns false if STOP was pressed.
-bool moveTo(float mm) {
+// ---------------- LIFT ----------------
+void moveTo(float mm) {
   mm = constrain(mm, 0.0, MAX_TRAVEL_MM);
+  lift.enableOutputs();
   lift.moveTo(mmToSteps(mm));
   while (lift.distanceToGo() != 0) {
     lift.run();
@@ -92,47 +110,107 @@ bool moveTo(float mm) {
       break;
     }
   }
-  return true;
+  lift.disableOutputs();            // 28BYJ gearbox holds the carriage; coils stay cool
 }
 
 // Anti-backlash: if we must go DOWN, go a bit below the target and come back UP.
-// The nut then always presses on the same side of the thread -> same height every time.
+// Printed gears have play; arriving from below always presses the same tooth flank.
 void moveToPrecise(float mm) {
   float current = lift.currentPosition() / STEPS_PER_MM;
   if (mm < current) moveTo(max(0.0f, mm - BACKLASH_MM));
   moveTo(mm);
 }
 
-// Go down until the switch closes, back off, come back slowly -> exact zero.
 void homeLift() {
   Serial.println("Homing...");
-  lift.setAcceleration(60 * STEPS_PER_MM);
-  lift.setMaxSpeed(8 * STEPS_PER_MM);        // 8 mm/s, slow and safe
-  lift.setSpeed(-8 * STEPS_PER_MM);
+  lift.enableOutputs();
+  lift.setMaxSpeed(SPEED_STEPS);
+  lift.setSpeed(-SPEED_STEPS * 0.8);          // fast-ish down
   while (!homeSwitch()) lift.runSpeed();
   lift.setCurrentPosition(0);
-
-  lift.setMaxSpeed(20 * STEPS_PER_MM);
+  lift.setAcceleration(ACCEL_STEPS);
   moveTo(3.0);                                // back off 3 mm
-
-  lift.setSpeed(-1 * STEPS_PER_MM);           // re-approach very slowly
+  lift.enableOutputs();
+  lift.setSpeed(-STEPS_PER_MM * 1.0);         // re-approach at 1 mm/s
   while (!homeSwitch()) lift.runSpeed();
   lift.setCurrentPosition(0);
-
-  lift.setMaxSpeed(25 * STEPS_PER_MM);        // normal speed 25 mm/s
-  lift.setAcceleration(60 * STEPS_PER_MM);
+  lift.disableOutputs();
   Serial.println("Homed.");
 }
 
+// ---------------- ULTRASONIC ----------------
+float readOnceCm() {
+  digitalWrite(PIN_TRIG, LOW);  delayMicroseconds(3);
+  digitalWrite(PIN_TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(PIN_TRIG, LOW);
+  unsigned long us = pulseIn(PIN_ECHO, HIGH, 30000);   // 30 ms timeout (~5 m)
+  if (us == 0) return -1;                              // no echo
+  return us / 58.3;                                    // speed of sound, there and back
+}
+
+// Takes many readings and returns the MEDIAN (ignores odd echoes).
+// goodCount = how many readings were within 5 cm of the median.
+float readDistanceCm(int &goodCount) {
+  float v[SONAR_SAMPLES];
+  int n = 0;
+  for (int i = 0; i < SONAR_SAMPLES; i++) {
+    float d = readOnceCm();
+    if (d > 20 && d < 300) v[n++] = d;
+    delay(60);                                         // let old echoes die out
+  }
+  goodCount = 0;
+  if (n == 0) return -1;
+  // simple sort (n is small)
+  for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++)
+      if (v[j] < v[i]) { float t = v[i]; v[i] = v[j]; v[j] = t; }
+  float median = v[n / 2];
+  for (int i = 0; i < n; i++) if (fabs(v[i] - median) <= 5) goodCount++;
+  return median;
+}
+
+// Returns 0..3 for the target position the sensor sees, or -1 if unsure.
+int detectTarget() {
+  int good;
+  float d = readDistanceCm(good);
+  Serial.printf("Sonar: %.1f cm (%d good readings)\n", d, good);
+  if (d < 0 || good < SONAR_MIN_GOOD) return -1;
+  int best = -1;
+  float bestErr = 1e9;
+  for (int i = 0; i < 4; i++) {
+    float err = fabs(d - EXPECTED_CM[i]);
+    if (err < bestErr) { bestErr = err; best = i; }
+  }
+  if (bestErr > MATCH_TOLERANCE_CM) return -1;
+  return best;
+}
+
+// Decide which distance to shoot: sensor first, counter as backup.
+int chooseTarget() {
+  int seen = detectTarget();
+  if (seen < 0) {
+    Serial.printf("Sensor unsure -> using counter: %s\n", DIST_NAME[shotIndex]);
+    beep(600);                                  // long beep = fallback used
+    return shotIndex;
+  }
+  if (seen != shotIndex) {
+    Serial.printf("Sensor says %s, counter said %s -> trusting sensor\n",
+                  DIST_NAME[seen], DIST_NAME[shotIndex]);
+    beep(80); delay(80); beep(80);
+  }
+  return seen;
+}
+
+// ---------------- SHOT ----------------
 // 5 s countdown with a beep each second. Pressing START again cancels (STOP).
 bool countdown() {
-  while (buttonDown()) delay(5);              // wait until the start press is released
+  while (buttonDown()) delay(5);
   unsigned long t0 = millis();
   int lastSecond = -1;
   while (millis() - t0 < START_DELAY_MS) {
     int s = (millis() - t0) / 1000;
     if (s != lastSecond) { lastSecond = s; beep(60); }
-    if (buttonDown()) {                       // STOP
+    if (buttonDown()) {
       delay(30);
       if (buttonDown()) {
         Serial.println("Cancelled.");
@@ -149,39 +227,35 @@ bool countdown() {
 void fire() {
   trigger.write(SERVO_FIRE_DEG);
   delay(400);
-  trigger.write(SERVO_LOCK_DEG);              // ready for the next band
+  trigger.write(SERVO_LOCK_DEG);
 }
 
 void shoot() {
-  float h = HEIGHT_MM[shotIndex] + TRIM_MM;
-  Serial.printf("Shot %d (%s): height %.1f mm\n", shotIndex + 1, DIST_NAME[shotIndex], h);
+  int idx = chooseTarget();
+  showShot(idx);
+  float h = HEIGHT_MM[idx] + TRIM_MM;
+  Serial.printf("Shooting %s: height %.1f mm\n", DIST_NAME[idx], h);
   moveToPrecise(h);
   delay(SETTLE_MS);
   fire();
-  shotIndex = (shotIndex + 1) % 4;
-  if (shotIndex == 0) {                       // all 4 done: blink
-    for (int k = 0; k < 3; k++) {
-      for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], HIGH);
-      delay(200);
-      for (int i = 0; i < 4; i++) digitalWrite(PIN_LED[i], LOW);
-      delay(200);
-    }
-  }
-  showShot();
+  shotIndex = (idx + 1) % 4;                    // counter follows what we really shot
+  showShot(shotIndex);
 }
 
 // ---- Serial commands, ONLY for calibration at home (USB cable) ----
-//  h 52.5  -> move bow to 52.5 mm      f -> fire
-//  n 3     -> next shot = 3            p -> print table
+//  h 52.5 -> move bow to 52.5 mm     f -> fire          d -> read ultrasonic
+//  n 3    -> next shot = 3           p -> print table
 void serialCommands() {
   if (!Serial.available()) return;
   char c = Serial.read();
   if (c == 'h') { float mm = Serial.parseFloat(); moveToPrecise(mm); Serial.printf("At %.1f mm\n", mm); }
   else if (c == 'f') { fire(); Serial.println("Fired."); }
-  else if (c == 'n') { int n = Serial.parseInt(); if (n >= 1 && n <= 4) { shotIndex = n - 1; showShot(); } }
+  else if (c == 'd') { int i = detectTarget(); Serial.printf("-> %s\n", i < 0 ? "UNSURE" : DIST_NAME[i]); }
+  else if (c == 'n') { int n = Serial.parseInt(); if (n >= 1 && n <= 4) { shotIndex = n - 1; showShot(shotIndex); } }
   else if (c == 'p') {
-    for (int i = 0; i < 4; i++) Serial.printf("%s : %.1f mm\n", DIST_NAME[i], HEIGHT_MM[i]);
-    Serial.printf("TRIM: %.1f mm, next shot: %d\n", TRIM_MM, shotIndex + 1);
+    for (int i = 0; i < 4; i++)
+      Serial.printf("%s : height %.1f mm, sonar %.1f cm\n", DIST_NAME[i], HEIGHT_MM[i], EXPECTED_CM[i]);
+    Serial.printf("TRIM: %.1f mm, next shot (counter): %d\n", TRIM_MM, shotIndex + 1);
   }
 }
 
@@ -194,19 +268,20 @@ void setup() {
   Serial.begin(115200);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
   pinMode(PIN_HOME, INPUT_PULLUP);
+  pinMode(PIN_TRIG, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
   pinMode(PIN_BUZZER, OUTPUT);
   for (int i = 0; i < 4; i++) pinMode(PIN_LED[i], OUTPUT);
 
-  pinMode(PIN_EN, OUTPUT);
-  digitalWrite(PIN_EN, LOW);                  // motor on (holds height)
-  lift.setPinsInverted(INVERT_DIR, false, false);
+  lift.setMaxSpeed(SPEED_STEPS);
+  lift.setAcceleration(ACCEL_STEPS);
 
   trigger.attach(PIN_SERVO, 500, 2400);
   trigger.write(SERVO_LOCK_DEG);              // latch closed BEFORE anyone loads
 
   homeLift();
   shotIndex = 0;
-  showShot();
+  showShot(shotIndex);
   beep(150);
   Serial.println("Ready. Load arrow, press START.");
 }
@@ -224,7 +299,7 @@ void loop() {
       while (buttonDown()) delay(5);
       homeLift();
       shotIndex = 0;
-      showShot();
+      showShot(shotIndex);
     } else if (millis() - t0 > 30) {          // short press -> shoot
       if (countdown()) shoot();
     }
