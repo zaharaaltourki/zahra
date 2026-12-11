@@ -11,12 +11,12 @@ $fn = 48;
 // ---------------- main dimensions ----------------
 A0     = 215;          // arrow axis height above base top, at home
 CB     = A0 - 80;      // carriage bottom height at home (=135)
-ROD_D  = 8;            // 8 mm aluminium tube/rod
-SOCKET = 8.15;         // tight hole for rod ends
-BORE   = 8.35;         // sliding bushing hole
+ROD_D  = 10;           // 10 mm aluminium tube (2 tubes, cut from 520 to 410 mm)
+SOCKET = 10.15;        // tight hole for rod ends
+BORE   = 10.35;        // sliding bushing hole
 R1 = [-90, -22];       // guide rod 1
 R2 = [-90,  22];       // guide rod 2
-R3 = [-106, 41];       // rack rod (rack segments slide onto it)
+R3 = [-106, 41];       // rack column position (no tube here any more: the one-piece rack is held by the foot and the top)
 ROD_BOT = 5;  ROD_TOP = 415;      // rods are 410 mm long
 
 // gear: module 1, pressure angle 20, pinion 14 teeth with +0.2 profile shift
@@ -26,7 +26,7 @@ PX  = XR + MOD*ZP/2 + XSHIFT*MOD;    // pinion centre X (=-87)
 PZL = 35;                            // pinion centre height in carriage (local)
 RACK_Y = [35, 47];
 RACK_BACK = -112;
-SEG_TEETH = 32;  SEG_L = SEG_TEETH*PI*MOD;   // 100.5 mm per rack segment (2 segments)
+SEG_TEETH = 64;  SEG_L = SEG_TEETH*PI*MOD;   // one-piece rack, 201 mm (prints diagonally on the A1 mini)
 RACK_Z0 = 159;                       // rack only where the pinion travels (159..360)
 
 GRID = [-110,-90,-70,-50,-30,-10,10,30,50,70,90,110];  // M3 holes in the base
@@ -97,8 +97,8 @@ module tower_foot() {
   rb = RACK_Z0;
   difference() {
     union() {
-      for (r=[R1,R2]) cylz(7.5, 0, 35, r[0], r[1]);                    // rod sockets
-      cylz(5.75, 0, rb, R3[0], R3[1]);                                  // rack-rod tube up to the rack
+      for (r=[R1,R2]) cylz(8.5, 0, 35, r[0], r[1]);                    // rod sockets
+      cylz(5.75, 0, rb, R3[0], R3[1]);                                  // solid pillar up to the rack seat
       box([RACK_BACK,-95.5],[RACK_Y[0],RACK_Y[1]],[rb-10,rb]);          // rack seat
       box([-91.5,-88.5],[-22,22],[0,35]);                               // web rod1-rod2
       hull(){ cylz(1.5,0,35,R2[0],R2[1]); cylz(1.5,0,35,R3[0],R3[1]); } // web rod2-rack rod
@@ -112,7 +112,6 @@ module tower_foot() {
       hull(){ cylz(5,0,4,-73,-17); cylz(5,0,4,R1[0],R1[1]); }
     }
     for (r=[R1,R2]) cylz(SOCKET/2, ROD_BOT, 36, r[0], r[1]);
-    cylz(SOCKET/2, ROD_BOT, rb+1, R3[0], R3[1]);
     for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 20);                  // grub screws M3
     box([-101.3,-96.7],[37.7,44.3],[rb-3.3,rb+0.1]);                    // notch for rack tab
     for (p=FOOT_BOLTS) { m3z(-1,5,p[0],p[1]); nutz(2.4,5,p[0],p[1]); }
@@ -125,17 +124,19 @@ module tower_foot() {
 module tower_top() {
   difference() {
     union() {
-      for (r=[R1,R2]) cylz(7.5, 388, 420, r[0], r[1]);
-      cylz(5.75, RACK_Z0+2*SEG_L+0.3, 420, R3[0], R3[1]);
+      for (r=[R1,R2]) cylz(8.5, 388, 420, r[0], r[1]);
+      cylz(5.75, RACK_Z0+SEG_L+0.3, 420, R3[0], R3[1]);                 // presses on the rack's top
+      box([-101,-97],[38,44],[RACK_Z0+SEG_L-3,RACK_Z0+SEG_L+0.5]);        // tab into the rack's top notch
       for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414,420,b[0][0],b[0][1]); cylz(4,414,420,b[1][0],b[1][1]); }
     }
-    for (r=[R1,R2,R3]) cylz(SOCKET/2, 300, ROD_TOP+0.5, r[0], r[1]);
+    for (r=[R1,R2]) cylz(SOCKET/2, 300, ROD_TOP+0.5, r[0], r[1]);
     for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 400);
   }
 }
 
 // =========================================================
-// 4. RACK SEGMENT (print 3). Slides onto rod R3. k = 0,1,2 places it on the tower.
+// 4. RACK: one piece, 64 teeth. Its bottom tab sits in the foot's notch, the tower top's
+//    tab sits in its top notch, so it is held at both ends with no tube inside.
 module rack_segment(k=0, n=SEG_TEETH) {
   z0 = RACK_Z0 + k*SEG_L;
   translate([0,0,z0]) difference() {
@@ -143,7 +144,6 @@ module rack_segment(k=0, n=SEG_TEETH) {
       translate([0,RACK_Y[1],0]) rotate([90,0,0]) linear_extrude(RACK_Y[1]-RACK_Y[0]) rack_2d(n);
       box([-101,-97],[38,44],[-3,0]);                                 // tab (bottom)
     }
-    translate([0,0,-1]) rotate([0,0,0]) teardrop_z(4.2, -4, n*PI*MOD+1, R3[0], R3[1]);
     box([-101.3,-96.7],[37.7,44.3],[n*PI*MOD-3.3, n*PI*MOD+0.1]);      // notch (top)
   }
 }
@@ -169,9 +169,9 @@ module carriage() {
   z = CB;
   difference() {
     union() {
-      for (r=[R1,R2]) cylz(7, z, z+70, r[0], r[1]);                   // long bushings
+      for (r=[R1,R2]) cylz(8, z, z+70, r[0], r[1]);                   // long bushings
       for (zz=[z, z+67.5]) difference() {                              // bottom/top plates
-        union(){ box([-92,-60],[-29,51],[zz,zz+2.5]); for (r=[R1,R2]) cylz(7, zz, zz+2.5, r[0], r[1]); }
+        union(){ box([-92,-60],[-29,51],[zz,zz+2.5]); for (r=[R1,R2]) cylz(8, zz, zz+2.5, r[0], r[1]); }
         for (y=[-10,6]) box([-84,-70],[y,y+10],[zz-1,zz+4]);
       }
       box([-63,-60],[-29,51],[z,z+70]);                                // front plate
@@ -362,8 +362,7 @@ module nock_plate() for (i=[0:4]) for (j=[0:1]) translate([i*10, j*10, 0]) nock(
 if (PART=="base_quarter")      base_quarter();
 if (PART=="tower_foot")        tower_foot();
 if (PART=="tower_top")         tower_top();
-if (PART=="rack_segment")      rack_segment(0);
-if (PART=="rack_segment_1")    rack_segment(1);
+if (PART=="rack")              rack_segment(0);
 if (PART=="rack_test")         rack_test();
 if (PART=="pinion")            pinion();
 if (PART=="carriage")          carriage();
@@ -377,7 +376,7 @@ if (PART=="nano_cradle")       nano_cradle();
 if (PART=="nock_plate")        nock_plate();
 if (PART=="all") {
   for (r=[0:90:270]) rotate(r) base_quarter();
-  tower_foot(); tower_top(); for (k=[0:1]) rack_segment(k);
+  tower_foot(); tower_top(); rack_segment(0);
   pinion(); carriage(); boom(); latch_arm(); bow();
   sensor_holder(); control_panel(); battery_cradle(); nano_cradle();
 }

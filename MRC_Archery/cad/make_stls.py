@@ -23,7 +23,7 @@ PARTS = {
     "base_quarter":      (4, "PLA",  [("x", 180)], "Plate on the bed, ribs up. 4 identical pieces."),
     "tower_foot":        (1, "PETG", [],           "Flange on the bed."),
     "tower_top":         (1, "PETG", [("x", 180)], "Top face on the bed."),
-    "rack_segment":      (2, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),
+    "rack":              (1, "PETG", [("x", 90), ("z", 45)], "One piece, on its side (tooth profile flat), turned 45 deg to fit the bed diagonally. 0.12 mm layers."),
     "rack_test":         (1, "PETG", [("x", 90)],  "Print FIRST with the pinion to check the mesh."),
     "pinion":            (1, "PETG", [("x", 90)],  "Flat, hub up. 0.12 mm layers, 100 % infill."),
     "carriage":          (1, "PETG", [],           "As modelled: bushings vertical for round holes."),
@@ -79,10 +79,6 @@ def main() -> None:
                      "solid_cm3": round(vol, 1), "est_g_each": round(grams, 1), "note": note})
         print(f"{part:18s} x{qty} {mat:4s} {size[0]:6.1f} x {size[1]:6.1f} x {size[2]:6.1f} mm "
               f"{'fits' if fits else 'TOO BIG'}  watertight={m.is_watertight}  ~{grams:5.1f} g")
-    # second rack segment in its place on the tower (for the viewer / assembly)
-    extra = ASM / "rack_segment_1.stl"
-    export("rack_segment_1", extra)
-    trimesh.load(extra, force="mesh").export(extra)
     total = sum(r["qty"] * r["est_g_each"] for r in rows)
     print(f"Total printed parts: ~{total:.0f} g")
     (HERE / "stl" / "parts.json").write_text(json.dumps({"parts": rows, "total_g": round(total)}, indent=1))

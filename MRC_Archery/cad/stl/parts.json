@@ -26,8 +26,8 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 39.4,
-   "est_g_each": 50.0,
+   "solid_cm3": 48.4,
+   "est_g_each": 57.7,
    "note": "Flange on the bed."
   },
   {
@@ -35,30 +35,30 @@
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    29.2,
-    76.2,
-    59.6
+    30.2,
+    77.2,
+    62.9
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 15.5,
-   "est_g_each": 19.7,
+   "solid_cm3": 19.9,
+   "est_g_each": 22.0,
    "note": "Top face on the bed."
   },
   {
-   "part": "rack_segment",
-   "qty": 2,
+   "part": "rack",
+   "qty": 1,
    "material": "PETG",
    "size_mm": [
-    18.8,
-    103.5,
+    154.6,
+    154.9,
     12.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 15.4,
-   "est_g_each": 19.5,
-   "note": "On its side: tooth profile flat on the bed. 0.12 mm layers."
+   "solid_cm3": 42.7,
+   "est_g_each": 37.4,
+   "note": "One piece, on its side (tooth profile flat), turned 45 deg to fit the bed diagonally. 0.12 mm layers."
   },
   {
    "part": "rack_test",
@@ -71,8 +71,8 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 4.8,
-   "est_g_each": 6.1,
+   "solid_cm3": 6.6,
+   "est_g_each": 6.5,
    "note": "Print FIRST with the pinion to check the mesh."
   },
   {
@@ -95,14 +95,14 @@
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    39.0,
+    40.0,
     85.0,
     70.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 52.0,
-   "est_g_each": 66.0,
+   "solid_cm3": 53.2,
+   "est_g_each": 67.6,
    "note": "As modelled: bushings vertical for round holes."
   },
   {
@@ -226,5 +226,5 @@
    "note": "10 arrow nocks. 0.12 mm layers."
   }
  ],
- "total_g": 444
+ "total_g": 455
 }
