@@ -97,7 +97,7 @@ Precision from printed parts comes from three tricks:
 | M3 screws/nuts, wires | | 50 | |
 | 3D-printed parts | | ~420 | See section 3: real STL files, weights from the models |
 | Rubber bands #32/#33 (~3 mm) | 1 pack | | All from the SAME pack |
-| Bamboo skewers 3 mm, round-head nails, tape | | | Arrows |
+| Bamboo skewers 3 mm, super glue | | | Arrows (with the printed tail and tip) |
 
 **Weigh as you build.** Over 800 g = disqualified.
 
@@ -136,7 +136,9 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
 | `base_cable_clip.stl` | 4 | PLA | 24 × 16 × 22 | 2.2 | Upside down (lips on the bed). Clicks into any open square of the base; wires press in between the lips. |
 | `tube_cable_clip.stl` | 2 | PETG | 14 × 21 × 8 | 1.0 | Flat. Snaps onto the right tube (away from the rack) below 130 mm (the carriage comes down to 135) and holds the wire bundle going up to the carriage. |
-| `nock_plate.stl` | 1 | PLA | 46 × 16 × 11 | 3.2 | 10 arrow nocks. 0.12 mm layers. |
+| `arrow_tail.stl` | 10 | PLA | 11 × 11 × 48 | 0.8 | Standing up, nock on top. 0.12 mm layers, 100 % infill, 5 mm brim. Nock + keel + 3 vanes in one piece. |
+| `arrow_tip.stl` | 10 | PLA | 7 × 7 × 24 | 0.9 | Standing up, back end down. 0.12 mm layers, 100 % infill. |
+| `arrow_jig.stl` | 1 | PLA | 171 × 20 × 17 | 31 | Flat. Cuts skewers to 141 mm and holds each arrow straight while the glue sets. |
 
 Printed parts on the robot: about **460 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes (35–130 g) = **703–798 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
@@ -166,6 +168,7 @@ Printed parts on the robot: about **460 g**. Plus bought parts without the tubes
 | M2 × 6 self-tapping | 2 | Latch arm to the servo horn |
 | Servo screws (MG90S bag) | 2 | Servo tabs to the cradle |
 | M3 × 6 set screw | 4 | Optional: lock the 2 tubes |
+| M3 × 12 button head (ISO 7380) | 10 | Arrow noses, one per arrow |
 
 Order: base → tower foot → home switch → tubes → rack → electronics → carriage with motor → carriage onto the tower (the robot's own homing walks the pinion onto the rack) → tower top → boom → servo + latch → bow + band → sensor → arrow.
 
@@ -186,13 +189,38 @@ It must release **identically** every time, so test it 50 times. 3D close-up: `t
 
 ---
 
-## 4. Arrow making (makes or breaks your score)
+## 4. The custom arrow (makes or breaks your score)
 
-* Body: 3 mm bamboo skewer, **16.5 cm** (the model gives ~288 mm total length when drawn: rule is ≤ 300 mm, so don't go longer).
-* Tip: a **round-head** nail glued in front, filed smooth, **not sharp**. The front weight keeps the flight straight.
-* Rear: nock slot for the band + 3 small paper/tape vanes.
-* Weight ~5 to 10 g (< 30 g). It must still stick in styrofoam, so test this!
-* Make **8 to 10 identical arrows**, weigh them (±0.2 g), number them, and keep the best-grouping ones. Bring at least 4.
+3D step-by-step: `arrow/index.html`. The arrow is shaped around this robot: its groove, the 2.6 mm band slot, the latch and the bow window.
+
+| Part | What | Mass |
+|---|---|---|
+| Tail | `arrow_tail.stl`: nock + keel + 3 vanes in one printed piece | 0.8 g |
+| Shaft | 3 mm bamboo skewer cut to **141 mm** | 0.7 g |
+| Tip | `arrow_tip.stl` (the skewer goes 10 mm in) | 0.9 g |
+| Nose | M3 × 12 button-head screw, self-tapping into the tip: the round head is the tip | 0.7 g |
+| **Arrow** | **160 mm** long, balance point 98 mm from the back (11.5 % ahead of the middle) | **3.1 g** |
+
+**Why it looks like this**
+* **Flat back face with 2 small walls:** the band pushes on the whole flat back and stays in the middle.
+* **Keel:** a 2 mm plate under the nock that runs in the boom's 2.6 mm slot. It keeps the back of the arrow on the centre line. Its rounded bottom edge is where the band touches when you load.
+* **Open sleeve:** the tail only covers the top of the skewer, so the skewer is the only thing that touches the groove (0.4 mm clearance everywhere else).
+* **Vanes:** one up and two 35° above level. Nothing points down into the boom, and all three clear the bow window (window 15 × 19 mm; the arrow needs 11 × 11 mm).
+* The nock's top stays 2 mm under the latch blade. All of this was checked in the CAD: the arrow touches nothing loaded, while the latch swings, or on its way out through the bow.
+* Length: loaded, the nock's back is 7.5 mm in front of the latch and the nose is at 167 mm, so the robot is **287 mm** long (rule ≤ 300 mm).
+
+**Making them** (the jig does the measuring)
+1. Cut the point off a skewer, push that end against the jig's back wall in the **side groove**, and cut through the slot marked 141.
+2. Glue (super glue) the tail on until the skewer touches the solid nock, and the tip on the other end.
+3. Before it sets, lay the arrow in the jig's **middle groove** (same shape as the boom): top vane up, keel in the slot, nock against the back wall, tip against the front wall. Wait 2 minutes.
+4. Screw the M3 × 12 into the tip until the head touches.
+5. Make **10**, weigh them (keep ±0.2 g), number them, roll them on the table (throw out wobbly ones). Bring at least 4.
+
+**Loading:** tip first through the bow window, lay it in the groove (top vane up, keel in the slot), slide back until the bottom of the keel just touches the band. Don't push the band.
+
+**Tuning:** if the arrows wobble or drop their nose, try an M3 × 10 or × 8 instead (lighter nose). Use the same screw in every arrow. If a skewer is too tight or loose in the printed parts, change `AR_HOLE` (1.55 to 1.65). Every `AR_*` number at the top of section 15 in `archery_parts.scad` can be changed; the jig follows.
+
+After changing anything on the arrow, calibrate the heights again (section 7).
 
 ---
 

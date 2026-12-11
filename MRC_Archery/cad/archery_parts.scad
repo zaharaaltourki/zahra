@@ -457,13 +457,88 @@ module nano_cradle() {
 }
 
 // =========================================================
-// 15. ARROW NOCKS for 3 mm skewers (plate of 10).
-module nock() difference() {
-  cylinder(r=3.2, h=11);
-  translate([0,0,-0.1]) cylinder(r=1.62, h=7);                          // skewer hole
-  translate([-0.8,-4,7.6]) cube([1.6,8,4]);                             // band slot (#33 band)
+// 15. CUSTOM ARROW: 3 mm bamboo skewer + printed tail (nock, keel, 3 vanes in ONE piece)
+//     + printed tip with an M3 button-head screw as the round, weighted nose.
+// Drawn in ARROW coordinates: X = along the arrow (0 = rear of the nock), axis at Y=0, Z=0,
+// Z up as it lies on the boom. On the robot (loaded) the arrow's X=0 is at robot x = AR_X0 and
+// its axis is AR_DZ below A0 (the 3 mm shaft rests on the edges of the 2.6 mm slot in the V-groove).
+AR_L     = 160;     // rear of nock to front of the screw head
+AR_SK0   = 3;       // the skewer starts here (butts against the solid nock)
+AR_SK_L  = 141;     // skewer length: CUT TO THIS (the jig has a knife slot at 141 mm)
+AR_HOLE  = 1.6;     // skewer hole radius (3.0 mm skewer + glue)
+AR_TAIL  = 48;      // tail length
+AR_KEEL  = 4.0;     // keel goes this far below the axis (bow window bottom is 4.65 below)
+AR_NTOP  = 4.5;     // nock top above the axis (latch blade bottom is 6.85 above)
+AR_TIP0  = AR_SK0 + AR_SK_L - 10;    // tip rear (the skewer goes 10 mm into the tip) = 134
+AR_TIP1  = 158;     // tip front face; the M3 x 12 button head adds 1.65 mm -> 159.65
+AR_DZ    = 2.35;    // arrow axis below A0
+AR_X0    = 7.5;     // robot x of the arrow's rear when loaded (nock keel touching the band)
+
+// cross-section helpers: polygons given as [y, z] points, extruded along +X
+module along_x(x0, x1) translate([x0,0,0]) rotate([0,90,0]) linear_extrude(x1-x0) mirror([1,0,0]) rotate(-90) children();
+// region that clears the boom's V-groove by 0.4 mm (groove walls are 45 deg, apex 2.05 below the axis)
+module groove_clear_2d() polygon([[-7,8],[-7,5.35],[-0.75,-0.9],[0.75,-0.9],[7,5.35],[7,8]]);
+
+module arrow_vane(phi, rtip) rotate([phi,0,0]) rotate([90,0,0])
+  linear_extrude(0.8, center=true) polygon([[8,2.2],[16,rtip],[36,rtip],[44,2.2]]);
+
+module arrow_tail() {
+  difference() {
+    union() {
+      // C-shaped sleeve: open at the bottom so it never touches the groove
+      along_x(AR_SK0, AR_TAIL) intersection() { circle(2.8); groove_clear_2d(); }
+      // nock block (solid behind the skewer)
+      along_x(1, AR_SK0+0.5) intersection() { circle(2.8); groove_clear_2d(); }
+      hull() {                                                          // keel: 2 mm thin, rides in the slot
+        cyly(1, -1, 1, 2, -AR_KEEL+1);  cyly(1, -1, 1, 2, AR_NTOP-1);
+        box([2, AR_SK0+0.5], [-1, 1], [-AR_KEEL, AR_NTOP]);
+        box([AR_SK0+3.6, AR_SK0+3.7], [-1, 1], [-1, AR_NTOP-2]);           // 45 deg underside: prints without support
+      }
+      hull() {                                                          // upper nock, band face at X=1
+        cyly(1, -2.8, 2.8, 2, AR_NTOP-1);
+        box([1, AR_SK0+0.5], [-2.8, 2.8], [1.2, 1.5]);
+        box([AR_SK0, AR_SK0+0.5], [-2.8, 2.8], [1.2, AR_NTOP]);
+        box([AR_SK0+3, AR_SK0+3.1], [-1.5, 1.5], [1.2, 2.3]);              // taper into the sleeve (no overhang)
+      }
+      for (s=[-1,1]) hull() {                                           // channel walls keep the band centred
+        box([0, 1.5], s>0 ? [1.4, 2.8] : [-2.8, -1.4], [1.2, AR_NTOP-1.5]);
+        cyly(0.8, s>0 ? 1.4 : -2.8, s>0 ? 2.8 : -1.4, 0.8, AR_NTOP-1.5);
+      }
+      arrow_vane(0, 7);                                                 // top vane
+      for (s=[-1,1]) arrow_vane(s*55, 6.5);                             // 2 side vanes, 35 deg above level
+    }
+    cylx(AR_HOLE, AR_SK0, AR_TAIL+1);                                   // skewer
+  }
 }
-module nock_plate() for (i=[0:4]) for (j=[0:1]) translate([i*10, j*10, 0]) nock();
+
+module arrow_tip() difference() {
+  union() {
+    cylx(3.5, AR_TIP0, 150);
+    hull() { cylx(3.5, 149.9, 150); cylx(3.0, AR_TIP1-0.1, AR_TIP1); }
+  }
+  cylx(AR_HOLE, AR_TIP0-1, AR_TIP0+10);                                 // skewer, 10 mm deep
+  cylx(1.25, AR_TIP0+11, AR_TIP1+1);                                    // M3 x 12 button head, self-tapping
+}
+
+// Jig: same groove and slot as the boom, a stop for the nock, a stop for the tip and a
+// second groove with a knife slot to cut every skewer to exactly AR_SK_L.
+module arrow_jig() {
+  zt = 10;  ax = zt - AR_DZ + 2;   // the jig's top is the boom top: axis 0.35 mm under it
+  difference() {
+    union() {
+      box([-5, AR_TIP1+8], [-10, 10], [0, zt]);
+      box([-5, 0], [-10, 10], [zt, zt+7]);                              // nock stop
+      box([AR_TIP1, AR_TIP1+8], [-10, 10], [zt, zt+7]);                 // tip stop
+    }
+    translate([0,0,zt]) rotate([0,90,0]) cylinder(r=2.4, h=AR_TIP1, $fn=4);  // V-groove like the boom
+    box([0, AR_TIP1], [-1.3, 1.3], [zt-7, zt+1]);                       // 2.6 mm slot for the keel
+    box([AR_TIP0-2, AR_TIP1], [-4, 4], [ax-4, zt+1]);                  // room for the tip
+    translate([0,6.5,zt]) rotate([0,90,0]) cylinder(r=2.4, h=AR_SK_L+10, $fn=4);  // cutting groove
+    box([AR_SK_L-0.5, AR_SK_L+0.5], [3.5, 10.5], [zt-5, zt+1]);         // knife slot at 141 mm
+    translate([AR_SK_L+3, 6.5, zt-0.6]) linear_extrude(1) text("141", size=4, halign="left", valign="center");
+  }
+}
+module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_tip(); cylx(1.5, AR_SK0, AR_SK0+AR_SK_L); }
 
 // ---------------- select ----------------
 if (PART=="base_quarter")      base_quarter();
@@ -482,7 +557,10 @@ if (PART=="sensor_holder")     sensor_holder();
 if (PART=="control_panel")     control_panel();
 if (PART=="battery_cradle")    battery_cradle();
 if (PART=="nano_cradle")       nano_cradle();
-if (PART=="nock_plate")        nock_plate();
+if (PART=="arrow_tail")        arrow_tail();
+if (PART=="arrow_tip")         arrow_tip();
+if (PART=="arrow_jig")         arrow_jig();
+if (PART=="arrow_on_robot")    arrow_on_robot();
 if (PART=="base_cable_clip")   base_cable_clip(-60, 80);     // example spot; fits any open square
 if (PART=="tube_cable_clip")   tube_cable_clip(R1, 110, -90); // right tube (away from the rack), channel outward (-Y)
 if (PART=="all") {

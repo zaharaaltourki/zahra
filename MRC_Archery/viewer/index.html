@@ -115,15 +115,15 @@ const V=12000, G=9810, SLOW=15;       // mm/s, mm/s^2
 const LEVEL=25;                       // lift at which the arrow is level with the target centre
 
 // ---------- part list + weights ----------
-const NOT_ON_ROBOT=['rack_test','nock_plate'];
-const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel (button + 2 LEDs)',base_cable_clip:'Base cable clip',tube_cable_clip:'Tube cable clip',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
+const NOT_ON_ROBOT=['rack_test','arrow_tail','arrow_tip','arrow_jig'];
+const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel (button + 2 LEDs)',base_cable_clip:'Base cable clip',tube_cable_clip:'Tube cable clip',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',arrow_tail:'Arrow tail: nock + keel + 3 vanes (not counted)',arrow_tip:'Arrow tip (not counted)',arrow_jig:'Arrow jig (not on robot)'};
 const bought=[['2 × 10 mm aluminium tube, 410 mm (worst case, weigh yours)',130],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, 2 LEDs, buzzer, buck',18],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
 function renderWeights(printed){
  const b=bought.reduce((s,p)=>s+p[1],0),tot=Math.round(printed+b);
  $('total').textContent=tot+' g';
  const rows=[['All printed parts on the robot',Math.round(printed),'']].concat(bought.map(p=>[p[0],p[1],'b']));
  $('parts').innerHTML=rows.map(p=>`<div class="row"><span>${esc(p[0])}</span><span class="v">${p[1]} g</span><div class="tr"><i class="${p[2]}" style="width:${Math.min(100,p[1]/4.5)}%"></i></div></div>`).join('')+`<div class="row"><span>Spare margin. Weigh every part!</span><span class="v">${800-tot} g</span></div>`;
- const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','288 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
+ const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','287 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
  $('rules').innerHTML=rules.map(r=>`<div class="row"><span>${esc(r[0])} <span class="note">(${esc(r[2])})</span></span><span class="v ok">${esc(r[1])} ✓</span></div>`).join('');
 }
 renderWeights(421);
@@ -224,15 +224,16 @@ function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
  latchG.rotation.z=drawn?0:Math.PI/4;
  bandObjs=drawn?[rod(bandG,TOP,AP1,1.6,mat.band,8),rod(bandG,AP1,AP2,1.6,mat.band,8),rod(bandG,AP2,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
 setBand(true);tag('Rubber band (#33)',bandG,0,0,0);
-// arrow: nock on the band's lower strand, rear at x=-1.5, shaft 165 mm, round tip
+// custom arrow (arrow frame: x=0 at the nock's rear, axis at y=z=0): printed tail + 141 mm skewer + printed tip + M3 button head.
+// Loaded, its rear is at robot x=7.5 with the keel touching the band, axis 2.35 mm under the arrow height.
+const AR_X0=7.5,AR_Z=a-2.35,AR_L=159.65;
 const arrow=new THREE.Group();
-rod(arrow,[0,0,0],[165,0,0],1.5,mat.bamboo,10);rod(arrow,[-1,0,0],[10,0,0],3.2,mat.gear,12);
-const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);arrow.add(tip);
-for(let k=0;k<3;k++){const v=new THREE.Mesh(new THREE.BoxGeometry(28,8,.6),mat.red);const q=k*2*Math.PI/3;v.position.set(26,6*Math.cos(q),6*Math.sin(q));v.rotation.x=q;arrow.add(v)}
+rod(arrow,[3,0,0],[144,0,0],1.5,mat.bamboo,10);
+{const h=new THREE.Mesh(new THREE.SphereGeometry(2.85,16,10,0,Math.PI*2,0,Math.PI/2),mat.steel);h.rotation.z=-Math.PI/2;h.scale.set(1,.58,1);h.position.set(158,0,0);arrow.add(h)}
 arrow.traverse(o=>{o.castShadow=true});
-const TIPX=172;   // tip front, robot X
-const loadArrow=()=>{lift.attach(arrow);arrow.position.set(-0.5,0,a);arrow.rotation.set(0,0,0)};
-lift.add(arrow);loadArrow();tag('Arrow 165 mm, round tip',arrow,0,0,0);
+const TIPX=AR_X0+AR_L;   // nose, robot X
+const loadArrow=()=>{lift.attach(arrow);arrow.position.set(AR_X0,0,AR_Z);arrow.rotation.set(0,0,0)};
+lift.add(arrow);loadArrow();tag('Custom arrow, 160 mm',arrow,0,0,0);
 
 // pinion spins about its own axis
 const spin=new THREE.Group();spin.position.set(PX,0,CB+35);lift.add(spin);
@@ -255,7 +256,9 @@ const STL=[
  ['latch_arm',latchG,mat.gear,'Latch arm (trigger)',[0,0,0]],
  ['bow',lift,mat.petg,'Vertical bow',[0,0,0]],
  ['sensor_holder',lift,mat.pla,'HC-SR04 + printed horns',[0,0,0]],
- ['pinion',spin,mat.gear,'',null]];
+ ['pinion',spin,mat.gear,'',null],
+ ['arrow_tail',arrow,mat.red,'',null],
+ ['arrow_tip',arrow,mat.gear,'',null]];
 let loaded=0;
 function loadMesh(n,ok,bad){fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
  const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -327,7 +330,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   cone.scale.set(w,Lx,w);cone.rotation.z=Math.PI/2;cone.position.set(x0+Lx/2,ROBOT.y+a-8+ping.h,ROBOT.z-60);cone.material.opacity=.28*(1-ping.t)}else cone.material.opacity=0;
  target.position.x+=(st.tgtX-target.position.x)*Math.min(1,dt*4);
  if(st.fly){const f=st.fly;f.t=Math.min(f.T,f.t+dt/SLOW);
-  const ang=Math.atan2(-G*f.t,V),len=TIPX-4,tx=f.p0.x+len+V*f.t,ty=f.p0.y-.5*G*f.t*f.t;
+  const ang=Math.atan2(-G*f.t,V),len=AR_L,tx=f.p0.x+len+V*f.t,ty=f.p0.y-.5*G*f.t*f.t;
   arrow.rotation.set(0,0,ang);arrow.position.set(tx-len*Math.cos(ang),ty-len*Math.sin(ang),f.p0.z);
   if(f.t>=f.T){st.fly=null;$('fire').disabled=false;hud('Hit: 10 points. Press Reload')}}
  const lbl=(arrow.parent!==lift&&!st.fly)?'Reload':'Fire';if($('fire').textContent!==lbl)$('fire').textContent=lbl;

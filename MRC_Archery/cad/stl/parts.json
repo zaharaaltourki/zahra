@@ -271,20 +271,50 @@
    "note": "Flat as it is. PETG flexes better for the snap (PLA works too). Snaps onto a tube below the carriage."
   },
   {
-   "part": "nock_plate",
-   "qty": 1,
+   "part": "arrow_tail",
+   "qty": 10,
    "material": "PLA",
    "size_mm": [
-    46.4,
-    16.4,
-    11.0
+    11.0,
+    11.1,
+    48.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 2.6,
-   "est_g_each": 3.2,
-   "note": "10 arrow nocks. 0.12 mm layers."
+   "solid_cm3": 0.7,
+   "est_g_each": 0.8,
+   "note": "Standing up, nock on top, front end on the bed. 5 mm brim, 0.12 mm layers, 100 % infill, no supports. Nock + keel + 3 vanes in one piece."
+  },
+  {
+   "part": "arrow_tip",
+   "qty": 10,
+   "material": "PLA",
+   "size_mm": [
+    7.0,
+    7.0,
+    24.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 0.7,
+   "est_g_each": 0.9,
+   "note": "Standing up, back end on the bed. 0.12 mm layers, 100 % infill."
+  },
+  {
+   "part": "arrow_jig",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    171.0,
+    20.0,
+    17.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 31.5,
+   "est_g_each": 31.0,
+   "note": "Flat as it is. Cuts skewers to 141 mm and holds each arrow straight while the glue sets."
   }
  ],
- "total_g": 469
+ "total_g": 514
 }

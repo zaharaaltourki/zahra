@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom arrow</title>
+<meta name="claude:search" content="Custom arrow for a 3D-printed vertical-bow archery robot: one-piece printed tail with nock, keel and 3 vanes, 141 mm bamboo skewer, printed tip with an M3 button-head nose, and a jig that cuts and glues every arrow the same. Exploded 3D view, specs, print settings and how to load it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#0c1116,#eef2f5);--soft:light-dark(#56616c,#9aa7b3);--line:light-dark(#e3e7ea,#252d36);--sky:light-dark(#eef1f3,#151b22);--blue:#00a8e8;--new:#ff7a1a;--panel:light-dark(rgba(255,255,255,.93),rgba(14,18,24,.9));--tint:light-dark(#f4f7f9,#131920)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Montserrat,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(19px,2.2vw,23px);display:flex;gap:12px;align-items:baseline}
+header{background:var(--blue);color:#04121c;padding:clamp(20px,3vw,36px) max(4vw,16px)}
+header .w{max-width:1240px;margin:0 auto}
+header p{margin:10px 0 0;max-width:72ch;font-size:17px}
+.layout{max-width:1300px;margin:0 auto;padding:0 max(2vw,16px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px)}
+#stage{position:sticky;top:12px;height:calc(100vh - 24px);margin-top:12px;border-radius:14px;overflow:hidden;background:var(--sky);order:2}
+#steps{order:1;padding-bottom:45vh}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;transform:translate(8px,-50%);padding:2px 7px;border-radius:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.lb::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--new)}
+#chip{position:absolute;left:12px;top:12px;right:12px;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+#chip b{display:block;font-size:17px}
+#nav{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.fire{background:#e5383b;color:#fff;border-color:#e5383b}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.step{padding:22px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:16px;cursor:pointer}
+.step .num{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--line);font-size:17px}
+.step.on .num{background:var(--new);color:#1b0d00}
+.step p{margin:10px 0 0}
+.check,.warn{padding:10px 14px;border-radius:8px;background:var(--tint);font-size:15px}
+.warn{border-left:4px solid var(--new)}
+code{font-size:14px}
+@media(min-width:901px){#nav{top:84px;bottom:auto}}
+@media(max-width:900px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ #stage{order:0;top:0;height:46vh;margin:0 calc(-1*max(2vw,16px));border-radius:0;z-index:2}
+ .step{scroll-margin-top:48vh}
+ #chip{font-size:13px;padding:6px 10px}#chip b{font-size:15px}
+}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step ul,.step ol{margin:10px 0 0;padding-left:22px}.step li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>The custom arrow</h1>
+<p>A 3 mm bamboo skewer with two printed parts: a tail that holds the nock, a thin keel and three vanes in one piece, and a tip whose round M3 screw head is the nose and the front weight. It is shaped around this robot's groove, band slot, latch and bow window, so it slides out without touching anything. A jig makes every arrow the same.</p>
+</div></header>
+<div class="layout">
+<div id="stage"><canvas id="cv" aria-label="3D model of the custom arrow, its jig and the robot's boom"></canvas><div id="labels"></div>
+<div id="chip"><span id="chipN">Step 1 of 8</span><b id="chipT">The arrow</b></div>
+<div id="nav"><button id="prev">Previous</button><button id="next" class="go">Next</button><button id="expl" aria-pressed="false">Take apart</button></div>
+<div id="loading">Loading the 3D model…</div></div>
+<main id="steps">
+
+<article class="step" data-step="0">
+<h2><span class="num">1</span>The arrow</h2>
+<p>Total length 160 mm, about 3 g. With the arrow loaded the robot is 287 mm long, under the 300 mm rule. The tip is round, as the rules ask.</p>
+<table><thead><tr><th>Part</th><th>What</th><th class="n">Mass</th></tr></thead><tbody>
+<tr><td>Tail</td><td><code>arrow_tail.stl</code>, PLA: nock + keel + 3 vanes</td><td class="n">0.8 g</td></tr>
+<tr><td>Shaft</td><td>3 mm bamboo skewer, 141 mm</td><td class="n">0.7 g</td></tr>
+<tr><td>Tip</td><td><code>arrow_tip.stl</code>, PLA</td><td class="n">0.9 g</td></tr>
+<tr><td>Nose</td><td>M3 × 12 button-head screw (ISO 7380)</td><td class="n">0.7 g</td></tr>
+<tr><td><b>Total</b></td><td>Balance point 98 mm from the back (11.5 % ahead of the middle)</td><td class="n"><b>3.1 g</b></td></tr>
+</tbody></table>
+<p>The weight sits at the front, so the arrow flies point first, and the vanes at the back keep it straight.</p>
+</article>
+
+<article class="step" data-step="1">
+<h2><span class="num">2</span>The tail: nock, keel, vanes</h2>
+<ul>
+<li><b>Flat back face:</b> the band pushes on the whole flat back of the nock. Two small walls keep the band in the middle.</li>
+<li><b>Keel:</b> a 2 mm plate under the nock that runs in the boom's 2.6 mm slot. It holds the back of the arrow on the centre line, and the band slips under its rounded bottom edge.</li>
+<li><b>Open sleeve:</b> the sleeve only covers the top of the skewer, so only the skewer touches the groove.</li>
+<li><b>3 vanes:</b> one straight up and two 35° above level. Nothing points down into the boom, and all three pass the bow window with room to spare.</li>
+<li>The nock's top stays 2 mm under the latch blade.</li>
+</ul>
+</article>
+
+<article class="step" data-step="2">
+<h2><span class="num">3</span>The tip and the nose weight</h2>
+<p>The skewer goes 10 mm into the tip. An M3 × 12 button-head screw goes into the front and cuts its own thread. Its rounded head is the nose.</p>
+<p><b>To tune the balance:</b> a longer screw is heavier and a shorter one lighter. M3 × 10 or M3 × 8 also fit. Try another length only if the arrows wobble or drop their nose. Use the same screw in every arrow.</p>
+</article>
+
+<article class="step" data-step="3">
+<h2><span class="num">4</span>Print the parts</h2>
+<table><thead><tr><th>File</th><th class="n">Qty</th><th>How</th></tr></thead><tbody>
+<tr><td><code>arrow_tail.stl</code></td><td class="n">10</td><td>Standing up, nock on top (already turned). 0.12 mm layers, 100 % infill, 5 mm brim, no supports. Print all 10 together so each layer has time to cool.</td></tr>
+<tr><td><code>arrow_tip.stl</code></td><td class="n">10</td><td>Standing up, back end down. 0.12 mm layers, 100 % infill.</td></tr>
+<tr><td><code>arrow_jig.stl</code></td><td class="n">1</td><td>Flat. 0.2 mm layers.</td></tr>
+</tbody></table>
+<p class="check"><b>Check:</b> a skewer should slide into the tail and the tip with a little friction. Too tight? Change <code>AR_HOLE</code> from 1.6 to 1.65 in <code>archery_parts.scad</code>. Too loose? Use 1.55.</p>
+</article>
+
+<article class="step" data-step="4">
+<h2><span class="num">5</span>Cut the skewers in the jig</h2>
+<ol>
+<li>Cut the sharp point off a skewer first.</li>
+<li>Lay it in the jig's side groove with that end pushed against the back wall.</li>
+<li>Cut it with a craft knife or a fine saw through the slot marked 141.</li>
+</ol>
+<p>Every shaft comes out exactly 141 mm. Pick straight skewers: roll each one on the table and throw away any that wobble.</p>
+</article>
+
+<article class="step" data-step="5">
+<h2><span class="num">6</span>Glue it straight in the jig</h2>
+<ol>
+<li>Put a drop of super glue inside the tail and push it on until the skewer touches the solid nock. Push the tip onto the other end the same way.</li>
+<li>Before the glue sets, lay the arrow in the middle groove: top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall.</li>
+<li>Leave it 2 minutes, then screw in the M3 × 12 until its head touches the tip.</li>
+</ol>
+<p>The jig's groove and slot are the same as the boom's, so if the arrow lies flat in the jig it will slide freely on the robot.</p>
+</article>
+
+<article class="step" data-step="6">
+<h2><span class="num">7</span>Load it on the robot</h2>
+<ol>
+<li>With the band hooked behind the latch blade, push the arrow tip first through the bow window.</li>
+<li>Lay it in the groove, top vane up and keel down in the slot.</li>
+<li>Slide it back until the bottom of the keel just touches the band's lower strand. Don't push the band.</li>
+</ol>
+<p>When the latch lets go, the top half of the band drops onto the nock and the band pushes the flat back straight forward. The keel guides the arrow along the slot until it leaves the boom.</p>
+<p class="warn"><b>Careful:</b> once the arrow is loaded, keep fingers out of the band's path.</p>
+</article>
+
+<article class="step" data-step="7">
+<h2><span class="num">8</span>Sort and test your arrows</h2>
+<ul>
+<li>Make 10. Weigh each one and number it on the tail with a marker.</li>
+<li>Keep the ones within 0.2 g of each other.</li>
+<li>Roll each arrow on the table: if the tip wobbles, the tip is crooked, so don't use it.</li>
+<li>Shoot 10 at 160 cm without changing anything. Mark any arrow that keeps landing away from the others and put it aside.</li>
+<li>Bring at least 4 good arrows plus spares on competition day.</li>
+</ul>
+<p class="check"><b>Then:</b> calibrate the heights with these arrows only (guide section 7). A different arrow needs new heights.</p>
+</article>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const arts=[...document.querySelectorAll('.step')];const LAST=arts.length-1;
+if(!window.THREE||!THREE.OrbitControls){$('loading').textContent='The 3D engine could not load.'}
+else{
+const cv=$('cv'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(30,1,1,5000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;
+const probe=document.createElement('div');probe.style.cssText='position:absolute;width:0;height:0;background:var(--sky)';document.body.appendChild(probe);
+const theme=()=>{scene.background=new THREE.Color(getComputedStyle(probe).backgroundColor)};
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-200,500,300);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o));
+const mat={petg:M(0x16b5c9,{roughness:.35}),glass:M(0x16b5c9,{roughness:.35,transparent:true,opacity:.3,depthWrite:false}),steel:M(0xb9c0c8,{metalness:.85,roughness:.3}),
+ band:M(0xb06a2c,{roughness:.8}),bamboo:M(0xe2c58f,{roughness:.7}),tail:M(0xe5383b,{roughness:.5}),tip:M(0xf2c230,{roughness:.5}),lever:M(0xff7a1a,{roughness:.45}),jig:M(0x7b838d,{roughness:.8}),black:M(0x1c1e22)};
+
+// robot frame: X to target, Y left, Z up
+const Rf=new THREE.Group();Rf.rotation.x=-Math.PI/2;scene.add(Rf);
+const a=215,AX=-16,W=(x,y,z)=>new THREE.Vector3(x,z,-y),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const rod=(r,m,n=12)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,n),m);
+const place=(o,P,Q)=>{const d=Q.clone().sub(P),L=d.length();o.position.copy(P).add(Q).multiplyScalar(.5);o.scale.set(1,Math.max(L,.01),1);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
+
+// robot context (only on the loading step)
+const robot=new THREE.Group();Rf.add(robot);
+const latch=new THREE.Group();latch.position.set(AX,0,0);robot.add(latch);
+const TOP=V(88,0,a+85),BOT=V(88,0,a-85),P1=V(-2.6,0,a+9.5),P2=V(-2.6,0,a+4.5);
+[[TOP,P1],[P1,P2],[P2,BOT]].forEach(([p,q])=>{const b=rod(1.2,mat.band,8);place(b,p,q);robot.add(b)});
+{const s=new THREE.Mesh(new THREE.BoxGeometry(22.8,12.2,22.7),mat.black);s.position.set(-21.4,0,a+32.75);robot.add(s)}
+
+// bench: the jig, lying on the table at robot y=-120
+const JIG_Y=-120,JIG_AX=9.65;
+const bench=new THREE.Group();bench.position.set(0,JIG_Y,0);Rf.add(bench);
+const cutStick=rod(1.5,mat.bamboo,10);place(cutStick,V(0,6.5,JIG_AX),V(141,6.5,JIG_AX));bench.add(cutStick);
+const offcut=rod(1.5,mat.bamboo,10);place(offcut,V(141.6,6.5,JIG_AX),V(190,6.5,JIG_AX));bench.add(offcut);
+
+// the arrow (arrow frame: x=0 at the nock's rear, axis on y=z=0)
+const arrow=new THREE.Group();Rf.add(arrow);
+const tailG=new THREE.Group(),tipG=new THREE.Group(),shaftG=new THREE.Group(),noseG=new THREE.Group();arrow.add(tailG,tipG,shaftG,noseG);
+{const s=rod(1.5,mat.bamboo,12);place(s,V(3,0,0),V(144,0,0));shaftG.add(s)}
+{const h=new THREE.Mesh(new THREE.SphereGeometry(2.85,20,12,0,Math.PI*2,0,Math.PI/2),mat.steel);h.rotation.z=-Math.PI/2;h.scale.set(1,.58,1);h.position.set(158,0,0);noseG.add(h);
+ const sh=rod(1.5,mat.steel,10);place(sh,V(146,0,0),V(158,0,0));noseG.add(sh)}
+
+let loaded=0;const need=6;
+const done=()=>{loaded++;$('loading').textContent=`Loading parts ${loaded} of ${need}…`;if(loaded===need)$('loading').remove()};
+function loadMesh(n){return fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));g.computeVertexNormals();return g})}
+const meshes={};
+[['arrow_tail',tailG,'tail'],['arrow_tip',tipG,'tip'],['arrow_jig',bench,'jig'],['boom',robot,'glass'],['bow',robot,'petg'],['latch_arm',latch,'lever']].forEach(([n,p,m])=>
+ loadMesh(n).then(g=>{const o=new THREE.Mesh(g,mat[m]);if(m==='glass')o.renderOrder=2;if(n==='latch_arm')o.position.set(-AX,0,0);p.add(o);meshes[n]=o;done()})
+ .catch(()=>{$('loading').textContent='A part could not load.'}));
+
+// where the arrow sits per step (robot coords of the arrow's rear), explode amount, what shows
+const SPOT={free:[0,-60,120],jig:[0,JIG_Y,JIG_AX],robot:[7.5,0,a-2.35]};
+const STEP=[{at:'free',ex:0},{at:'free',ex:0},{at:'free',ex:1},{at:'free',ex:0},{at:'none',ex:0,cut:true},{at:'jig',ex:0},{at:'robot',ex:0},{at:'free',ex:0}];
+const CAMS=[[[82,-60,122],[60,-420,330]],[[18,-60,120],[-40,-130,165]],[[175,-60,120],[250,-230,215]],[[82,-60,122],[100,-430,380]],
+ [[85,JIG_Y,8],[70,JIG_Y-430,320]],[[82,JIG_Y,10],[60,JIG_Y-360,270]],[[25,0,a],[-70,-150,a+90]],[[82,-60,122],[-80,-400,290]]];
+const LB=[['Flat back face (band pushes here)',()=>arrow.localToWorld(V(1,0,3)),[1]],['Channel walls',()=>arrow.localToWorld(V(0.3,-2.4,3)),[1]],
+ ['Keel (runs in the slot)',()=>arrow.localToWorld(V(2,0,-4)),[1,6]],['Top vane',()=>arrow.localToWorld(V(26,0,7)),[1]],['Side vanes, 35° up',()=>arrow.localToWorld(V(26,-5.3,3.7)),[1]],
+ ['Open sleeve',()=>arrow.localToWorld(V(46,0,2.8)),[1]],['Tail',()=>tailG.localToWorld(V(30,0,6)),[0,3]],['Skewer 141 mm',()=>arrow.localToWorld(V(90,0,1.5)),[0,3]],
+ ['Tip',()=>tipG.localToWorld(V(140,0,3.5)),[0,2,3]],['M3 × 12 button head = nose',()=>noseG.localToWorld(V(160,0,0)),[0,2]],
+ ['Back wall',()=>bench.localToWorld(V(-2.5,6,17)),[4,5]],['Knife slot: 141 mm',()=>bench.localToWorld(V(141,8,10)),[4]],['Front wall',()=>bench.localToWorld(V(162,0,17)),[5]],
+ ['Band',()=>Rf.localToWorld(V(30,0,a-28)),[6]],['Latch blade',()=>latch.localToWorld(V(16,2,a+7)),[6]],['Groove + 2.6 mm slot',()=>Rf.localToWorld(V(60,-1.3,a-3)),[6]]];
+const lbBox=$('labels');LB.forEach(l=>{l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l[0];lbBox.appendChild(l.el)});
+
+let cur=-1,ex=0,exGoal=0,manual=null;
+function setStep(n,instant){n=Math.max(0,Math.min(LAST,n));if(n===cur)return;const prev=cur;cur=n;
+ arts.forEach((el,i)=>el.classList.toggle('on',i===n));
+ $('chipN').textContent=`Step ${n+1} of ${LAST+1}`;$('chipT').textContent=arts[n].querySelector('h2').textContent.replace(/^\d+/,'');
+ $('prev').disabled=n===0;$('next').disabled=n===LAST;
+ const S=STEP[n];manual=null;exGoal=S.ex;$('expl').setAttribute('aria-pressed',exGoal>0);
+ robot.visible=S.at==='robot';bench.visible=S.at==='jig'||S.cut;cutStick.visible=offcut.visible=!!S.cut;arrow.visible=S.at!=='none';
+ if(SPOT[S.at])arrow.position.set(...SPOT[S.at]);
+ aim(n,prev<0||instant)}
+const pose={from:null,to:null,t:1};
+function aim(n,instant){const [t,c]=CAMS[n];const to={t:W(...t),p:W(...c)};
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.target.copy(to.t);cam.position.copy(to.p);pose.t=1;return}
+ pose.from={t:ctl.target.clone(),p:cam.position.clone()};pose.to=to;pose.t=0}
+let lockUntil=0;const narrow=matchMedia('(max-width: 900px)');
+const go=n=>{n=Math.max(0,Math.min(LAST,n));lockUntil=performance.now()+1200;setStep(n);arts[n].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+function onScroll(){if(performance.now()<lockUntil)return;const y=narrow.matches?innerHeight*.46+70:120;let n=0;arts.forEach((el,i)=>{if(el.getBoundingClientRect().top<=y)n=i});setStep(n)}
+addEventListener('scroll',onScroll,{passive:true});
+arts.forEach((el,i)=>el.addEventListener('click',()=>{lockUntil=performance.now()+1200;setStep(i)}));
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+$('expl').addEventListener('click',()=>{exGoal=exGoal>0?0:1;$('expl').setAttribute('aria-pressed',exGoal>0)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+setStep(0,true);
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ ex+=(exGoal-ex)*Math.min(1,dt*5);
+ tailG.position.x=-30*ex;tipG.position.x=30*ex;noseG.position.x=55*ex;
+ if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.5);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
+ ctl.update();R.render(scene,cam);
+ const w=cv.clientWidth,h=cv.clientHeight,tmp=V(0,0,0);
+ LB.forEach(l=>{if(!l[2].includes(cur)){l.el.style.display='none';return}
+  tmp.copy(l[1]());tmp.project(cam);
+  if(tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1){l.el.style.display='none';return}
+  l.el.style.display='block';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'});
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
