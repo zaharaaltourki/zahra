@@ -279,7 +279,7 @@ Example: OFFSET = 15 cm, drop160 = 10 cm → D160 = 175 cm
 Put these into `HEIGHT_MM[]` **plus the height where the arrow is level with the centre**. In the model that is 25 mm above home (base on its 10 mm ribs), so the code starts with {35, 54, 85, 125}. Measure your real level height with a ruler and the `h`/`p` serial commands.
 
 ### Step D: fine-tune each distance
-5 arrows per distance. `new height = old height − average miss` (1 cm = 10 mm). Repeat until within ±0.5 cm. Fix left/right once at 160 cm with the yaw trim.
+5 arrows per distance. `new height = old height − average miss` (1 cm = 10 mm). Repeat until within ±0.5 cm. There is no left/right setting in the code: fix a sideways miss once at 160 cm mechanically (centre the band at the limb tips, or put a thin shim behind one side of the bow riser).
 
 ### Step E: logbook
 Date, band, arrow number, height, hit position. It also helps you explain your program to the judges.
