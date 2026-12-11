@@ -458,19 +458,22 @@ module nano_cradle() {
 
 // =========================================================
 // 15. CUSTOM ARROW: 3 mm bamboo skewer + printed tail (nock, keel, 3 vanes in ONE piece)
-//     + printed tip with an M3 button-head screw as the round, weighted nose.
+//     + printed tapered tip with a 2 mm steel nose pin (rounded end: the rules want a rounded tip,
+//     a thin one still sticks in the styrofoam).
 // Drawn in ARROW coordinates: X = along the arrow (0 = rear of the nock), axis at Y=0, Z=0,
 // Z up as it lies on the boom. On the robot (loaded) the arrow's X=0 is at robot x = AR_X0 and
 // its axis is AR_DZ below A0 (the 3 mm shaft rests on the edges of the 2.6 mm slot in the V-groove).
-AR_L     = 160;     // rear of nock to front of the screw head
+AR_L     = 165;     // rear of nock to the end of the nose pin
 AR_SK0   = 3;       // the skewer starts here (butts against the solid nock)
-AR_SK_L  = 141;     // skewer length: CUT TO THIS (the jig has a knife slot at 141 mm)
+AR_SK_L  = 131;     // skewer length: CUT TO THIS (the jig has a knife slot at 131 mm)
 AR_HOLE  = 1.6;     // skewer hole radius (3.0 mm skewer + glue)
 AR_TAIL  = 48;      // tail length
 AR_KEEL  = 4.0;     // keel goes this far below the axis (bow window bottom is 4.65 below)
 AR_NTOP  = 4.5;     // nock top above the axis (latch blade bottom is 6.85 above)
 AR_TIP0  = AR_SK0 + AR_SK_L - 10;    // tip rear (the skewer goes 10 mm into the tip) = 134
-AR_TIP1  = 158;     // tip front face; the M3 x 12 button head adds 1.65 mm -> 159.65
+AR_TIP1  = 156;     // front end of the printed tip (3 mm wide)
+AR_PIN_D = 2.5;     // nose pin: 2.5 mm nail with the head cut off (or 2.5 mm steel rod), cut to 30 mm
+AR_PIN_IN = 21;     // ... 21 mm glued deep in the tip (front weight), 9 mm sticks out, end filed round
 AR_DZ    = 2.35;    // arrow axis below A0
 AR_X0    = 7.5;     // robot x of the arrow's rear when loaded (nock keel touching the band)
 
@@ -513,14 +516,16 @@ module arrow_tail() {
 
 module arrow_tip() difference() {
   union() {
-    cylx(3.5, AR_TIP0, 150);
-    hull() { cylx(3.5, 149.9, 150); cylx(3.0, AR_TIP1-0.1, AR_TIP1); }
+    cylx(3.5, AR_TIP0, AR_TIP0+13);
+    hull() { cylx(3.5, AR_TIP0+12.9, AR_TIP0+13); cylx(2.0, AR_TIP1-0.1, AR_TIP1); }   // long taper to 4 mm
   }
   cylx(AR_HOLE, AR_TIP0-1, AR_TIP0+10);                                 // skewer, 10 mm deep
-  cylx(1.25, AR_TIP0+11, AR_TIP1+1);                                    // M3 x 12 button head, self-tapping
+  cylx(AR_PIN_D/2 + 0.05, AR_TIP1-AR_PIN_IN, AR_TIP1+1);                // nose pin, glued
 }
+// the steel nose pin (bought part, drawn for checks and pictures)
+module arrow_pin() { cylx(AR_PIN_D/2, AR_TIP1-AR_PIN_IN, AR_L-AR_PIN_D/2); translate([AR_L-AR_PIN_D/2,0,0]) sphere(AR_PIN_D/2); }
 
-// Jig: same groove and slot as the boom, a stop for the nock, a stop for the tip and a
+// Jig: same groove and slot as the boom, a stop for the nock, a stop for the tip (with a hole for the pin) and a
 // second groove with a knife slot to cut every skewer to exactly AR_SK_L.
 module arrow_jig() {
   zt = 10;  ax = zt - AR_DZ + 2;   // the jig's top is the boom top: axis 0.35 mm under it
@@ -533,12 +538,13 @@ module arrow_jig() {
     translate([0,0,zt]) rotate([0,90,0]) cylinder(r=2.4, h=AR_TIP1, $fn=4);  // V-groove like the boom
     box([0, AR_TIP1], [-1.3, 1.3], [zt-7, zt+1]);                       // 2.6 mm slot for the keel
     box([AR_TIP0-2, AR_TIP1], [-4, 4], [ax-4, zt+1]);                  // room for the tip
+    cylx(2.0, AR_TIP1-1, AR_TIP1+9, 0, ax);                             // hole for the nose pin
     translate([0,6.5,zt]) rotate([0,90,0]) cylinder(r=2.4, h=AR_SK_L+10, $fn=4);  // cutting groove
-    box([AR_SK_L-0.5, AR_SK_L+0.5], [3.5, 10.5], [zt-5, zt+1]);         // knife slot at 141 mm
-    translate([AR_SK_L+3, 6.5, zt-0.6]) linear_extrude(1) text("141", size=4, halign="left", valign="center");
+    box([AR_SK_L-0.5, AR_SK_L+0.5], [3.5, 10.5], [zt-5, zt+1]);         // knife slot at AR_SK_L
+    translate([AR_SK_L+3, 6.5, zt-0.6]) linear_extrude(1) text(str(AR_SK_L), size=4, halign="left", valign="center");
   }
 }
-module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_tip(); cylx(1.5, AR_SK0, AR_SK0+AR_SK_L); }
+module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_tip(); arrow_pin(); cylx(1.5, AR_SK0, AR_SK0+AR_SK_L); }
 
 // ---------------- select ----------------
 if (PART=="base_quarter")      base_quarter();

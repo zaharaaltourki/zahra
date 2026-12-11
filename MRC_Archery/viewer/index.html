@@ -123,7 +123,7 @@ function renderWeights(printed){
  $('total').textContent=tot+' g';
  const rows=[['All printed parts on the robot',Math.round(printed),'']].concat(bought.map(p=>[p[0],p[1],'b']));
  $('parts').innerHTML=rows.map(p=>`<div class="row"><span>${esc(p[0])}</span><span class="v">${p[1]} g</span><div class="tr"><i class="${p[2]}" style="width:${Math.min(100,p[1]/4.5)}%"></i></div></div>`).join('')+`<div class="row"><span>Spare margin. Weigh every part!</span><span class="v">${800-tot} g</span></div>`;
- const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','287 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
+ const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','292.5 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
  $('rules').innerHTML=rules.map(r=>`<div class="row"><span>${esc(r[0])} <span class="note">(${esc(r[2])})</span></span><span class="v ok">${esc(r[1])} ✓</span></div>`).join('');
 }
 renderWeights(421);
@@ -224,16 +224,16 @@ function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
  latchG.rotation.z=drawn?0:Math.PI/4;
  bandObjs=drawn?[rod(bandG,TOP,AP1,1.6,mat.band,8),rod(bandG,AP1,AP2,1.6,mat.band,8),rod(bandG,AP2,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
 setBand(true);tag('Rubber band (#33)',bandG,0,0,0);
-// custom arrow (arrow frame: x=0 at the nock's rear, axis at y=z=0): printed tail + 141 mm skewer + printed tip + M3 button head.
+// custom arrow (arrow frame: x=0 at the nock's rear, axis at y=z=0): printed tail + 131 mm skewer + printed tip + 2.5 mm nail nose (rounded end).
 // Loaded, its rear is at robot x=7.5 with the keel touching the band, axis 2.35 mm under the arrow height.
-const AR_X0=7.5,AR_Z=a-2.35,AR_L=159.65;
+const AR_X0=7.5,AR_Z=a-2.35,AR_L=165;
 const arrow=new THREE.Group();
-rod(arrow,[3,0,0],[144,0,0],1.5,mat.bamboo,10);
-{const h=new THREE.Mesh(new THREE.SphereGeometry(2.85,16,10,0,Math.PI*2,0,Math.PI/2),mat.steel);h.rotation.z=-Math.PI/2;h.scale.set(1,.58,1);h.position.set(158,0,0);arrow.add(h)}
+rod(arrow,[3,0,0],[134,0,0],1.5,mat.bamboo,10);rod(arrow,[135,0,0],[163.75,0,0],1.25,mat.steel,12);
+{const b=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),mat.steel);b.position.set(163.75,0,0);arrow.add(b)}
 arrow.traverse(o=>{o.castShadow=true});
 const TIPX=AR_X0+AR_L;   // nose, robot X
 const loadArrow=()=>{lift.attach(arrow);arrow.position.set(AR_X0,0,AR_Z);arrow.rotation.set(0,0,0)};
-lift.add(arrow);loadArrow();tag('Custom arrow, 160 mm',arrow,0,0,0);
+lift.add(arrow);loadArrow();tag('Custom arrow, 165 mm, rounded nail nose',arrow,0,0,0);
 
 // pinion spins about its own axis
 const spin=new THREE.Group();spin.position.set(PX,0,CB+35);lift.add(spin);

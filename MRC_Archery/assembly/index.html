@@ -101,11 +101,10 @@ code{font-size:14px;overflow-wrap:anywhere}
 <tr><td>Servo screws (in the MG90S bag)</td><td class="n">2</td><td>Servo tabs to the cradle</td></tr>
 <tr><td>M2 × 6 self-tapping</td><td class="n">2</td><td>Latch arm to the servo horn (the horn bag's small screws often fit)</td></tr>
 <tr><td>M3 × 6 set screw (optional)</td><td class="n">4</td><td>Lock the 2 tubes in the foot and top</td></tr>
-<tr><td>M3 × 12 button head (ISO 7380)</td><td class="n">10</td><td>Arrow noses, one per arrow</td></tr>
 </tbody></table></div>
 <p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers + super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, 2.5 mm nails and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 10 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -274,18 +273,19 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-13" data-step="13">
 <h2><span class="num">13</span>Arrow and final checks</h2>
-<ul class="need"><li class="p">arrow_tail</li><li class="p">arrow_tip</li><li class="p">arrow_jig</li><li>3 mm bamboo skewer</li><li>M3 × 12 button-head screw</li><li>Super glue</li></ul>
+<ul class="need"><li class="p">arrow_tail</li><li class="p">arrow_tip</li><li class="p">arrow_jig</li><li>3 mm bamboo skewer</li><li>2.5 mm nail</li><li>File, super glue</li></ul>
 <ol>
-<li>Lay a skewer in the jig's <b>side groove</b>, push its end against the back wall and cut it at the knife slot: exactly <b>141 mm</b>. Cut off the pointed end first, so both ends are flat.</li>
+<li><b>Nose:</b> cut the head off a 2.5 mm nail and cut it to 30 mm, keeping the point. File the point into a smooth round dome: the rules ask for a <b>rounded, non-sharp, safe tip</b> ("a nail with a rounded tip"). Glue the cut end into the tip's front hole: 9 mm sticks out.</li>
+<li>Lay a skewer in the jig's <b>side groove</b>, push its end against the back wall and cut it at the knife slot: exactly <b>131 mm</b>. Cut off the pointed end first, so both ends are flat.</li>
 <li>Push the <b>tail</b> onto one end until the skewer touches the solid nock, and the <b>tip</b> onto the other end (it goes 10 mm in). Glue both with a drop of super glue.</li>
-<li>Before the glue sets, lay the arrow in the jig's <b>middle groove</b>, top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall. Leave it 2 minutes: every arrow comes out 160 mm long and straight.</li>
-<li>Screw an <b>M3 × 12 button-head screw</b> into the front of the tip until its head touches. The round head is the arrow's nose and its weight. Weigh the arrows and keep ones within 0.2 g of each other.</li>
+<li>Before the glue sets, lay the arrow in the jig's <b>middle groove</b>, top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall (the nail goes into its hole). Leave it 2 minutes: every arrow comes out 165 mm long and straight.</li>
+<li>Weigh the arrows (about 3.6 g; the rule is under 30 g) and keep ones within 0.2 g of each other. Check every nose on your fingertip: rounded, never sharp.</li>
 <li><b>Load:</b> push the arrow tip first through the bow window, lay it in the groove (top vane up, keel in the slot) and slide it back until the bottom of the nock touches the band. Don't push the band back.</li>
 </ol>
 <h3>Before calibrating</h3>
 <ul>
 <li>Weight with battery and arrow: 800 g or less. Weigh it.</li>
-<li>Footprint 240 × 240 mm and length with the arrow loaded under 300 mm (the model gives about 287 mm).</li>
+<li>Footprint 240 × 240 mm and length with the arrow loaded under 300 mm (the model gives about 292.5 mm).</li>
 <li>All screws tight; the latch swings freely and touches nothing.</li>
 <li>20 dry shots: the release is the same every time.</li>
 </ul>
@@ -392,9 +392,9 @@ const IT=[
  {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64.4,66],[40.5,85.5],[a-18,a+2],mat.pcbBlu);[50,76].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
    [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
  {s:13,g:'l',mesh:'arrow_tail',m:'red',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Printed tail: nock, keel, 3 vanes',at:[35,0,a+4]},
- {s:13,g:'l',mesh:'arrow_tip',m:'yellow',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Tip + M3 × 12 nose',at:[138,0,a]},
- {s:13,g:'l',off:[120,0,0],b:p=>{seg(p,[10.5,0,a-2.35],[151.5,0,a-2.35],1.5,mat.bamboo,10);
-   const h=new THREE.Mesh(new THREE.SphereGeometry(2.85,16,10,0,Math.PI*2,0,Math.PI/2),mat.steel);h.rotation.z=-Math.PI/2;h.scale.set(1,.58,1);h.position.set(165.5,0,a-2.35);p.add(h)},t:'Skewer, 141 mm',at:[100,0,a-2]},
+ {s:13,g:'l',mesh:'arrow_tip',m:'yellow',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Tip + rounded nail nose',at:[138,0,a]},
+ {s:13,g:'l',off:[120,0,0],b:p=>{seg(p,[10.5,0,a-2.35],[141.5,0,a-2.35],1.5,mat.bamboo,10);seg(p,[142.5,0,a-2.35],[171.25,0,a-2.35],1.25,mat.steel,12);
+   const h=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),mat.steel);h.position.set(171.25,0,a-2.35);p.add(h)},t:'Skewer, 131 mm',at:[100,0,a-2]},
 ];
 
 const groups={s:Rf,l:lift};

@@ -292,12 +292,12 @@
    "size_mm": [
     7.0,
     7.0,
-    24.0
+    32.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 0.7,
-   "est_g_each": 0.9,
+   "solid_cm3": 0.8,
+   "est_g_each": 1.0,
    "note": "Standing up, back end on the bed. 0.12 mm layers, 100 % infill."
   },
   {
@@ -305,14 +305,14 @@
    "qty": 1,
    "material": "PLA",
    "size_mm": [
-    171.0,
+    169.0,
     20.0,
     17.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 31.5,
-   "est_g_each": 31.0,
+   "solid_cm3": 30.9,
+   "est_g_each": 30.7,
    "note": "Flat as it is. Cuts skewers to 141 mm and holds each arrow straight while the glue sets."
   }
  ],

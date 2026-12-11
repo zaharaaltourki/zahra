@@ -60,7 +60,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <body>
 <header><div class="w">
 <h1>The custom arrow</h1>
-<p>A 3 mm bamboo skewer with two printed parts: a tail that holds the nock, a thin keel and three vanes in one piece, and a tip whose round M3 screw head is the nose and the front weight. It is shaped around this robot's groove, band slot, latch and bow window, so it slides out without touching anything. A jig makes every arrow the same.</p>
+<p>A 3 mm bamboo skewer with two printed parts (a tail that holds the nock, a thin keel and three vanes in one piece, and a tapered tip) plus a nail with a rounded end as the nose, as the rules suggest. The thin nose sticks in the styrofoam target, and the nail is the front weight. It is shaped around this robot's groove, band slot, latch and bow window, so it slides out without touching anything. A jig makes every arrow the same.</p>
 </div></header>
 <div class="layout">
 <div id="stage"><canvas id="cv" aria-label="3D model of the custom arrow, its jig and the robot's boom"></canvas><div id="labels"></div>
@@ -71,13 +71,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <article class="step" data-step="0">
 <h2><span class="num">1</span>The arrow</h2>
-<p>Total length 160 mm, about 3 g. With the arrow loaded the robot is 287 mm long, under the 300 mm rule. The tip is round, as the rules ask.</p>
+<p>Total length 165 mm, about 3.6 g. With the arrow loaded the robot is 292.5 mm long, under the 30 cm rule.</p><p class="check"><b>The rules (manual, Arrow):</b> under 30 g, a <b>rounded, non-sharp tip</b> that is safe; it "may be made from a nail with a rounded tip, a toothpick with its point removed and rounded, or a thick embroidery needle with a rounded tip". So the nose is a thin nail with its end filed round: not sharp, but narrow enough to stick in the styrofoam.</p>
 <table><thead><tr><th>Part</th><th>What</th><th class="n">Mass</th></tr></thead><tbody>
 <tr><td>Tail</td><td><code>arrow_tail.stl</code>, PLA: nock + keel + 3 vanes</td><td class="n">0.8 g</td></tr>
-<tr><td>Shaft</td><td>3 mm bamboo skewer, 141 mm</td><td class="n">0.7 g</td></tr>
-<tr><td>Tip</td><td><code>arrow_tip.stl</code>, PLA</td><td class="n">0.9 g</td></tr>
-<tr><td>Nose</td><td>M3 × 12 button-head screw (ISO 7380)</td><td class="n">0.7 g</td></tr>
-<tr><td><b>Total</b></td><td>Balance point 98 mm from the back (11.5 % ahead of the middle)</td><td class="n"><b>3.1 g</b></td></tr>
+<tr><td>Shaft</td><td>3 mm bamboo skewer, 131 mm</td><td class="n">0.7 g</td></tr>
+<tr><td>Tip</td><td><code>arrow_tip.stl</code>, PLA, tapers to 4 mm</td><td class="n">1.0 g</td></tr>
+<tr><td>Nose</td><td>2.5 mm nail, head cut off, 30 mm long, end filed round: 21 mm inside the tip, 9 mm sticking out</td><td class="n">1.2 g</td></tr>
+<tr><td><b>Total</b></td><td>Balance point 102 mm from the back (11.7 % ahead of the middle)</td><td class="n"><b>3.6 g</b></td></tr>
 </tbody></table>
 <p>The weight sits at the front, so the arrow flies point first, and the vanes at the back keep it straight.</p>
 </article>
@@ -94,9 +94,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </article>
 
 <article class="step" data-step="2">
-<h2><span class="num">3</span>The tip and the nose weight</h2>
-<p>The skewer goes 10 mm into the tip. An M3 × 12 button-head screw goes into the front and cuts its own thread. Its rounded head is the nose.</p>
-<p><b>To tune the balance:</b> a longer screw is heavier and a shorter one lighter. M3 × 10 or M3 × 8 also fit. Try another length only if the arrows wobble or drop their nose. Use the same screw in every arrow.</p>
+<h2><span class="num">3</span>The tip and the nail nose</h2>
+<ol><li>Cut the head off a <b>2.5 mm nail</b> and cut it to <b>30 mm</b>, keeping the pointed end.</li><li>File the point off into a smooth round dome, about as round as a ballpoint pen tip. It must not feel sharp on your fingertip: the rules ask for a rounded, non-sharp, safe tip.</li><li>Glue the cut end into the tip's front hole (21 mm deep) with super glue: 9 mm sticks out.</li></ol><p>The skewer goes 10 mm into the back of the tip. Most of the nail sits deep inside, so its weight is at the front where it keeps the arrow flying point first.</p><p><b>Other nose the rules allow:</b> a thick embroidery needle with its point rounded. Measure it and set <code>AR_PIN_D</code> in <code>archery_parts.scad</code> to its diameter. It is lighter, so check the arrows still fly straight.</p>
 </article>
 
 <article class="step" data-step="3">
@@ -114,17 +113,17 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <ol>
 <li>Cut the sharp point off a skewer first.</li>
 <li>Lay it in the jig's side groove with that end pushed against the back wall.</li>
-<li>Cut it with a craft knife or a fine saw through the slot marked 141.</li>
+<li>Cut it with a craft knife or a fine saw through the slot marked 131.</li>
 </ol>
-<p>Every shaft comes out exactly 141 mm. Pick straight skewers: roll each one on the table and throw away any that wobble.</p>
+<p>Every shaft comes out exactly 131 mm. Pick straight skewers: roll each one on the table and throw away any that wobble.</p>
 </article>
 
 <article class="step" data-step="5">
 <h2><span class="num">6</span>Glue it straight in the jig</h2>
 <ol>
 <li>Put a drop of super glue inside the tail and push it on until the skewer touches the solid nock. Push the tip onto the other end the same way.</li>
-<li>Before the glue sets, lay the arrow in the middle groove: top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall.</li>
-<li>Leave it 2 minutes, then screw in the M3 × 12 until its head touches the tip.</li>
+<li>Before the glue sets, lay the arrow in the middle groove: top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall, with the nail going into the wall's hole.</li>
+<li>Leave it 2 minutes. Every arrow comes out 165 mm long and straight.</li>
 </ol>
 <p>The jig's groove and slot are the same as the boom's, so if the arrow lies flat in the jig it will slide freely on the robot.</p>
 </article>
@@ -193,15 +192,14 @@ const TOP=V(88,0,a+85),BOT=V(88,0,a-85),P1=V(-2.6,0,a+9.5),P2=V(-2.6,0,a+4.5);
 // bench: the jig, lying on the table at robot y=-120
 const JIG_Y=-120,JIG_AX=9.65;
 const bench=new THREE.Group();bench.position.set(0,JIG_Y,0);Rf.add(bench);
-const cutStick=rod(1.5,mat.bamboo,10);place(cutStick,V(0,6.5,JIG_AX),V(141,6.5,JIG_AX));bench.add(cutStick);
-const offcut=rod(1.5,mat.bamboo,10);place(offcut,V(141.6,6.5,JIG_AX),V(190,6.5,JIG_AX));bench.add(offcut);
+const cutStick=rod(1.5,mat.bamboo,10);place(cutStick,V(0,6.5,JIG_AX),V(131,6.5,JIG_AX));bench.add(cutStick);
+const offcut=rod(1.5,mat.bamboo,10);place(offcut,V(131.6,6.5,JIG_AX),V(185,6.5,JIG_AX));bench.add(offcut);
 
 // the arrow (arrow frame: x=0 at the nock's rear, axis on y=z=0)
 const arrow=new THREE.Group();Rf.add(arrow);
 const tailG=new THREE.Group(),tipG=new THREE.Group(),shaftG=new THREE.Group(),noseG=new THREE.Group();arrow.add(tailG,tipG,shaftG,noseG);
-{const s=rod(1.5,mat.bamboo,12);place(s,V(3,0,0),V(144,0,0));shaftG.add(s)}
-{const h=new THREE.Mesh(new THREE.SphereGeometry(2.85,20,12,0,Math.PI*2,0,Math.PI/2),mat.steel);h.rotation.z=-Math.PI/2;h.scale.set(1,.58,1);h.position.set(158,0,0);noseG.add(h);
- const sh=rod(1.5,mat.steel,10);place(sh,V(146,0,0),V(158,0,0));noseG.add(sh)}
+{const s=rod(1.5,mat.bamboo,12);place(s,V(3,0,0),V(134,0,0));shaftG.add(s)}
+{const pn=rod(1.25,mat.steel,12);place(pn,V(135,0,0),V(163.75,0,0));noseG.add(pn);const b=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),mat.steel);b.position.set(163.75,0,0);noseG.add(b)}
 
 let loaded=0;const need=6;
 const done=()=>{loaded++;$('loading').textContent=`Loading parts ${loaded} of ${need}…`;if(loaded===need)$('loading').remove()};
@@ -216,13 +214,13 @@ const meshes={};
 // where the arrow sits per step (robot coords of the arrow's rear), explode amount, what shows
 const SPOT={free:[0,-60,120],jig:[0,JIG_Y,JIG_AX],robot:[7.5,0,a-2.35]};
 const STEP=[{at:'free',ex:0},{at:'free',ex:0},{at:'free',ex:1},{at:'free',ex:0},{at:'none',ex:0,cut:true},{at:'jig',ex:0},{at:'robot',ex:0},{at:'free',ex:0}];
-const CAMS=[[[82,-60,122],[60,-420,330]],[[18,-60,120],[-40,-130,165]],[[175,-60,120],[250,-230,215]],[[82,-60,122],[100,-430,380]],
+const CAMS=[[[82,-60,122],[60,-420,330]],[[18,-60,120],[-40,-130,165]],[[200,-60,120],[255,-275,235]],[[82,-60,122],[100,-430,380]],
  [[85,JIG_Y,8],[70,JIG_Y-430,320]],[[82,JIG_Y,10],[60,JIG_Y-360,270]],[[25,0,a],[-70,-150,a+90]],[[82,-60,122],[-80,-400,290]]];
 const LB=[['Flat back face (band pushes here)',()=>arrow.localToWorld(V(1,0,3)),[1]],['Channel walls',()=>arrow.localToWorld(V(0.3,-2.4,3)),[1]],
  ['Keel (runs in the slot)',()=>arrow.localToWorld(V(2,0,-4)),[1,6]],['Top vane',()=>arrow.localToWorld(V(26,0,7)),[1]],['Side vanes, 35° up',()=>arrow.localToWorld(V(26,-5.3,3.7)),[1]],
- ['Open sleeve',()=>arrow.localToWorld(V(46,0,2.8)),[1]],['Tail',()=>tailG.localToWorld(V(30,0,6)),[0,3]],['Skewer 141 mm',()=>arrow.localToWorld(V(90,0,1.5)),[0,3]],
- ['Tip',()=>tipG.localToWorld(V(140,0,3.5)),[0,2,3]],['M3 × 12 button head = nose',()=>noseG.localToWorld(V(160,0,0)),[0,2]],
- ['Back wall',()=>bench.localToWorld(V(-2.5,6,17)),[4,5]],['Knife slot: 141 mm',()=>bench.localToWorld(V(141,8,10)),[4]],['Front wall',()=>bench.localToWorld(V(162,0,17)),[5]],
+ ['Open sleeve',()=>arrow.localToWorld(V(46,0,2.8)),[1]],['Tail',()=>tailG.localToWorld(V(30,0,6)),[0,3]],['Skewer 131 mm',()=>arrow.localToWorld(V(90,0,1.5)),[0,3]],
+ ['Tip',()=>tipG.localToWorld(V(140,0,3.5)),[0,2,3]],['2.5 mm nail, end filed round',()=>noseG.localToWorld(V(164,0,0)),[0,2]],
+ ['Back wall',()=>bench.localToWorld(V(-2.5,6,17)),[4,5]],['Knife slot: 131 mm',()=>bench.localToWorld(V(131,8,10)),[4]],['Front wall (hole for the nail)',()=>bench.localToWorld(V(160,0,17)),[5]],
  ['Band',()=>Rf.localToWorld(V(30,0,a-28)),[6]],['Latch blade',()=>latch.localToWorld(V(16,2,a+7)),[6]],['Groove + 2.6 mm slot',()=>Rf.localToWorld(V(60,-1.3,a-3)),[6]]];
 const lbBox=$('labels');LB.forEach(l=>{l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l[0];lbBox.appendChild(l.el)});
 
@@ -253,7 +251,7 @@ setStep(0,true);
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  ex+=(exGoal-ex)*Math.min(1,dt*5);
- tailG.position.x=-30*ex;tipG.position.x=30*ex;noseG.position.x=55*ex;
+ tailG.position.x=-30*ex;tipG.position.x=30*ex;noseG.position.x=60*ex;
  if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.5);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
  ctl.update();R.render(scene,cam);
  const w=cv.clientWidth,h=cv.clientHeight,tmp=V(0,0,0);
