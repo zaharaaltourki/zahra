@@ -57,11 +57,11 @@ const int SERVO_FIRE_DEG = 60;   // latch open  (releases the band)
 
 // ---------------- CALIBRATION TABLE ----------------
 // Height of the carriage above the home switch, in mm, for each distance.
-// Example: 30 mm = arrow exactly at target-centre height, plus the predicted drop
+// Example: 25 mm = arrow exactly at target-centre height, plus the predicted drop
 // from GUIDE.md section 7. These are STARTING values only: tune each one by shooting.
 // Arrow hit 1 cm LOW  -> add 10 mm.   Arrow hit 1 cm HIGH -> subtract 10 mm.
 const char* DIST_NAME[4] = {"40 cm", "80 cm", "120 cm", "160 cm"};
-float HEIGHT_MM[4] = {40.0, 59.0, 90.0, 130.0};
+float HEIGHT_MM[4] = {35.0, 54.0, 85.0, 125.0};
 float TRIM_MM = 0.0;     // one number that moves ALL four shots
 
 // What the ultrasonic sensor reads (cm) for each target position.

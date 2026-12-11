@@ -1,0 +1,364 @@
+// MRC Archery robot: all 3D-printed parts (parametric, OpenSCAD 2021+)
+// Every part is modelled in ROBOT coordinates, in mm:
+//   X = toward the target, Y = left/right, Z = up, Z=0 = top of the base plate.
+//   Parts that move with the bow are drawn at the HOME position.
+// Export one part:  openscad -D 'PART="carriage"' -o carriage.stl archery_parts.scad
+// The build script (make_stls.py) exports all parts and turns them to print orientation.
+
+PART = "all";
+$fn = 48;
+
+// ---------------- main dimensions ----------------
+A0     = 215;          // arrow axis height above base top, at home
+CB     = A0 - 80;      // carriage bottom height at home (=135)
+ROD_D  = 8;            // 8 mm aluminium tube/rod
+SOCKET = 8.15;         // tight hole for rod ends
+BORE   = 8.35;         // sliding bushing hole
+R1 = [-90, -22];       // guide rod 1
+R2 = [-90,  22];       // guide rod 2
+R3 = [-106, 41];       // rack rod (rack segments slide onto it)
+ROD_BOT = 5;  ROD_TOP = 415;      // rods are 410 mm long
+
+// gear: module 1, pressure angle 20, pinion 14 teeth with +0.2 profile shift
+MOD = 1;  PA = 20;  ZP = 14;  XSHIFT = 0.2;  BACKLASH = 0.12;
+XR  = -94.2;                         // rack pitch line (teeth face +X)
+PX  = XR + MOD*ZP/2 + XSHIFT*MOD;    // pinion centre X (=-87)
+PZL = 35;                            // pinion centre height in carriage (local)
+RACK_Y = [35, 47];
+RACK_BACK = -112;
+SEG_TEETH = 32;  SEG_L = SEG_TEETH*PI*MOD;   // 100.5 mm per rack segment (2 segments)
+RACK_Z0 = 159;                       // rack only where the pinion travels (159..360)
+
+GRID = [-110,-90,-70,-50,-30,-10,10,30,50,70,90,110];  // M3 holes in the base
+
+// ---------------- helpers ----------------
+module cylz(r, z0, z1, x=0, y=0) translate([x,y,z0]) cylinder(r=r, h=z1-z0);
+module cyly(r, y0, y1, x=0, z=0) translate([x,y1,z]) rotate([90,0,0]) cylinder(r=r, h=y1-y0);
+module cylx(r, x0, x1, y=0, z=0) translate([x0,y,z]) rotate([0,90,0]) cylinder(r=r, h=x1-x0);
+module box(x, y, z) translate([x[0],y[0],z[0]]) cube([x[1]-x[0], y[1]-y[0], z[1]-z[0]]);
+module m3x(x0,x1,y,z) cylx(1.7, x0, x1, y, z);
+module m3z(z0,z1,x,y) cylz(1.7, z0, z1, x, y);
+module nutz(z0,z1,x,y) translate([x,y,z0]) cylinder(r=3.2, h=z1-z0, $fn=6);
+// horizontal hole printable without support (teardrop pointing +Y)
+module teardrop_z(r, z0, z1, x, y) translate([x,y,z0]) linear_extrude(z1-z0)
+  union(){ circle(r); polygon([[-r*0.707, r*0.707],[0, r*1.414],[r*0.707, r*0.707]]); }
+
+// ---------------- involute pinion ----------------
+function inv(a) = tan(a) - a*PI/180;
+module pinion_2d() {
+  rp = MOD*ZP/2;  rb = rp*cos(PA);
+  ra = rp + MOD*(1+XSHIFT);  rf = rp - MOD*(1.25-XSHIFT);
+  s  = MOD*(PI/2 + 2*XSHIFT*tan(PA)) - BACKLASH/2;   // tooth thickness at pitch
+  psi = s/(2*rp)*180/PI;                              // half-angle (deg)
+  function half(r) = psi + (inv(PA) - inv(acos(min(1, rb/r))))*180/PI;
+  N = 10;
+  rs = [for (i=[0:N]) max(rb, rf) + (ra - max(rb,rf))*i/N];
+  for (k=[0:ZP-1]) rotate(k*360/ZP) polygon(concat(
+      [[rf*cos(-half(rb)), rf*sin(-half(rb))]],
+      [for (r=rs) [r*cos(-half(r)), r*sin(-half(r))]],
+      [for (i=[N:-1:0]) let(r=rs[i]) [r*cos(half(r)), r*sin(half(r))]],
+      [[rf*cos(half(rb)), rf*sin(half(rb))]]));
+  circle(r=rf+0.01, $fn=64);
+}
+
+// ---------------- rack profile (in XZ, teeth toward +X) ----------------
+module rack_2d(n) {
+  t = PI*MOD/2 - BACKLASH/2;  ha = MOD;  hf = 1.25*MOD;
+  union() {
+    translate([RACK_BACK, 0]) square([XR - hf - RACK_BACK + 0.01, n*PI*MOD]);
+    for (k=[0:n-1]) let(c = (k+0.5)*PI*MOD) polygon([
+      [XR - hf, c - t/2 - hf*tan(PA)], [XR + ha, c - t/2 + ha*tan(PA)],
+      [XR + ha, c + t/2 - ha*tan(PA)], [XR - hf, c + t/2 + hf*tan(PA)]]);
+  }
+}
+
+// =========================================================
+// 1. BASE QUARTER (print 4). 120 x 120 lattice, ribs underneath, M3 grid every 20 mm.
+module base_quarter() {
+  difference() {
+    union() {
+      difference() {
+        box([0,120],[0,120],[-1.6,0]);                                  // plate
+        for (i=[1:5]) for (j=[1:5]) translate([20*i-7.5, 20*j-7.5, -3]) cube([15,15,4]);
+      }
+      for (x=[10:20:110]) for (y=[10:20:110]) cylz(3.6, -1.6, 0, x, y); // hole bosses
+      box([0,3],[0,120],[-10,0]);  box([0,120],[0,3],[-10,0]);          // joint ribs
+      box([118,120],[0,120],[-7,0]); box([0,120],[118,120],[-7,0]);     // outer ribs
+    }
+    for (x=[10:20:110]) for (y=[10:20:110]) m3z(-11, 1, x, y);
+    for (p=[30,90]) { cylx(1.7,-1,4,p,-5); cyly(1.7,-1,4,p,-5); }       // joint bolts
+  }
+}
+
+// =========================================================
+// 2. TOWER FOOT: holds the 3 rods, carries the rack (on a tube) and the home switch.
+FOOT_BOLTS = [[-110,-30],[-110,10],[-70,-30],[-70,50]];
+module tower_foot() {
+  rb = RACK_Z0;
+  difference() {
+    union() {
+      for (r=[R1,R2]) cylz(7.5, 0, 35, r[0], r[1]);                    // rod sockets
+      cylz(5.75, 0, rb, R3[0], R3[1]);                                  // rack-rod tube up to the rack
+      box([RACK_BACK,-95.5],[RACK_Y[0],RACK_Y[1]],[rb-10,rb]);          // rack seat
+      box([-91.5,-88.5],[-22,22],[0,35]);                               // web rod1-rod2
+      hull(){ cylz(1.5,0,35,R2[0],R2[1]); cylz(1.5,0,35,R3[0],R3[1]); } // web rod2-rack rod
+      // flange: bars from the sockets to the 4 bolt pads (4 mm)
+      for (b=[[FOOT_BOLTS[0],R1],[FOOT_BOLTS[1],R1],[FOOT_BOLTS[1],R2],[FOOT_BOLTS[2],R1],[FOOT_BOLTS[3],R2],[R2,R3],[FOOT_BOLTS[1],R3]])
+        hull(){ cylz(5,0,4,b[0][0],b[0][1]); cylz(5,0,4,b[1][0],b[1][1]); }
+      for (r=[R1,R2]) hull(){ cylz(1.6,0,3,r[0]-26,r[1]); cylz(1.6,0,28,r[0],r[1]); }  // gussets
+      for (r=[R1,R2]) hull(){ cylz(1.6,0,3,r[0]+22,r[1]); cylz(1.6,0,28,r[0],r[1]); }
+      // home switch post (T-profile) + mounting tab
+      box([-80,-66],[-12,-9.5],[0,128]); box([-74.5,-71.5],[-24,-9.5],[0,112]);
+      hull(){ cylz(5,0,4,-73,-17); cylz(5,0,4,R1[0],R1[1]); }
+    }
+    for (r=[R1,R2]) cylz(SOCKET/2, ROD_BOT, 36, r[0], r[1]);
+    cylz(SOCKET/2, ROD_BOT, rb+1, R3[0], R3[1]);
+    for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 20);                  // grub screws M3
+    box([-101.3,-96.7],[37.7,44.3],[rb-3.3,rb+0.1]);                    // notch for rack tab
+    for (p=FOOT_BOLTS) { m3z(-1,5,p[0],p[1]); nutz(2.4,5,p[0],p[1]); }
+    for (x=[-76.75,-67.25]) hull(){ cyly(1.1,-13,-8,x-0.6,121.5); cyly(1.1,-13,-8,x+0.6,121.5); }
+  }
+}
+
+// =========================================================
+// 3. TOWER TOP: ties the rod tops together, holds the rack down.
+module tower_top() {
+  difference() {
+    union() {
+      for (r=[R1,R2]) cylz(7.5, 388, 420, r[0], r[1]);
+      cylz(5.75, RACK_Z0+2*SEG_L+0.3, 420, R3[0], R3[1]);
+      for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414,420,b[0][0],b[0][1]); cylz(4,414,420,b[1][0],b[1][1]); }
+    }
+    for (r=[R1,R2,R3]) cylz(SOCKET/2, 300, ROD_TOP+0.5, r[0], r[1]);
+    for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 400);
+  }
+}
+
+// =========================================================
+// 4. RACK SEGMENT (print 3). Slides onto rod R3. k = 0,1,2 places it on the tower.
+module rack_segment(k=0, n=SEG_TEETH) {
+  z0 = RACK_Z0 + k*SEG_L;
+  translate([0,0,z0]) difference() {
+    union() {
+      translate([0,RACK_Y[1],0]) rotate([90,0,0]) linear_extrude(RACK_Y[1]-RACK_Y[0]) rack_2d(n);
+      box([-101,-97],[38,44],[-3,0]);                                 // tab (bottom)
+    }
+    translate([0,0,-1]) rotate([0,0,0]) teardrop_z(4.2, -4, n*PI*MOD+1, R3[0], R3[1]);
+    box([-101.3,-96.7],[37.7,44.3],[n*PI*MOD-3.3, n*PI*MOD+0.1]);      // notch (top)
+  }
+}
+// short test piece: print this first to check the gear mesh
+module rack_test() rack_segment(0, 10);
+
+// =========================================================
+// 5. PINION for 28BYJ-48 (5 mm shaft with 3 mm flats)
+module pinion() {
+  // modelled on the carriage at home: axis along Y, centre (PX, CB+PZL)
+  translate([PX, 0, CB+PZL]) rotate([0,13,0]) rotate([-90,0,0]) difference() {   // 13 deg = meshed with the rack
+    union() {
+      translate([0,0,36.5]) linear_extrude(9) pinion_2d();
+      translate([0,0,45.5]) cylinder(r=5, h=2.3);                     // hub
+    }
+    translate([0,0,35]) intersection() { cylinder(r=2.55, h=20); translate([-1.55,-3,0]) cube([3.1,6,20]); }
+  }
+}
+
+// =========================================================
+// 6. CARRIAGE: slides on rods R1/R2, carries 28BYJ-48 + boom.
+module carriage() {
+  z = CB;
+  difference() {
+    union() {
+      for (r=[R1,R2]) cylz(7, z, z+70, r[0], r[1]);                   // long bushings
+      for (zz=[z, z+67.5]) difference() {                              // bottom/top plates
+        union(){ box([-92,-60],[-29,51],[zz,zz+2.5]); for (r=[R1,R2]) cylz(7, zz, zz+2.5, r[0], r[1]); }
+        for (y=[-10,6]) box([-84,-70],[y,y+10],[zz-1,zz+4]);
+      }
+      box([-63,-60],[-29,51],[z,z+70]);                                // front plate
+      for (y=[[-23,-21],[21,23]]) box([-86,-63],y,[z,z+70]);           // side walls
+      box([-92,-62],[48,51],[z,z+70]);                                 // motor plate
+    }
+    for (r=[R1,R2]) cylz(BORE/2, z-1, z+71, r[0], r[1]);
+    cyly(4.9, 47, 52, PX, z+PZL);                                      // motor boss
+    for (dz=[-17.5,17.5]) cyly(1.7, 47, 52, PX+8, z+PZL+dz);           // motor ears
+    box([-96,-77],[33,47.9],[z+PZL-10, z+PZL+10]);                     // pinion + rack clearance
+    for (y=[-20,20]) for (zz=[z+22, z+58]) m3x(-64,-59,y,zz);          // boom bolts
+    for (y=[-8,8,36]) cylx(7,-64,-59,y,z+40);                          // lightening
+    for (y=[-8,8]) cylx(5,-64,-59,y,z+14);
+    for (y=[-8,8]) cylx(5,-64,-59,y,z+62);
+    for (zz=[z+12, z+58]) cylx(5,-87,-67,0,zz);
+    cyly(9,-60,60,-76,z+35);                                           // window in side walls
+  }
+}
+
+// =========================================================
+// 7. BOOM: hollow beam with arrow groove, release-lever pivot, servo mount, fork to the bow.
+module boom() {
+  a = A0;
+  difference() {
+    union() {
+      box([-60,-56],[-26,26],[a-64,a-2]);                              // flange to carriage
+      box([-56,78],[-8,8],[a-14,a-2]);                                 // beam
+      hull(){ box([-56,-55],[-8,8],[a-40,a-2]); box([-36,-35],[-8,8],[a-14,a-13]); } // gusset
+      box([78,96],[-18,-5],[a-30,a-2]);                                // fork prong to riser
+      box([70,80],[-18,-5],[a-14,a-2]);                                // prong root
+      box([-3,9],[-8.5,-3],[a-30,a-14]);                               // lever pivot cheek
+      box([-19.1,-16.6],[-10,10],[a-78,a-14]);                          // servo mount plate
+      hull(){ box([-19.1,-16.6],[-8,8],[a-24,a-14]); box([-30,-29],[-8,8],[a-14,a-13]); }
+      cylz(2.2, a-19, a-14, -12, 6); cylz(3.2, a-20.5, a-19, -12, 6);  // return-spring hook
+    }
+    translate([-57,0,a-2]) rotate([0,90,0]) cylinder(r=2.4, h=140, $fn=4);   // arrow V-groove
+    for (xr=[[-50,-10],[26,72]]) box(xr,[-6,6],[a-12,a-5.5]);          // hollow beam
+    box([-6,22],[-3,3],[a-15,a]);                                       // lever + band slot
+    cyly(1.7, -9, 1, 3, a-24);                                          // pivot hole
+    box([-21,-15],[-6.4,6.4],[a-69.3,a-45.7]);                          // MG90S body
+    for (zz=[a-43.75, a-71.25]) cylx(0.9,-21,-15,0,zz);                 // MG90S tab screws (M2)
+    for (y=[-20,20]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
+    box([-61,-55],[-11,11],[a-52,a-28]);                                // flange lightening
+    for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); translate([82,-11.5,zz]) rotate([0,90,0]) cylinder(r=3.2,h=3,$fn=6); }
+    for (x=[55,63]) cyly(1.7,-9,9,x,a-8);                               // sensor-holder bolts
+  }
+}
+
+// =========================================================
+// 8. RELEASE LEVER (pivots on an M3 bolt; servo horn blocks its tail).
+module release_lever() {
+  a = A0;
+  difference() {
+    union() {
+      cyly(4.5, -2.4, 2.4, 3, a-24);                                   // pivot boss
+      box([0,6],[-2.4,2.4],[a-24,a-3.5]);                              // upper arm
+      cyly(3, -2.4, 2.4, 3, a-3.5);                                    // rounded hook top
+      box([0,6],[-2.4,2.4],[a-45,a-24]);                               // tail
+      box([0,6],[2.4,7],[a-19,a-15]);                                  // spring lug (+Y side)
+    }
+    cyly(1.75, -3, 8, 3, a-24);                                        // pivot hole
+    translate([0,0,a-5]) rotate([90,0,0]) cylinder(r=1.1, h=6, center=true);  // band notch
+    cyly(1, 2, 8, 3, a-17);                                            // spring hole
+  }
+}
+
+// =========================================================
+// 9. BOW: riser with arrow window + 2 rigid limbs (band loops on M3 pins).
+module bow() {
+  a = A0;
+  module limb(s) hull() {
+    box([99,109],[-10,10],[s>0 ? a+28 : a-38, s>0 ? a+38 : a-28]);
+    cyly(4, -10, 10, 88, a + s*85);
+  }
+  difference() {
+    union() {
+      box([97,111],[-18,10],[a-38,a+38]);                              // riser
+      limb(1); limb(-1);
+    }
+    box([95,113],[-8,11],[a-7,a+8]);                                    // arrow window
+    for (zz=[a+20,a-30]) cyly(4,-19,11,104,zz);                          // lightening
+    for (zz=[a-24, a-12]) m3x(95,113,-11.5,zz);                         // bolts to boom prong
+    for (s=[1,-1]) {                                                    // band slot + pin hole
+      cyly(1.7, -11, 11, 88, a+s*85);
+      translate([88,0,a+s*85]) cube([12,5,14], center=true);
+    }
+  }
+}
+
+// =========================================================
+// 10. ULTRASONIC SENSOR HOLDER: bolts to the side of the boom, moves with the bow.
+//     HC-SR04 board slides in from +Y; printed horns narrow the beam.
+module sensor_holder() {
+  a = A0;  zc = a - 8;
+  difference() {
+    union() {
+      box([52,66],[8,40],[a-14,a-2]);                                   // arm against the boom
+      box([66,69],[34,86],[zc-16,zc+16]);                               // front plate
+      box([58,66],[36,84],[zc-16,zc-10.5]); box([58,66],[36,84],[zc+10.5,zc+16]); // PCB rails
+      box([58,66],[34,40],[zc-16,zc+16]);                               // rail end / arm join
+      for (y=[47,73]) cylx(10.2, 69, 88, y, zc);                        // horns
+    }
+    for (x=[55,63]) { cyly(1.7,7,41,x,a-8); }                           // bolts to boom
+    for (x=[55,63]) translate([x,40,a-8]) rotate([90,0,0]) cylinder(r=3.2,h=3,$fn=6);
+    for (y=[47,73]) cylx(8.4, 65, 89, y, zc);                           // transducer holes
+    box([63.9,66.1],[40,87],[zc-10.7,zc+10.7]);                         // PCB slot
+    box([58.5,64],[40,82],[zc-10.5,zc+10.5]);                           // room for parts
+    box([54,64],[14,34],[a-12,a-4]);                                    // lighten arm
+  }
+}
+
+// =========================================================
+// 12. CONTROL PANEL: START/STOP button, 4 shot LEDs, power switch.
+module control_panel() {
+  difference() {
+    union() {
+      difference() { box([-118,-90],[64,118],[0,30]); box([-116.4,-91.6],[65.6,116.4],[-1,28]); }
+      for (p=[[-110,70],[-110,110]]) cylz(4, 0, 27.6, p[0], p[1]);
+    }
+    cylz(6.1, 26, 31, -104, 76);                                        // 12 mm push button
+    for (y=[90,97,104,111]) cylz(2.55, 26, 31, -100, y);                // 5 mm LEDs
+    box([-119,-115],[88.4,101.6],[6,25.2]);                             // KCD11 rocker 13x19
+    for (p=[[-110,70],[-110,110]]) cylz(1.4, -1, 22, p[0], p[1]);       // self-tap M3 from below
+    box([-91,-89],[70,80],[-1,8]);                                      // cable exit
+  }
+}
+
+// =========================================================
+// 13. BATTERY CRADLE (2S LiPo up to 75 x 36 x 20) with strap slots.
+module battery_cradle() {
+  difference() {
+    union() {
+      box([10,90],[-21,21],[0,2]);
+      box([10,90],[-21,-19],[0,12]); box([10,90],[19,21],[0,12]);
+      box([10,12],[-21,21],[0,12]);
+    }
+    for (x=[30,70]) for (y=[-10,10]) { m3z(-1,3,x,y); translate([x,y,1.2]) cylinder(r1=1.7,r2=3.2,h=0.81); }
+    for (x=[22,58]) box([x,x+10],[-22,22],[4,7]);                       // strap slots in walls
+    box([84,91],[-12,12],[-1,13]);                                      // connector exit
+  }
+}
+
+// =========================================================
+// 14. ARDUINO NANO CRADLE (PCB slides into side rails).
+module nano_cradle() {
+  difference() {
+    union() {
+      box([-52,0],[42.5,65.2],[0,2]);
+      box([-52,0],[42.5,44.5],[0,11.5]); box([-52,0],[63.2,65.2],[0,11.5]);
+      box([-52,-50],[42.5,65.2],[0,6]);                                 // end stop
+    }
+    box([-50,1],[43.6,64.1],[8,9.8]);                                   // PCB slot (Nano 18.5 wide, 1.6 thick)
+    box([-49,1],[45,62.7],[2,8.1]);                                     // room for header pins
+    for (x=[-30,-10]) m3z(-1,3,x,50);
+    for (x=[-30,-10]) translate([x,50,1.2]) cylinder(r1=1.7,r2=3.2,h=0.81);
+  }
+}
+
+// =========================================================
+// 15. ARROW NOCKS for 3 mm skewers (plate of 10).
+module nock() difference() {
+  cylinder(r=3.2, h=11);
+  translate([0,0,-0.1]) cylinder(r=1.62, h=7);                          // skewer hole
+  translate([-0.8,-4,7.6]) cube([1.6,8,4]);                             // band slot (#33 band)
+}
+module nock_plate() for (i=[0:4]) for (j=[0:1]) translate([i*10, j*10, 0]) nock();
+
+// ---------------- select ----------------
+if (PART=="base_quarter")      base_quarter();
+if (PART=="tower_foot")        tower_foot();
+if (PART=="tower_top")         tower_top();
+if (PART=="rack_segment")      rack_segment(0);
+if (PART=="rack_segment_1")    rack_segment(1);
+if (PART=="rack_test")         rack_test();
+if (PART=="pinion")            pinion();
+if (PART=="carriage")          carriage();
+if (PART=="boom")              boom();
+if (PART=="release_lever")     release_lever();
+if (PART=="bow")               bow();
+if (PART=="sensor_holder")     sensor_holder();
+if (PART=="control_panel")     control_panel();
+if (PART=="battery_cradle")    battery_cradle();
+if (PART=="nano_cradle")       nano_cradle();
+if (PART=="nock_plate")        nock_plate();
+if (PART=="all") {
+  for (r=[0:90:270]) rotate(r) base_quarter();
+  tower_foot(); tower_top(); for (k=[0:1]) rack_segment(k);
+  pinion(); carriage(); boom(); release_lever(); bow();
+  sensor_holder(); control_panel(); battery_cradle(); nano_cradle();
+}

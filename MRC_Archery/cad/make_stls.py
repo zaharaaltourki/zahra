@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Export every printed part of the archery robot to STL.
+
+  stl/assembly/<part>.stl : the part in robot coordinates (for the 3D viewer / Blender)
+  stl/print/<part>.stl    : the same part turned to its print orientation, on the bed
+
+Needs: openscad (2021+) and python packages trimesh + numpy.
+Run:   python3 make_stls.py
+"""
+import json, math, subprocess, sys
+from pathlib import Path
+import numpy as np
+import trimesh
+
+HERE = Path(__file__).resolve().parent
+SCAD = HERE / "archery_parts.scad"
+ASM = HERE / "stl" / "assembly"
+PRN = HERE / "stl" / "print"
+BED = 180.0
+
+# part: (qty, material, print rotation as (axis, degrees) list, note)
+PARTS = {
+    "base_quarter":      (4, "PLA",  [("x", 180)], "Plate on the bed, ribs up. 4 identical pieces."),
+    "tower_foot":        (1, "PETG", [],           "Flange on the bed."),
+    "tower_top":         (1, "PETG", [("x", 180)], "Top face on the bed."),
+    "rack_segment":      (2, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),
+    "rack_test":         (1, "PETG", [("x", 90)],  "Print FIRST with the pinion to check the mesh."),
+    "pinion":            (1, "PETG", [("x", 90)],  "Flat, hub up. 0.12 mm layers, 100 % infill."),
+    "carriage":          (1, "PETG", [],           "As modelled: bushings vertical for round holes."),
+    "boom":              (1, "PETG", [("y", -90)], "Standing on its flange (groove comes out perfect); tree supports under servo plate and cheek."),
+    "release_lever":     (1, "PETG", [("x", 90)],  "Flat. 100 % infill."),
+    "bow":               (1, "PETG", [("x", -90)], "Flat on its +Y face. 5 walls, 40 % infill."),
+    "sensor_holder":     (1, "PLA",  [("y", -90)], "On its back, horns pointing up; supports only under the arm."),
+    "control_panel":     (1, "PLA",  [("x", 180)], "Top face on the bed."),
+    "battery_cradle":    (1, "PLA",  [],           "As modelled."),
+    "nano_cradle":       (1, "PLA",  [],           "As modelled."),
+    "nock_plate":        (1, "PLA",  [],           "10 arrow nocks. 0.12 mm layers."),
+}
+DENSITY = {"PLA": 1.24, "PETG": 1.27}
+
+
+def export(part: str, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["openscad", "-q", "-D", f'PART="{part}"', "-o", str(out), str(SCAD)],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not out.exists():
+        sys.exit(f"OpenSCAD failed for {part}:\n{r.stderr}")
+
+
+def fill_factor(mesh: trimesh.Trimesh) -> float:
+    """Rough share of the solid volume that is really plastic (walls + infill)."""
+    shell = mesh.area * 1.6 / 1000.0          # ~4 perimeters / top-bottom layers, cm^3
+    solid = mesh.volume / 1000.0
+    return min(1.0, (shell + 0.3 * max(0.0, solid - shell)) / solid) if solid > 0 else 1.0
+
+
+def main() -> None:
+    rows = []
+    for part, (qty, mat, rot, note) in PARTS.items():
+        asm = ASM / f"{part}.stl"
+        export(part, asm)
+        m = trimesh.load(asm, force="mesh")
+        m.export(asm)                      # re-save as compact binary STL
+        p = m.copy()
+        for axis, deg in rot:
+            v = {"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}[axis]
+            p.apply_transform(trimesh.transformations.rotation_matrix(math.radians(deg), v))
+        lo, hi = p.bounds
+        p.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+        PRN.mkdir(parents=True, exist_ok=True)
+        p.export(PRN / f"{part}.stl")
+        size = p.extents
+        fits = bool(size[0] <= BED and size[1] <= BED and size[2] <= BED)
+        vol = abs(m.volume) / 1000.0
+        grams = vol * DENSITY[mat] * fill_factor(m)
+        rows.append({"part": part, "qty": qty, "material": mat,
+                     "size_mm": [round(float(s), 1) for s in size], "fits_bed": fits,
+                     "watertight": bool(m.is_watertight),
+                     "solid_cm3": round(vol, 1), "est_g_each": round(grams, 1), "note": note})
+        print(f"{part:18s} x{qty} {mat:4s} {size[0]:6.1f} x {size[1]:6.1f} x {size[2]:6.1f} mm "
+              f"{'fits' if fits else 'TOO BIG'}  watertight={m.is_watertight}  ~{grams:5.1f} g")
+    # second rack segment in its place on the tower (for the viewer / assembly)
+    extra = ASM / "rack_segment_1.stl"
+    export("rack_segment_1", extra)
+    trimesh.load(extra, force="mesh").export(extra)
+    total = sum(r["qty"] * r["est_g_each"] for r in rows)
+    print(f"Total printed parts: ~{total:.0f} g")
+    (HERE / "stl" / "parts.json").write_text(json.dumps({"parts": rows, "total_g": round(total)}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

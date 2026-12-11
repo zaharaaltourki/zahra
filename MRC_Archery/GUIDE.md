@@ -56,9 +56,9 @@ Precision from printed parts comes from three tricks:
 ### Side view (sketch)
 
 ```
-            ┌┐  printed tower (2 pieces)          HC-SR04 on its own post,
-            ││  ║ ║ rack + 2 × 8 mm rods            at the side so the bow
-  upper limb││  ║ ║                                never blocks it
+            ┌┐  printed tower top                  HC-SR04 rides on the boom,
+            ││  ║ ║ rack + 3 × 8 mm tubes           beside the bow, so it always
+  upper limb││  ║ ║                                looks along the arrow's path
       ║     ││  ║ ║        ((o o))──►  measures target distance
  arrow╬═[latch]─╫─╢◄─ carriage with 28BYJ-48 + pinion
       ║     ││  ║ ║
@@ -70,7 +70,7 @@ Precision from printed parts comes from three tricks:
 
 * The **tower** stands at the back: printed column + 2 rods + the printed rack.
 * The **carriage** slides on the rods. It carries the 28BYJ-48, whose pinion climbs the rack. It also carries the horizontal **boom**: arrow V-groove on top, latch + servo at the back, the **vertical bow** at the front.
-* The **ultrasonic sensor** sits on its own printed post **beside** the bow, at about 30 cm high, looking straight at the target. It never moves, and the bow never passes in front of it.
+* The **ultrasonic sensor** bolts to the side of the boom with a printed holder (with horns). It moves up and down with the bow, always level, always beside the arrow, and the bow never blocks it.
 * The latch sits ~9 cm behind the band's rest position (**draw length**, fixed).
 
 ### Heights
@@ -80,7 +80,7 @@ Precision from printed parts comes from three tricks:
 
 ---
 
-## 2. Parts list (target total ≤ 750 g, estimate ~620 g)
+## 2. Parts list (target total ≤ 750 g, estimate ~700 g)
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
@@ -90,12 +90,12 @@ Precision from printed parts comes from three tricks:
 | HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. Plugs straight into the Nano. |
 | Micro limit switch | 1 | 3 | Sensor 2, home (bottom) |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
-| 8 mm **aluminium** rod or tube, ~400 mm | 2 | 112 | A tube is even lighter. Must be straight! |
+| 8 mm **aluminium tube** (1 mm wall), cut to **410 mm** | 3 | 72 | 2 guide rods + 1 rack backbone. Must be straight! Solid rod also fits, but weighs ~110 g more. |
 | 2S LiPo 7.4 V ~1000 mAh + switch (or a slim 5 V power bank) | 1 | 60 | LOW in the base |
 | Buck converter 7.4 → 5 V, ≥ 2 A + 470 µF capacitor | 1 | 6 | Powers Nano, stepper, servo. Not needed with a power bank. |
 | 4 LEDs + resistors, buzzer | | 5 | Show which shot is next |
 | M3 screws/nuts, wires | | 50 | |
-| 3D-printed parts | | ~300 | See section 3 |
+| 3D-printed parts | | ~420 | See section 3: real STL files, weights from the models |
 | Rubber bands #32/#33 (~3 mm) | 1 pack | | All from the SAME pack |
 | Bamboo skewers 3 mm, round-head nails, tape | | | Arrows |
 
@@ -103,42 +103,81 @@ Precision from printed parts comes from three tricks:
 
 ---
 
-## 3. 3D printing on the Bambu A1 mini (bed 180 × 180 × 180 mm)
+## 3. 3D printing: the real parts (folder `cad/`)
 
-The bed is 180 mm in every direction, so plan the big parts:
-* **Base 24 × 24 cm:** print **4 quarters** (12 × 12 cm) joined with overlapping tabs + M3 bolts, or cut it from 5 mm plywood.
-* **Tower column (~42 cm tall):** print it in **2 or 3 pieces** that join with a lap joint + M3 bolts. Lying on its side, a piece can be up to ~240 mm long **diagonally** on the bed.
-* **Rack (~280 mm):** print in **2 pieces** lying flat, teeth up, with a pin + bolt joint. Line up the tooth spacing across the joint (use a 4th piece of rack as a jig).
+Every printed part is modelled, sized for this robot, and exported as an STL you can drop straight into **Bambu Studio** (or open in **Blender**: File → Import → STL).
 
-| Part | Material | Settings |
-|---|---|---|
-| Base quarters | PLA | 0.2 mm, 3 walls, 20 % gyroid, ribbed |
-| Tower pieces, rod clamps | PETG or PLA | 4 walls, 40 % |
-| **Rack** (module 1, 20° pressure angle) | PETG or PLA | **0.12 mm layers**, 4 walls, 60 %, teeth facing UP |
-| **Pinion** (14 teeth, 5 mm D-shaft hole for 28BYJ) | PETG | 0.12 mm, 100 %, print flat |
-| Carriage + **long bushings** (8.2 to 8.3 mm holes, 70 mm long) | PETG | 0.16 mm, 4 walls. Print holes **vertical** for roundness, then ream with an 8 mm drill bit. |
-| Boom with arrow V-groove | PETG | Groove facing up |
-| Bow riser + limbs (rigid, the band stores the energy) | PETG | 100 %, lying flat |
-| Latch claw | PETG | 100 %, round all edges |
-| Sensor post + horns | PLA | Horns: 2 tubes, ~20 mm inside, 30 mm long, fit over the transducers |
+* `cad/archery_parts.scad`: the source. One parametric OpenSCAD file; change a number (rod size, gear clearance, arrow height) and re-export.
+* `cad/make_stls.py`: re-exports everything (`python3 cad/make_stls.py`, needs OpenSCAD + `pip install trimesh manifold3d`).
+* `cad/stl/print/`: **print these.** Each part is already turned to its best print orientation and centred on a 180 mm bed.
+* `cad/stl/assembly/`: the same parts in their place on the robot (for Blender or the 3D viewer). Import all of them into one Blender scene and they assemble themselves.
+* `cad/stl/parts.json`: sizes and weights.
 
-**Making gears:** in Fusion 360 use *Utilities → Add-ins → SpurGear*. In Onshape use the free "Spur Gear" and "Rack" FeatureScripts. Module **1**, pinion **14 teeth**. Print a short test rack + pinion first and check they mesh smoothly with ~0.2 mm clearance.
+Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of the base.
 
-**Other design rules:**
-* The arrow must sit in the exact **centre of the band** (centre-shot). Cut the riser so the arrow passes straight.
-* Add a **yaw trim**: boom fixed with one pivot bolt + one slotted bolt. You fix left/right aim once, at 160 cm.
-* Keep the rods **parallel**: clamp both ends in printed blocks, and check the carriage slides from bottom to top without binding.
-* A drop of PTFE dry lube / silicone spray on the rods and rack. No grease that collects dust.
+### Print table (all fit the A1 mini, all checked watertight)
+
+| File | Qty | Material | Print size (mm) | ≈ g each | How to print |
+|---|---|---|---|---|---|
+| `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
+| `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 50.0 | Flange on the bed. |
+| `tower_top.stl` | 1 | PETG | 29 × 76 × 60 | 19.7 | Top face on the bed. |
+| `rack_segment.stl` | 2 | PETG | 19 × 104 × 12 | 19.5 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
+| `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
+| `pinion.stl` | 1 | PETG | 16 × 16 × 11 | 1.8 | Flat, hub up. 0.12 mm layers, 100 % infill. |
+| `carriage.stl` | 1 | PETG | 37 × 80 × 70 | 58.5 | As modelled: bushings vertical for round holes. |
+| `boom.stl` | 1 | PETG | 76 × 52 × 156 | 52.2 | Standing on its flange (groove comes out perfect); tree supports under servo plate and cheek. |
+| `release_lever.stl` | 1 | PETG | 9 × 44 × 9 | 1.7 | Flat. 100 % infill. |
+| `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
+| `sensor_holder.stl` | 1 | PLA | 32 × 78 × 36 | 19.6 | On its back, horns pointing up; supports only under the arm. |
+| `control_panel.stl` | 1 | PLA | 28 × 54 × 30 | 14.5 | Top face on the bed. |
+| `battery_cradle.stl` | 1 | PLA | 80 × 42 × 12 | 12.5 | As modelled. |
+| `nano_cradle.stl` | 1 | PLA | 52 × 23 × 12 | 5.3 | As modelled. |
+| `nock_plate.stl` | 1 | PLA | 46 × 16 × 11 | 3.2 | 10 arrow nocks. 0.12 mm layers. |
+
+Printed parts on the robot: about **420 g**. Plus bought parts (~280 g) = **~700 g**. Weigh everything as you go!
+
+### Print settings
+| Part group | Layer | Walls | Infill |
+|---|---|---|---|
+| Rack, pinion, rack test | **0.12 mm** | 4 | 60 % (pinion 100 %) |
+| Carriage, boom, tower | 0.16 mm | 4 | 40 % gyroid |
+| Bow | 0.2 mm | 5 | 40 % |
+| Release lever | 0.12 mm | 4 | 100 % |
+| Base, panel, cradles, sensor holder | 0.2 mm | 3 | 20 % gyroid |
+
+**Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with an 8 mm drill bit by hand; if loose, change `BORE` (8.35) to 8.25.
+
+### Hardware for the printed parts
+* 3 × 8 mm aluminium tube, cut to 410 mm (file the ends square).
+* M3 bolts + nuts: 8 × 16 mm (base joints), 4 × 25 mm (tower foot), 4 × 12 mm (boom → carriage), 2 × 12 mm (bow → boom), 2 × 10 mm (sensor holder), 1 × 20 mm (lever pivot), 2 × 8 mm (motor ears), plus a few spares. About 25 in total.
+* 2 × M2 × 8 screws for the servo, 2 × M2 × 10 for the home switch.
+* 1 M3 bolt or 3 mm steel pin at each limb tip to hold the band.
+* 1 small spring or rubber band for the release lever's return.
+
+### Assembly order
+1. Bolt the 4 base quarters together (ribs down). Bolt the tower foot to the base.
+2. Push the 3 tubes into the foot sockets. Slide the carriage onto the 2 front tubes.
+3. Slide the 2 rack segments onto the 3rd tube (tab into notch), stack them on the foot's rack seat. Put the tower top on all 3 tubes.
+4. Fit the 28BYJ-48 to the carriage's motor plate, press the pinion on its shaft. It should mesh with the rack.
+5. Bolt the boom to the carriage, the bow to the boom, the servo and the lever, then the sensor holder.
+6. Mount the home switch on the switch post so the carriage presses it at the bottom.
+7. Electronics: battery cradle in front, Nano cradle and control panel at the back (section 5).
+
+### Other design rules
+* The arrow must sit in the exact **centre of the band** (centre-shot). The bow riser has a window so the arrow passes straight.
+* Keep the tubes **parallel**: check the carriage slides from bottom to top without binding before you mount the motor.
+* A drop of PTFE dry lube / silicone spray on the tubes and rack. No grease that collects dust.
 * If the 28BYJ-48 stalls going up, add a light **rubber-band counterweight** from the tower top to the carriage.
 
 ### Latch (trigger)
-A printed **claw** pivots on an M3 bolt and holds the band. The servo arm blocks the claw's tail. The servo turns ~30°, the claw opens, the band goes. It must release **identically** every time, so test it 50 times.
+The printed **release lever** (`release_lever.stl`) pivots on an M3 bolt in the boom. Its notch at the top holds the band; its tail hangs down against the servo horn. The servo turns ~30°, the tail is free, the band pushes the lever forward and goes. A small spring pulls the lever back for reloading. It must release **identically** every time, so test it 50 times.
 
 ---
 
 ## 4. Arrow making (makes or breaks your score)
 
-* Body: 3 mm bamboo skewer, ~16 to 18 cm (check the 30 cm total-length rule when drawn).
+* Body: 3 mm bamboo skewer, **16.5 cm** (the model gives ~294 mm total length when drawn: rule is ≤ 300 mm, so don't go longer).
 * Tip: a **round-head** nail glued in front, filed smooth, **not sharp**. The front weight keeps the flight straight.
 * Rear: nock slot for the band + 3 small paper/tape vanes.
 * Weight ~5 to 10 g (< 30 g). It must still stick in styrofoam, so test this!
@@ -190,7 +229,7 @@ The ESP32 version (`archery_robot/archery_robot.ino`) does the same thing and st
 Why both the sensor and the counter: the sensor protects you if the referee does the distances in a different order or you lose count. The counter protects you if the sensor gets a bad echo. You can only lose if **both** fail.
 
 ### Making the ultrasonic reading reliable
-* Mount it at ~**30 cm** above the base (≈ target height), at the side of the bow, pointing **straight** at the target and level.
+* It rides on the boom beside the bow, so it is always level with the arrow and points **straight** at the target. Check it is level when you bolt it on.
 * Put **printed horns** (tubes) on the transducers. They narrow the beam so the sensor doesn't see the floor, side barriers or the target stand.
 * Positions are 40 cm apart and the code accepts ±15 cm, so a few cm of error doesn't matter.
 * **Calibrate `EXPECTED_CM` at home:** put the target at each distance, send `d` in the Serial Monitor, and write the readings into the code.
@@ -230,7 +269,7 @@ Example: OFFSET = 15 cm, drop160 = 10 cm → D160 = 175 cm
 | 120 cm | 135 | 6.0 cm | +60 mm |
 | 160 cm | 175 | 10.0 cm | +100 mm |
 
-Put these into `HEIGHT_MM[]` (plus the height where the arrow is level with the centre).
+Put these into `HEIGHT_MM[]` **plus the height where the arrow is level with the centre**. In the model that is 25 mm above home (base on its 10 mm ribs), so the code starts with {35, 54, 85, 125}. Measure your real level height with a ruler and the `h`/`p` serial commands.
 
 ### Step D: fine-tune each distance
 5 arrows per distance. `new height = old height − average miss` (1 cm = 10 mm). Repeat until within ±0.5 cm. Fix left/right once at 160 cm with the yaw trim.

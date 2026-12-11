@@ -1,0 +1,230 @@
+{
+ "parts": [
+  {
+   "part": "base_quarter",
+   "qty": 4,
+   "material": "PLA",
+   "size_mm": [
+    120.0,
+    120.0,
+    10.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 21.9,
+   "est_g_each": 27.1,
+   "note": "Plate on the bed, ribs up. 4 identical pieces."
+  },
+  {
+   "part": "tower_foot",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    52.6,
+    90.0,
+    159.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 39.4,
+   "est_g_each": 50.0,
+   "note": "Flange on the bed."
+  },
+  {
+   "part": "tower_top",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    29.2,
+    76.2,
+    59.6
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 15.5,
+   "est_g_each": 19.7,
+   "note": "Top face on the bed."
+  },
+  {
+   "part": "rack_segment",
+   "qty": 2,
+   "material": "PETG",
+   "size_mm": [
+    18.8,
+    103.5,
+    12.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 15.4,
+   "est_g_each": 19.5,
+   "note": "On its side: tooth profile flat on the bed. 0.12 mm layers."
+  },
+  {
+   "part": "rack_test",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    18.8,
+    34.4,
+    12.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 4.8,
+   "est_g_each": 6.1,
+   "note": "Print FIRST with the pinion to check the mesh."
+  },
+  {
+   "part": "pinion",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    16.1,
+    16.4,
+    11.3
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 1.4,
+   "est_g_each": 1.8,
+   "note": "Flat, hub up. 0.12 mm layers, 100 % infill."
+  },
+  {
+   "part": "carriage",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    37.0,
+    80.0,
+    70.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 46.1,
+   "est_g_each": 58.5,
+   "note": "As modelled: bushings vertical for round holes."
+  },
+  {
+   "part": "boom",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    76.0,
+    52.0,
+    156.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 42.8,
+   "est_g_each": 52.2,
+   "note": "Standing on its flange (groove comes out perfect); tree supports under servo plate and cheek."
+  },
+  {
+   "part": "release_lever",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    9.0,
+    44.5,
+    9.4
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 1.4,
+   "est_g_each": 1.7,
+   "note": "Flat. 100 % infill."
+  },
+  {
+   "part": "bow",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    27.0,
+    178.0,
+    28.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 42.6,
+   "est_g_each": 37.7,
+   "note": "Flat on its +Y face. 5 walls, 40 % infill."
+  },
+  {
+   "part": "sensor_holder",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    32.0,
+    78.0,
+    36.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 15.8,
+   "est_g_each": 19.6,
+   "note": "On its back, horns pointing up; supports only under the arm."
+  },
+  {
+   "part": "control_panel",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    28.0,
+    54.0,
+    30.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 11.7,
+   "est_g_each": 14.5,
+   "note": "Top face on the bed."
+  },
+  {
+   "part": "battery_cradle",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    80.0,
+    42.0,
+    12.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 10.0,
+   "est_g_each": 12.5,
+   "note": "As modelled."
+  },
+  {
+   "part": "nano_cradle",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    52.0,
+    22.7,
+    11.5
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 4.3,
+   "est_g_each": 5.3,
+   "note": "As modelled."
+  },
+  {
+   "part": "nock_plate",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    46.4,
+    16.4,
+    11.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 2.6,
+   "est_g_each": 3.2,
+   "note": "10 arrow nocks. 0.12 mm layers."
+  }
+ ],
+ "total_g": 430
+}

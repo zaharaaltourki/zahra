@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archery robot 3D</title>
+<meta name="claude:search" content="Interactive 3D model of a vertical-lift archery robot built from its real 3D-printable STL parts: printed base quarters, tower, rack and pinion, carriage, boom, bow and sensor holder, plus a 28BYJ-48 stepper, aluminium tubes, HC-SR04 ultrasonic sensor, MG90S servo and Arduino Nano. Orbit the model, pick a target distance and watch the bow rise and fire in slow motion. Lists every printed part with size, print settings and weight, like a CAD assembly viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#0c1116,#eef2f5);--soft:light-dark(#5a6570,#9aa7b3);--line:light-dark(#e3e7ea,#232b34);--sky:light-dark(#f2f4f5,#151b22);--blue:#00a8e8;--red:#e5383b;--panel:light-dark(rgba(255,255,255,.92),rgba(14,18,24,.9))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Montserrat,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+header{background:var(--blue);color:#04121c}
+header p{margin:10px 0 0;max-width:66ch;font-size:17px}
+#stage{position:relative;height:min(74vh,700px);min-height:440px;background:var(--sky)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;transform:translate(8px,-50%);padding:2px 7px;border-radius:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.lb::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--red)}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar .grp{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);padding:6px;border-radius:10px;border:1px solid var(--line)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.fire{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#hud{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;max-width:310px}
+#hud b{font-size:22px;font-family:Montserrat,Inter,sans-serif}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,56px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .v{font-weight:600;text-align:right}
+.ok{color:light-dark(#0b7a3b,#4ade80)}
+.tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tr i{display:block;height:100%;background:var(--blue)}
+.tr i.b{background:var(--soft)}
+.big{font-family:Montserrat,Inter,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1}
+.note{color:var(--soft);font-size:14px}
+p.note{margin-top:14px}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+code{font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Vertical-lift archery robot</h1>
+<p>Built from the real STL files you print on the A1 mini, plus the bought parts at datasheet size, standing on the MRC mat. Pick a distance: the ultrasonic sensor finds the target, the bow climbs its printed rack, then fires. Drag to orbit, scroll or pinch to zoom.</p>
+</div></header>
+
+<section id="stage">
+<div id="loading">Loading 3D engine…</div>
+<canvas id="cv" aria-label="3D model of the archery robot"></canvas>
+<div id="labels"></div>
+<div id="hud"><span id="hudShot">Shot 1 · target 40 cm</span><br><b id="hudH">+0.0 mm</b> bow lift<br><span id="hudState">Loading parts…</span></div>
+<div id="bar">
+ <div class="grp" role="group" aria-label="Distance">
+  <button id="s0" aria-pressed="true">40 cm</button><button id="s1" aria-pressed="false">80 cm</button><button id="s2" aria-pressed="false">120 cm</button><button id="s3" aria-pressed="false">160 cm</button>
+ </div>
+ <div class="grp"><button id="fire" class="fire">Fire</button></div>
+ <div class="grp" role="group" aria-label="View">
+  <button id="vRobot" aria-pressed="true">Robot</button><button id="vBack" aria-pressed="false">Back</button><button id="vSide" aria-pressed="false">Side</button><button id="vField" aria-pressed="false">Field</button><button id="vLab" aria-pressed="true">Labels</button>
+ </div>
+</div>
+</section>
+
+<section class="band"><div class="wrap">
+ <h2>Printed parts</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Qty</th><th>Material</th><th>Print size (mm)</th><th>≈ g each</th><th>How to print</th></tr></thead><tbody id="ptab"><tr><td colspan="6">Loading part list…</td></tr></tbody></table></div>
+ <p class="note">Sizes are measured from the STL files after turning each part to its print orientation; all fit the 180 × 180 × 180 mm bed. Weights are estimates (walls plus about 30 % infill); your slicer gives the real number. Parts marked "not on robot" are the gear test piece and the arrow nocks.</p>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+ <h2>Within the rules</h2>
+ <div id="rules"></div>
+ <div class="legend-row"><span><span class="sw" style="background:#16b5c9"></span>Printed PETG</span><span><span class="sw" style="background:#5b616b"></span>Printed PLA</span><span><span class="sw" style="background:#ff7a1a"></span>Printed gear + lever</span><span><span class="sw" style="background:#b06a2c"></span>Rubber band</span></div>
+</div>
+<div>
+ <h2>Weight budget</h2>
+ <div><span class="big" id="total"></span> <span class="note">of 800 g allowed</span></div>
+ <div id="parts"></div>
+</div>
+</div>
+<div class="wrap"><p class="note">Bought parts use datasheet sizes: 28BYJ-48 Ø 28 × 19 mm, HC-SR04 45 × 20 mm, MG90S 22.8 × 12.2 mm, Arduino Nano 43 × 18 mm, 8 mm aluminium tube with a 1 mm wall. The bow lifts assume an arrow speed of 12 m/s and about 15 cm from the release point to the black line; measure both on your own robot and mat. The arrow's flight is shown in slow motion (× 15).</p></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIST=[400,800,1200,1600], NAMES=['40 cm','80 cm','120 cm','160 cm'];
+const ROBOT={x:210,y:110,z:570};      // base top in world mm (platform 100 + 10 mm ribs)
+const LINE_X=450;                     // black line of the blue frame
+const A0=215, CB=135, PX=-87;         // arrow height, carriage bottom, pinion axis (robot coords)
+const V=12000, G=9810, SLOW=15;       // mm/s, mm/s^2
+const LEVEL=25;                       // lift at which the arrow is level with the target centre
+
+// ---------- part list + weights ----------
+const NOT_ON_ROBOT=['rack_test','nock_plate'];
+const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_segment:'Rack segment (32 teeth)',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo mount',release_lever:'Release lever',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
+const bought=[['3 × 8 mm aluminium tube, 410 mm',72],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, LEDs, buzzer, switch, buck',20],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
+function renderWeights(printed){
+ const b=bought.reduce((s,p)=>s+p[1],0),tot=Math.round(printed+b);
+ $('total').textContent=tot+' g';
+ const rows=[['All printed parts on the robot',Math.round(printed),'']].concat(bought.map(p=>[p[0],p[1],'b']));
+ $('parts').innerHTML=rows.map(p=>`<div class="row"><span>${esc(p[0])}</span><span class="v">${p[1]} g</span><div class="tr"><i class="${p[2]}" style="width:${Math.min(100,p[1]/4.5)}%"></i></div></div>`).join('')+`<div class="row"><span>Spare margin. Weigh every part!</span><span class="v">${800-tot} g</span></div>`;
+ const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','293 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
+ $('rules').innerHTML=rules.map(r=>`<div class="row"><span>${esc(r[0])} <span class="note">(${esc(r[2])})</span></span><span class="v ok">${esc(r[1])} ✓</span></div>`).join('');
+}
+renderWeights(421);
+fetch('mesh/parts.json').then(r=>r.json()).then(j=>{
+ const ps=j.parts||[];
+ $('ptab').innerHTML=ps.map(p=>`<tr><td>${esc(PRETTY[p.part]||p.part)}<br><code>${esc(p.part)}.stl</code></td><td class="n">${esc(p.qty)}</td><td>${esc(p.material)}</td><td class="n">${p.size_mm.map(v=>esc(Math.round(v))).join(' × ')}</td><td class="n">${esc(p.est_g_each)}</td><td>${esc(p.note)}</td></tr>`).join('');
+ renderWeights(ps.filter(p=>!NOT_ON_ROBOT.includes(p.part)).reduce((s,p)=>s+p.qty*p.est_g_each,0));
+}).catch(()=>{$('ptab').innerHTML='<tr><td colspan="6">Part list could not load.</td></tr>'});
+
+if(!window.THREE||!THREE.OrbitControls){$('loading').textContent='The 3D engine could not load.';}
+else{
+const cv=$('cv'), stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,1,30000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;
+const probe=document.createElement('div');probe.style.cssText='position:absolute;width:0;height:0;background:var(--sky)';document.body.appendChild(probe);
+const theme=()=>{scene.background=new THREE.Color(getComputedStyle(probe).backgroundColor)};
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-600,1800,1400);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1500,right:1500,top:1500,bottom:-1500,near:100,far:5000});
+sun.target.position.set(1100,0,570);scene.add(sun,sun.target);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o));
+const mat={petg:M(0x16b5c9,{roughness:.35}),pla:M(0x5b616b,{roughness:.7}),gear:M(0xff7a1a,{roughness:.4}),steel:M(0xb9c0c8,{metalness:.85,roughness:.3}),alu:M(0xd5d9de,{metalness:.7,roughness:.35}),
+ black:M(0x1c1e22,{roughness:.5}),band:M(0xb06a2c,{roughness:.8}),bamboo:M(0xe2c58f,{roughness:.7}),red:M(0xd62828),white:M(0xf7f7f5,{roughness:.9}),
+ pcbBlu:M(0x1565c0),pcbNano:M(0x0d47a1),pcbGrn:M(0x2e7d32),lipo:M(0x2f3e55,{roughness:.4}),yellow:M(0xf2c230),blue:M(0x1b2a6b),
+ ledOff:M(0x2f6b3a,{roughness:.2}),ledOn:M(0x5cff7a,{emissive:0x39ff5a,emissiveIntensity:1.2}),grey:M(0xd9dde1,{roughness:.9}),motor:M(0xb8bfc7,{metalness:.6,roughness:.4}),motorCap:M(0x1f5fbf)};
+// helpers in whatever parent's local frame
+function box(p,[x0,x1],[y0,y1],[z0,z1],m){const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function rod(p,a,b,r,m,seg=16){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),seg),m);
+ o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());o.castShadow=true;p.add(o);return o}
+
+// ---------- field ----------
+const field=new THREE.Group();scene.add(field);
+box(field,[0,2360],[-2,0],[0,1140],mat.white);
+[[[0,2360],[0,50]],[[0,2360],[1090,1140]],[[0,50],[0,1140]],[[2310,2360],[0,1140]]].forEach(([x,z])=>box(field,x,[0,.6],z,mat.black));
+[[[-3,0],[0,1140]],[[2360,2363],[0,1140]],[[-3,2363],[-3,0]],[[-3,2363],[1140,1143]]].forEach(([x,z])=>box(field,x,[0,50],z,mat.grey));
+const bz=[570-525,570+525];
+box(field,[50,450],[0,.8],[bz[0],bz[0]+20],mat.blue);box(field,[50,450],[0,.8],[bz[1]-20,bz[1]],mat.blue);
+box(field,[50,70],[0,.8],bz,mat.blue);box(field,[430,452],[0,.9],bz,mat.black);
+box(field,[60,360],[0,.7],[420,720],mat.red);box(field,[85,335],[0,100],[445,695],M(0xc81e1e));
+DIST.forEach(d=>box(field,[LINE_X+d-3,LINE_X+d+3],[0,.9],[300,340],mat.black));
+const tc=document.createElement('canvas');tc.width=tc.height=1024;const g=tc.getContext('2d');
+const ringCol=['#f5f5f0','#f5f5f0','#222','#222','#2e8bd8','#2e8bd8','#e03131','#e03131','#ffd43b','#ffd43b'];
+for(let i=0;i<10;i++){const r=512*(10-i)/10;g.beginPath();g.arc(512,512,r,0,7);g.fillStyle=ringCol[i];g.fill();g.lineWidth=3;g.strokeStyle=i>=2&&i<4?'#888':'#333';g.stroke()}
+const tex=new THREE.CanvasTexture(tc);tex.encoding=THREE.sRGBEncoding;
+const target=new THREE.Group();scene.add(target);
+const disk=new THREE.Mesh(new THREE.CylinderGeometry(200,200,30,72),[mat.white,M(0xffffff,{map:tex,roughness:.9}),mat.white]);
+disk.rotation.z=Math.PI/2;disk.position.set(15,350,0);disk.castShadow=true;target.add(disk);
+box(target,[20,40],[0,160],[-60,-40],mat.pla);box(target,[20,40],[0,160],[40,60],mat.pla);box(target,[0,120],[0,10],[-90,90],mat.pla);
+target.position.set(LINE_X+DIST[0],0,570);
+
+// ---------- robot: inner frame uses ROBOT coordinates (X to target, Y side, Z up) ----------
+const robot=new THREE.Group();robot.position.set(ROBOT.x,ROBOT.y,ROBOT.z);scene.add(robot);
+const Rf=new THREE.Group();Rf.rotation.x=-Math.PI/2;robot.add(Rf);
+const lift=new THREE.Group();Rf.add(lift);
+const L=[];const tag=(t,o,dx=0,dy=0,dz=0)=>L.push({t,o,off:new THREE.Vector3(dx,dy,dz)});
+const cz=(p,r,z0,z1,x,y,m,s=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,s),m);o.rotation.x=Math.PI/2;o.position.set(x,y,(z0+z1)/2);o.castShadow=true;p.add(o);return o};
+const cx=(p,r,x0,x1,y,z,m,s=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,x1-x0,s),m);o.rotation.z=Math.PI/2;o.position.set((x0+x1)/2,y,z);o.castShadow=true;p.add(o);return o};
+const cy=(p,r,y0,y1,x,z,m,s=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,s),m);o.position.set(x,(y0+y1)/2,z);o.castShadow=true;p.add(o);return o};
+const a=A0;
+
+// bought parts (datasheet sizes)
+[[-90,-22],[-90,22],[-106,41]].forEach(([x,y],i)=>{const t=cz(Rf,4,5,415,x,y,mat.alu,20);if(i==0)tag('3 × 8 mm aluminium tubes',t,0,60,0)});
+const motor=cy(lift,14,51,70,PX+8,CB+35,mat.motor,32);box(lift,[PX+8-14,PX+8-4],[60,70],[CB+35-17,CB+35+17],mat.motorCap);
+box(lift,[PX+8-3,PX+8+3],[51,52],[CB+35-21,CB+35+21],mat.motor);
+tag('28BYJ-48 + printed pinion',motor,0,0,-14);
+const servo=box(lift,[-30,-7.5],[-6.1,6.1],[a-68.9,a-46.1],mat.black);box(lift,[-16.6,-14.1],[-6.1,6.1],[a-73.75,a-41.25],mat.black);
+cx(lift,2.4,-7.5,-2,0,a-52,mat.white,12);box(lift,[-2,0],[-2.5,2.5],[a-54,a-38],mat.white);
+tag('MG90S trigger servo',servo,0,0,-10);
+const hc=box(lift,[64,65.6],[40,85],[a-18,a+2],mat.pcbBlu);[47,73].forEach(y=>cx(lift,8,65.6,78,y,a-8,mat.steel));
+const nano=box(Rf,[-50,-6.8],[44.5,63],[8,9.6],mat.pcbNano);box(Rf,[-52,-46],[50,57],[9.6,12],mat.steel);box(Rf,[-30,-20],[49,59],[9.6,10.6],mat.black);
+tag('Arduino Nano',nano,0,6,0);
+const uln=box(Rf,[-50,-15],[-80,-48],[3,4.6],mat.pcbGrn);box(Rf,[-42,-24],[-70,-60],[4.6,8],mat.black);
+tag('ULN2003 board',uln,0,6,0);
+const lipo=box(Rf,[13,87],[-18,18],[2,20],mat.lipo);box(Rf,[87,93],[-5,5],[6,14],mat.yellow);
+tag('2S LiPo 7.4 V',lipo,0,6,0);
+box(Rf,[92,114],[-62,-45],[3,6],mat.pcbBlu);box(Rf,[98,105],[-57,-50],[6,10],mat.black);
+const sw=box(Rf,[-82,-62],[-18.4,-12],[118,128.2],mat.black);rod(Rf,[-80,-15,128],[-70,-15,133],.6,mat.steel);
+tag('Home limit switch',sw,0,0,0);
+cz(Rf,6,30,35,-104,76,mat.red);
+const leds=[90,97,104,111].map(y=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.ledOff);m.position.set(-100,y,31);Rf.add(m);return m});
+[[88,a+85],[88,a-85]].forEach(([x,z])=>cy(lift,1.5,-10,10,x,z,mat.steel,10));
+// band
+const TOP=[88,0,a+85],BOT=[88,0,a-85],APEX=[0,0,a-5];
+let bandObjs=[];const bandG=new THREE.Group();lift.add(bandG);
+function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
+ bandObjs=drawn?[rod(bandG,TOP,APEX,1.6,mat.band,8),rod(bandG,APEX,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
+setBand(true);tag('Rubber band (#33)',bandG,0,0,0);
+// arrow: nock on the band at x=4, shaft 165 mm, round tip
+const arrow=new THREE.Group();
+rod(arrow,[0,0,0],[165,0,0],1.5,mat.bamboo,10);rod(arrow,[-1,0,0],[10,0,0],3.2,mat.gear,12);
+const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);arrow.add(tip);
+for(let k=0;k<3;k++){const v=new THREE.Mesh(new THREE.BoxGeometry(28,8,.6),mat.red);const q=k*2*Math.PI/3;v.position.set(26,6*Math.cos(q),6*Math.sin(q));v.rotation.x=q;arrow.add(v)}
+arrow.traverse(o=>{o.castShadow=true});
+const TIPX=172;   // tip front, robot X
+const loadArrow=()=>{lift.attach(arrow);arrow.position.set(4,0,a);arrow.rotation.set(0,0,0)};
+lift.add(arrow);loadArrow();tag('Arrow 165 mm, round tip',arrow,0,0,0);
+
+// pinion spins about its own axis
+const spin=new THREE.Group();spin.position.set(PX,0,CB+35);lift.add(spin);
+
+// ---------- STL parts ----------
+const STL=[
+ ['base_quarter',Rf,mat.pla,'Base: 4 printed quarters',[0,60,0]],
+ ['tower_foot',Rf,mat.petg,'Tower foot + switch post',[0,0,0]],
+ ['tower_top',Rf,mat.petg,'Tower top',[0,0,0]],
+ ['rack_segment',Rf,mat.petg,'Printed rack (2 × 32 teeth)',[0,0,0]],
+ ['rack_segment_1',Rf,mat.petg,'',null],
+ ['control_panel',Rf,mat.pla,'START / STOP + shot LEDs',[0,0,0]],
+ ['battery_cradle',Rf,mat.pla,'',null],
+ ['nano_cradle',Rf,mat.pla,'',null],
+ ['carriage',lift,mat.petg,'Carriage (70 mm bushings)',[0,0,0]],
+ ['boom',lift,mat.petg,'Boom with arrow groove',[0,0,0]],
+ ['release_lever',lift,mat.gear,'Release lever',[0,0,0]],
+ ['bow',lift,mat.petg,'Vertical bow',[0,0,0]],
+ ['sensor_holder',lift,mat.pla,'HC-SR04 + printed horns',[0,0,0]],
+ ['pinion',spin,mat.gear,'',null]];
+let loaded=0;
+function loadMesh(n,ok,bad){fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));ok(geo)}).catch(bad)}
+const LABEL_AT={base_quarter:[60,-90,-2],tower_foot:[-73,-17,70],tower_top:[-98,0,416],rack_segment:[-100,41,300],control_panel:[-104,92,30],carriage:[-62,-20,CB+50],boom:[40,-8,a-8],release_lever:[3,0,a-40],bow:[104,-4,a+40],sensor_holder:[90,60,a-8]};
+STL.forEach(([n,parent,m,label])=>{
+ loadMesh(n,geo=>{
+  geo.computeVertexNormals();
+  const add=(rotZ)=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;if(rotZ)o.rotation.z=rotZ;
+   if(parent===spin)o.position.set(-PX,0,-(CB+35));parent.add(o);return o};
+  if(n==='base_quarter'){for(let k=0;k<4;k++)add(k*Math.PI/2)}else add(0);
+  if(label&&LABEL_AT[n]){const anchor=new THREE.Object3D();anchor.position.set(...LABEL_AT[n]);parent.add(anchor);tag(label,anchor)}
+  loaded++;$('hudState').textContent=loaded<STL.length?`Loading parts ${loaded}/${STL.length}…`:'Loaded, ready to fire';
+  if(loaded===STL.length){$('loading').remove();st.busy=false;$('fire').disabled=false}
+ },()=>{$('loading').textContent='A part file could not load.'});
+});
+
+// ---------- labels ----------
+const lbBox=$('labels');let showLab=true;const tmp=new THREE.Vector3();
+function syncLabels(){L.forEach(l=>{if(!l.el){l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l.t;lbBox.appendChild(l.el)}})}
+function drawLabels(){syncLabels();const w=cv.clientWidth,h=cv.clientHeight,far=cam.position.distanceTo(ctl.target)>1700;
+ L.forEach(l=>{if(!showLab||far){l.el.style.display='none';return}
+  if(l.o===bandG){tmp.set(44,0,a+40);lift.localToWorld(tmp)}else if(l.o===arrow){tmp.set(120,0,0);arrow.localToWorld(tmp)}else{l.o.getWorldPosition(tmp);tmp.add(l.off)}
+  tmp.project(cam);
+  if(tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1){l.el.style.display='none';return}
+  l.el.style.display='block';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'})}
+
+// ---------- views ----------
+const views={vRobot:[[215,330,570],[215+560,330+230,570+600]],vBack:[[200,330,570],[-420,520,570-380]],vSide:[[1120,300,570],[1120,520,570+2700]],vField:[[1180,80,570],[700,1900,570+2300]]};
+const VK=Object.keys(views);const pose={from:null,to:null,t:1};
+function setView(id,instant){VK.forEach(k=>$(k).setAttribute('aria-pressed',k===id));
+ const [t,p]=views[id];const to={t:new THREE.Vector3(...t),p:new THREE.Vector3(...p)};
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.target.copy(to.t);cam.position.copy(to.p);pose.t=1;return}
+ pose.from={t:ctl.target.clone(),p:cam.position.clone()};pose.to=to;pose.t=0}
+VK.forEach(k=>$(k).addEventListener('click',()=>setView(k)));
+$('vLab').addEventListener('click',()=>{showLab=!showLab;$('vLab').setAttribute('aria-pressed',showLab)});
+
+// ---------- physics & state ----------
+const tipX0=ROBOT.x+TIPX;
+function liftFor(d){const t=((LINE_X+d)-tipX0)/V;return {lift:LEVEL+.5*G*t*t,t}}
+const st={shot:0,h:liftFor(DIST[0]).lift,queue:[],tgtX:LINE_X+DIST[0],busy:true,fly:null};
+let ghost=null;
+const cone=new THREE.Mesh(new THREE.ConeGeometry(1,1,32,1,true),new THREE.MeshBasicMaterial({color:0x00a8e8,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+scene.add(cone);const ping={t:1,h:0};
+function drawGhost(){if(ghost)scene.remove(ghost);const {t,lift:lh}=liftFor(DIST[st.shot]),pts=[];
+ const y0=ROBOT.y+a+lh;for(let i=0;i<=40;i++){const tt=t*i/40;pts.push(new THREE.Vector3(tipX0+V*tt,y0-.5*G*tt*tt,ROBOT.z))}
+ ghost=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xe5383b,dashSize:12,gapSize:10}));ghost.computeLineDistances();scene.add(ghost)}
+function hud(s){$('hudShot').textContent=`Shot ${st.shot+1} · target ${NAMES[st.shot]}`;$('hudH').textContent='+'+st.h.toFixed(1)+' mm';$('hudState').textContent=s}
+function selectShot(i){if(st.fly||loaded<STL.length)return;st.shot=i;[0,1,2,3].forEach(k=>$('s'+k).setAttribute('aria-pressed',k===i));
+ leds.forEach((m,k)=>m.material=k===i?mat.ledOn:mat.ledOff);loadArrow();setBand(true);
+ const goal=liftFor(DIST[i]).lift;st.queue=goal<st.h?[goal-2,goal]:[goal];
+ st.tgtX=LINE_X+DIST[i];st.busy=true;$('fire').disabled=true;ping.t=0;ping.h=st.h;
+ hud(`Sonar reads ${DIST[i]/10+16} cm → ${NAMES[i]} target. `+(goal<st.h?'Lowering, overshoot 2 mm, then up…':'Raising bow…'));drawGhost()}
+[0,1,2,3].forEach(k=>$('s'+k).addEventListener('click',()=>selectShot(k)));
+$('fire').addEventListener('click',()=>{if(st.busy||st.fly)return;
+ if(arrow.parent!==lift){loadArrow();setBand(true);hud('Reloaded, ready to fire');return}
+ setBand(false);scene.attach(arrow);st.fly={p0:arrow.position.clone(),t:0,T:liftFor(DIST[st.shot]).t};$('fire').disabled=true;hud('Fired!')});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+setView('vRobot',true);leds[0].material=mat.ledOn;drawGhost();$('fire').disabled=true;hud('Loading parts…');
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(st.queue.length){const goal=st.queue[0],step=100*dt,dh=goal-st.h;
+  if(Math.abs(dh)<=step){st.h=goal;st.queue.shift()}else st.h+=Math.sign(dh)*step;
+  if(!st.queue.length){st.busy=false;$('fire').disabled=false;hud('Settled. Loaded, ready to fire')}else if(st.queue.length===1&&st.h<st.queue[0])hud('Coming up from below…')}
+ lift.position.z=st.h;spin.rotation.y=(st.h/(Math.PI*14))*Math.PI*2;
+ if(ping.t<1){ping.t=Math.min(1,ping.t+dt*.8);const x0=ROBOT.x+88,Lx=(target.position.x-x0)*Math.min(1,ping.t*2.5),w=Lx*Math.tan(8*Math.PI/180);
+  cone.scale.set(w,Lx,w);cone.rotation.z=Math.PI/2;cone.position.set(x0+Lx/2,ROBOT.y+a-8+ping.h,ROBOT.z-60);cone.material.opacity=.28*(1-ping.t)}else cone.material.opacity=0;
+ target.position.x+=(st.tgtX-target.position.x)*Math.min(1,dt*4);
+ if(st.fly){const f=st.fly;f.t=Math.min(f.T,f.t+dt/SLOW);
+  const ang=Math.atan2(-G*f.t,V),len=TIPX-4,tx=f.p0.x+len+V*f.t,ty=f.p0.y-.5*G*f.t*f.t;
+  arrow.rotation.set(0,0,ang);arrow.position.set(tx-len*Math.cos(ang),ty-len*Math.sin(ang),f.p0.z);
+  if(f.t>=f.T){st.fly=null;$('fire').disabled=false;hud('Hit: 10 points. Press Reload')}}
+ const lbl=(arrow.parent!==lift&&!st.fly)?'Reload':'Fire';if($('fire').textContent!==lbl)$('fire').textContent=lbl;
+ if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.6);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;
+  ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
+ ctl.update();R.render(scene,cam);drawLabels();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
