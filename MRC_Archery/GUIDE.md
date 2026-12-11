@@ -14,7 +14,7 @@ Competition: **24 December 2026**. Rules version: 09/12/2026 (the website is alw
 | **Vertical bow** (not crossbow), common rubber band **≤ 4 mm wide** | Limbs point up/down, band runs vertically. Use #32/#33 bands (~3 mm). |
 | 1 microcontroller · **4 motors · 4 sensors** max | We use 2 motors and 3 sensors. |
 | No vision sensors, **no lasers** | **No ToF sensors.** VL53L0X, VL53L1X, TF-Luna and TFmini all use a laser. We use an **ultrasonic** sensor. |
-| No pneumatics, no pullback motors, no remote control, **no Wi-Fi/BT during match** | ESP32 radio is switched OFF in code. |
+| No pneumatics, no pullback motors, no remote control, **no Wi-Fi/BT during match** | Use an Arduino Nano: it has no radio at all. |
 | Robot stays still; target moves: **40 / 80 / 120 / 160 cm** from the black line | The robot **measures** which position the target is at (ultrasonic), with a shot counter as backup. |
 | Height adjusted "after the start button is pressed **or by using a sensor**" | Using a sensor is explicitly allowed. |
 | Target Ø 40 cm, 10 rings, centre **35 cm above the surface** | Each ring is only **2 cm** wide → the 10-zone is a **4 cm** circle. |
@@ -84,15 +84,15 @@ Precision from printed parts comes from three tricks:
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
-| ESP32 DevKit (or Arduino Nano/Uno) | 1 | 10 | The 1 microprocessor |
+| **Arduino Nano** (or Uno) | 1 | 7 | The 1 microprocessor. Bring a spare. |
 | 28BYJ-48 stepper (5 V) + ULN2003 board | 1 | 47 | Motor 1, lift |
 | MG90S metal-gear micro servo | 1 | 14 | Motor 2, trigger |
-| HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. The 5 V version needs a 1 kΩ / 2 kΩ divider on ECHO for the ESP32. |
+| HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. Plugs straight into the Nano. |
 | Micro limit switch | 1 | 3 | Sensor 2, home (bottom) |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
 | 8 mm **aluminium** rod or tube, ~400 mm | 2 | 112 | A tube is even lighter. Must be straight! |
 | 2S LiPo 7.4 V ~1000 mAh + switch (or a slim 5 V power bank) | 1 | 60 | LOW in the base |
-| Buck converter 7.4 → 5 V, ≥ 2 A | 1 | 5 | Powers ESP32, stepper, servo. Not needed with a power bank. |
+| Buck converter 7.4 → 5 V, ≥ 2 A + 470 µF capacitor | 1 | 6 | Powers Nano, stepper, servo. Not needed with a power bank. |
 | 4 LEDs + resistors, buzzer | | 5 | Show which shot is next |
 | M3 screws/nuts, wires | | 50 | |
 | 3D-printed parts | | ~300 | See section 3 |
@@ -146,23 +146,33 @@ A printed **claw** pivots on an M3 bolt and holds the band. The servo arm blocks
 
 ---
 
-## 5. Electronics wiring (ESP32)
+## 5. Electronics wiring (Arduino Nano, recommended)
 
-| ESP32 pin | Connects to |
+Code: **`archery_robot_nano/archery_robot_nano.ino`** (libraries: **AccelStepper** + the built-in **Servo**).
+Everything is 5 V, so all parts plug in directly. The Nano has no Wi-Fi/Bluetooth, so there's nothing wireless for the judges to question.
+
+| Nano pin | Connects to |
 |---|---|
-| GPIO 25, 26, 27, 14 | ULN2003 IN1, IN2, IN3, IN4 |
-| GPIO 13 | Servo signal |
-| GPIO 32 | Start/stop button → GND |
-| GPIO 33 | Home limit switch → GND (NO contact) |
-| GPIO 4 | HC-SR04 TRIG |
-| GPIO 34 | HC-SR04 ECHO **through a divider**: ECHO → 1 kΩ → GPIO34 → 2 kΩ → GND |
-| GPIO 16, 17, 18, 19 | LEDs for shot 1 to 4 (220 Ω to GND) |
-| GPIO 23 | Buzzer |
-| 5 V (from the buck) | ESP32 VIN, ULN2003 +, servo +, HC-SR04 VCC. **All grounds together.** |
+| D2 | Start/stop button → GND |
+| D3 | Home limit switch → GND (use the NO contact) |
+| D4, D5, D6, D7 | ULN2003 IN1, IN2, IN3, IN4 |
+| D9 | Servo signal (orange/yellow wire) |
+| D10 | HC-SR04 TRIG |
+| D11 | HC-SR04 ECHO (direct, no divider needed) |
+| D12 | Buzzer + (buzzer − to GND) |
+| A0, A1, A2, A3 | LEDs for shot 1 to 4 (each through 220 Ω to GND) |
+| 5V pin | Buck converter 5 V out (also feeds ULN2003 +, servo +, HC-SR04 VCC) |
+| GND | **All grounds together**: buck −, ULN2003 −, servo −, sensor GND, switch, button |
+
+Power notes:
+* Feed the servo and the ULN2003 **directly from the buck converter's 5 V**, not through the Nano's 5V pin, so motor current doesn't pass through the board. Just connect the Nano's 5V pin to the same buck 5 V.
+* Add a **470 µF capacitor** across 5 V and GND near the servo. It stops servo spikes from resetting the Nano.
+* **Unplug the battery while USB is connected** for uploading (or use a diode), so two 5 V sources don't fight.
+* Arduino IDE: Board "Arduino Nano". If upload fails, choose Processor "ATmega328P (Old Bootloader)" (common on clone Nanos with a CH340 USB chip, which may need the CH340 driver on your laptop).
 
 The stepper's cable moves with the carriage. Leave a gentle loop and tie it to the tower so it can't snag.
 
-Code: `archery_robot/archery_robot.ino` (libraries **AccelStepper**, **ESP32Servo**). It compiles for "ESP32 Dev Module". With an Arduino Uno/Nano, remove the WiFi lines and change the pins.
+The ESP32 version (`archery_robot/archery_robot.ino`) does the same thing and still works. It needs a 1 kΩ / 2 kΩ divider on ECHO and has Wi-Fi/BT turned off in code.
 
 ---
 
@@ -239,8 +249,8 @@ Pre-stretch each new band (20 pulls). Find out how many shots a band lasts, repl
 2. **Attempt 1, bank a safe score.** Don't change what worked at home.
 3. **Between attempts** (code changes allowed, no testing): correct each distance by **half** of its miss, and only if it missed 9/10.
 4. Best attempt counts, so after a good score small corrections are risk-free.
-5. Bring: laptop with the code **open**, USB cable, spare servo, spare 28BYJ-48 + ULN2003, spare ESP32 (only electronics may be swapped, with the judges' permission), spare HC-SR04, charged battery, bands, arrows, tools, tape, **safety glasses**, logbook.
-6. Unplug USB before each attempt. Wi-Fi/BT are OFF in the code.
+5. Bring: laptop with the code **open**, USB cable, spare servo, spare 28BYJ-48 + ULN2003, spare Nano with the program already uploaded (only electronics may be swapped, with the judges' permission), spare HC-SR04, charged battery, bands, arrows, tools, tape, **safety glasses**, logbook.
+6. Unplug USB before each attempt. The Nano has no wireless at all.
 7. Be there for the first attempt (inspection). Absent = disqualified.
 8. **Code questions:** every member should be able to explain homing, the countdown, the **median filter + nearest-position matching**, the counter fallback, `HEIGHT_MM`, anti-backlash, and the release.
 
