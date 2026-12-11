@@ -53,8 +53,14 @@ const float SPEED_STEPS     = 800;    // about 8.6 mm/s (28BYJ-48 loses steps if
 const float ACCEL_STEPS     = 1200;
 
 // ---------------- SERVO (trigger) ----------------
-const int SERVO_LOCK_DEG = 90;   // latch closed (holds the band)
-const int SERVO_FIRE_DEG = 30;   // latch open: horn swings 60 deg sideways, clear of the lever tail
+// The servo hangs upside down on the boom; the printed latch arm under its horn points
+// at the target and its blade stands in front of the band. FIRE swings the blade 45 deg
+// toward the robot's LEFT and the band slips off the blade's open (right-hand) end.
+// The band lets go at ~20 deg, the rest is margin.
+// If your servo swings the blade to the RIGHT instead, set FIRE to 135.
+// Never more than 50 deg from LOCK: at 60 deg the arm touches the cradle.
+const int SERVO_LOCK_DEG = 90;   // latch closed: arm points straight at the target
+const int SERVO_FIRE_DEG = 45;   // latch open
                                  // (30 deg is NOT enough: the horn edge still catches the tail)
 
 // ---------------- CALIBRATION TABLE ----------------
@@ -158,7 +164,7 @@ bool homeLift() {
   moveTo(3.0);                                // back off 3 mm
   delay(50);
   if (homeSwitch())                           // still pressed after moving away?
-    return homeFailed(F("switch stays pressed (stuck lever or shorted wires?)"));
+    return homeFailed(F("switch stays pressed (stuck switch lever or shorted wires?)"));
   lift.enableOutputs();
   lift.setSpeed(-STEPS_PER_MM * 1.0);         // re-approach at 1 mm/s
   while (!homeSwitch()) {
@@ -263,8 +269,8 @@ bool countdown() {
 
 void fire() {
   trigger.write(SERVO_FIRE_DEG);
-  delay(400);
-  trigger.write(SERVO_LOCK_DEG);
+  delay(400);                    // band and arrow are long gone after ~20 ms
+  trigger.write(SERVO_LOCK_DEG); // back to closed, ready for the next band
 }
 
 void shoot() {

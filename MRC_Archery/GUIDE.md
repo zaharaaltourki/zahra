@@ -125,9 +125,9 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `rack_segment.stl` | 2 | PETG | 19 × 104 × 12 | 19.5 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
 | `pinion.stl` | 1 | PETG | 16 × 16 × 11 | 1.8 | Flat, hub up. 0.12 mm layers, 100 % infill. |
-| `carriage.stl` | 1 | PETG | 37 × 80 × 70 | 58.5 | As modelled: bushings vertical for round holes. |
-| `boom.stl` | 1 | PETG | 76 × 52 × 156 | 52.2 | Standing on its flange (groove comes out perfect); tree supports under servo plate and cheek. |
-| `release_lever.stl` | 1 | PETG | 9 × 44 × 9 | 1.7 | Flat. 100 % infill. |
+| `carriage.stl` | 1 | PETG | 39 × 85 × 70 | 66.0 | As modelled: bushings vertical for round holes. |
+| `boom.stl` | 1 | PETG | 93 × 52 × 156 | 59.6 | Standing on its flange (groove comes out perfect); no supports needed. |
+| `latch_arm.stl` | 1 | PETG | 24 × 12 × 14 | 1.2 | On its side (drop-bar face down). 100 % infill. |
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
 | `sensor_holder.stl` | 1 | PLA | 32 × 78 × 36 | 19.6 | On its back, horns pointing up; supports only under the arm. |
 | `control_panel.stl` | 1 | PLA | 28 × 54 × 30 | 14.5 | Top face on the bed. |
@@ -143,7 +143,7 @@ Printed parts on the robot: about **420 g**. Plus bought parts (~280 g) = **~700
 | Rack, pinion, rack test | **0.12 mm** | 4 | 60 % (pinion 100 %) |
 | Carriage, boom, tower | 0.16 mm | 4 | 40 % gyroid |
 | Bow | 0.2 mm | 5 | 40 % |
-| Release lever | 0.12 mm | 4 | 100 % |
+| Latch arm | 0.12 mm | 4 | 100 % |
 | Base, panel, cradles, sensor holder | 0.2 mm | 3 | 20 % gyroid |
 
 **Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with an 8 mm drill bit by hand; if loose, change `BORE` (8.35) to 8.25.
@@ -154,18 +154,18 @@ Printed parts on the robot: about **420 g**. Plus bought parts (~280 g) = **~700
 | Size | Qty | Used in |
 |---|---|---|
 | M3 × 12 + nut | 12 | Base joints (8), boom to carriage (4) |
-| M3 × 12 screw | 2 | Control panel posts |
+| M3 × 12 screw | 4 | Control panel posts (2), sensor holder into the boom's left rail (2) |
 | M3 × 10 + nut | 4 | Tower foot to base |
 | M3 × 8 + nut + washer | 2 | Motor ears |
 | M3 × 8 countersunk + nut | 6 | Battery cradle (4), Nano cradle (2) |
-| M3 × 16 + nyloc | 1 | Release lever pivot |
 | M3 × 25 + nut | 2 | Band pins at the limb tips |
-| M3 × 25 screw | 2 | Sensor holder (self-threading) |
 | M3 × 30 + nut | 2 | Bow to boom (nuts slide into side slots) |
 | M2 × 12 + nut | 2 | Home switch |
+| M2 × 6 self-tapping | 2 | Latch arm to the servo horn |
+| Servo screws (MG90S bag) | 2 | Servo tabs to the cradle |
 | M3 × 6 set screw | 4 | Optional: lock the tubes |
 
-Order: base → tower foot → home switch → tubes → rack → electronics → carriage with motor → carriage onto the tower (the robot's own homing walks the pinion onto the rack) → tower top → boom → servo + lever → bow + band → sensor → arrow.
+Order: base → tower foot → home switch → tubes → rack → electronics → carriage with motor → carriage onto the tower (the robot's own homing walks the pinion onto the rack) → tower top → boom → servo + latch → bow + band → sensor → arrow.
 
 ### Other design rules
 * The arrow must sit in the exact **centre of the band** (centre-shot). The bow riser has a window so the arrow passes straight.
@@ -174,13 +174,15 @@ Order: base → tower foot → home switch → tubes → rack → electronics �
 * If the 28BYJ-48 stalls going up, add a light **rubber-band counterweight** from the tower top to the carriage.
 
 ### Latch (trigger)
-The printed **release lever** (`release_lever.stl`) pivots on an M3 bolt in the boom. Its notch at the top holds the band; its tail hangs down against the servo horn. The servo turns ~30°, the tail is free, the band pushes the lever forward and goes. A small spring pulls the lever back for reloading. It must release **identically** every time, so test it 50 times.
+The MG90S hangs **upside down** in a cradle on top of the boom, shaft pointing down, right on the arrow line. The printed **latch arm** (`latch_arm.stl`) screws under its single-arm horn and points at the target; its small **blade** hangs in front of the band, just above the nock. The band is hooked behind the blade, so its pull points straight at the servo shaft: the servo holds it without effort. To shoot, the servo swings the latch 45° to the left; at about 20° the blade's open (right-hand) end passes the band and the band slips off. No lever, spring or pivot bolt. It must release **identically** every time, so test it 50 times. 3D close-up: `trigger/index.html`.
+
+**Slot in the boom:** with a vertical bow the band's lower strand sweeps forward *through* the beam when it fires. The beam is therefore split into two rails by a 2.6 mm slot from the latch to the front. The 3 mm skewer rides on the slot edges; the band passes between them. Check from behind that the band runs in the middle of the slot and doesn't rub its walls.
 
 ---
 
 ## 4. Arrow making (makes or breaks your score)
 
-* Body: 3 mm bamboo skewer, **16.5 cm** (the model gives ~294 mm total length when drawn: rule is ≤ 300 mm, so don't go longer).
+* Body: 3 mm bamboo skewer, **16.5 cm** (the model gives ~288 mm total length when drawn: rule is ≤ 300 mm, so don't go longer).
 * Tip: a **round-head** nail glued in front, filed smooth, **not sharp**. The front weight keeps the flight straight.
 * Rear: nock slot for the band + 3 small paper/tape vanes.
 * Weight ~5 to 10 g (< 30 g). It must still stick in styrofoam, so test this!
@@ -216,9 +218,7 @@ Power notes:
 
 **Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, or if the slow approach misses it, the motor stops, all 4 LEDs light, it beeps 5 times and the robot refuses to move or shoot until it homes correctly.
 
-**Trigger angles:** `SERVO_LOCK_DEG = 90`, `SERVO_FIRE_DEG = 30` (a 60° swing). A 30° swing is not enough: the horn's edge still catches the lever tail.
-
-The ESP32 version (`archery_robot/archery_robot.ino`) does the same thing and still works. It needs a 1 kΩ / 2 kΩ divider on ECHO and has Wi-Fi/BT turned off in code.
+**Trigger angles:** `SERVO_LOCK_DEG = 90` (latch points at the target), `SERVO_FIRE_DEG = 45`. The band lets go at about 20°; the rest is margin. If your servo swings the latch to the right instead of the left, use 135. Don't go past 50° from LOCK: at 60° the arm touches the cradle.
 
 ---
 

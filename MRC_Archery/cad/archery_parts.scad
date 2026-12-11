@@ -198,9 +198,12 @@ module carriage() {
 }
 
 // =========================================================
-// 7. BOOM: hollow beam with arrow groove, release-lever pivot, servo mount, fork to the bow.
+// 7. BOOM: two rails with arrow groove, servo cradle on top, fork to the bow.
+//    The rails are split by a 2.6 mm slot from the latch to the front: when the
+//    band fires, its lower strand sweeps forward through the beam and must not hit it.
+TRIG_AX = -16;                       // latch servo shaft axis (x), on the arrow line (y=0)
 module boom() {
-  a = A0;
+  a = A0;  ax = TRIG_AX;
   difference() {
     union() {
       box([-60,-56],[-26,26],[a-64,a-2]);                              // flange to carriage
@@ -208,39 +211,49 @@ module boom() {
       hull(){ box([-56,-55],[-8,8],[a-40,a-2]); box([-36,-35],[-8,8],[a-14,a-13]); } // gusset
       box([78,96],[-18,-5],[a-30,a-2]);                                // fork prong to riser
       box([70,80],[-18,-5],[a-14,a-2]);                                // prong root
-      box([-3,9],[-8.5,-3],[a-30,a-14]);                               // lever pivot cheek
-      box([-19.1,-16.6],[-10,10],[a-78,a-14]);                          // servo mount plate
-      hull(){ box([-19.1,-16.6],[-8,8],[a-24,a-14]); box([-30,-29],[-8,8],[a-14,a-13]); }
-      cylz(2.2, a-19, a-14, -12, 6); cylz(3.2, a-20.5, a-19, -12, 6);  // return-spring hook
+      // servo cradle: MG90S hangs upside down, shaft pointing down at x = ax
+      box([-60,-18],[-10,10],[a-2,a+1]);                               // pad on the beam
+      for (s=[-1,1]) box([-60,-20],s>0?[7.5,10]:[-10,-7.5],[a-2,a+25.1]);   // side walls
+      box([-60,-3.5],[-10,10],[a+22.6,a+25.1]);                        // servo plate
+      for (s=[-1,1]) box([-60,-3.5],s>0?[8,10]:[-10,-8],[a+25.1,a+29]);    // stiffening ribs
     }
-    translate([-57,0,a-2]) rotate([0,90,0]) cylinder(r=2.4, h=140, $fn=4);   // arrow V-groove
-    for (xr=[[-50,-10],[26,72]]) box(xr,[-6,6],[a-12,a-5.5]);          // hollow beam
-    box([-6,22],[-3,3],[a-15,a]);                                       // lever + band slot
-    cyly(1.7, -9, 1, 3, a-24);                                          // pivot hole
-    box([-21,-15],[-6.4,6.4],[a-69.3,a-45.7]);                          // MG90S body
-    for (zz=[a-43.75, a-71.25]) cylx(0.9,-21,-15,0,zz);                 // MG90S tab screws (M2)
+    translate([-6,0,a-2]) rotate([0,90,0]) cylinder(r=2.4, h=90, $fn=4);   // arrow V-groove
+    box([-6,80],[-1.3,1.3],[a-15,a+1]);                                 // band slot (rails)
+    box([-50,-12],[-6,6],[a-12,a-5.5]);                                 // hollow beam
+    box([-55,-22],[-5.5,5.5],[a+1.5,a+21]);                             // lighten cradle
+    box([ax-17.6,ax+6.8],[-6.4,6.4],[a+21,a+30]);                       // MG90S body
+    for (x=[ax-19.3, ax+8.5]) cylz(0.9, a+21, a+30, x, 0);              // MG90S tab screws (M2 self-tapping)
     for (y=[-16,16]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
     box([-61,-55],[-11,11],[a-52,a-28]);                                // flange lightening
     for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); box([82,85],[-19,-11.5],[zz-2.85,zz+2.85]); translate([82,-11.5,zz]) rotate([0,90,0]) rotate([0,0,30]) cylinder(r=3.3,h=3,$fn=6); }  // nut slides in from -Y
-    for (x=[55,63]) cyly(1.7,-9,9,x,a-8);                               // sensor-holder bolts
+    for (x=[57,61]) cyly(1.25,2.3,9,x,a-8);                             // sensor-holder screws (pilot, left rail only)
   }
 }
 
 // =========================================================
-// 8. RELEASE LEVER (pivots on an M3 bolt; servo horn blocks its tail).
-module release_lever() {
-  a = A0;
+// 8. LATCH ARM: screws under the servo horn. Its blade stands in front of the band;
+//    the band's pull points straight at the servo shaft, so holding needs ~no torque.
+//    The servo turns 45 deg toward +Y and the blade slides sideways out of the band.
+module latch_arm() {
+  a = A0;  ax = TRIG_AX;
   difference() {
     union() {
-      cyly(4.5, -2.4, 2.4, 3, a-24);                                   // pivot boss
-      box([0,6],[-2.4,2.4],[a-24,a-8]);                                // upper arm
-      cyly(3, -2.4, 2.4, 3, a-8);                                      // rounded top (top at a-5, below the nock)
-      box([0,6],[-2.4,2.4],[a-45,a-24]);                               // tail
-      box([0,6],[2.4,7],[a-19,a-15]);                                  // spring lug (+Y side)
+      hull() {
+        cylz(6, a+13, a+16, ax, 0);
+        box([ax,2],[2,8],[a+13,a+16]);
+        box([-4,2],[-3.5,8],[a+13,a+16]);
+      }
+      box([-2,2],[4.5,8],[a+4.5,a+16]);                                 // drop bar
+      hull() {                                                          // blade (band wraps its rounded back)
+        cyly(1.2, -5, 8, -0.8, a+5.7);
+        cyly(1.2, -5, 8, -0.8, a+8.3);
+        box([1,2],[-5,8],[a+4.5,a+9.5]);
+      }
     }
-    cyly(1.75, -3, 8, 3, a-24);                                        // pivot hole
-    translate([0,0,a-9.5]) rotate([90,0,0]) cylinder(r=1.1, h=6, center=true);  // band notch
-    cyly(1, 2, 8, 3, a-17);                                            // spring hole
+    box([ax,ax+18],[-3.2,3.2],[a+15,a+17]);                             // horn arm recess, 1 mm
+    cylz(4.2, a+15, a+17, ax, 0);                                       // horn hub recess
+    cylz(3, a+12, a+17, ax, 0);                                         // screwdriver hole for the horn screw
+    for (x=[ax+8, ax+12]) cylz(1.1, a+12, a+17, x, 0);                  // M2 screws into the horn
   }
 }
 
@@ -280,7 +293,7 @@ module sensor_holder() {
       box([58,66],[34,40],[zc-16,zc+16]);                               // rail end / arm join
       for (y=[47,73]) cylx(10.2, 69, 88, y, zc);                        // horns
     }
-    for (x=[55,63]) cyly(1.25,7,15,x,a-8);                              // M3 self-tapping screws from the boom side
+    for (x=[57,61]) cyly(1.7,7,15,x,a-8);                               // M3x12 self-tapping screws into the boom rail (heads in the pocket)
     for (y=[47,73]) cylx(8.4, 65, 89, y, zc);                           // transducer holes
     box([63.9,66.1],[40,87],[zc-10.7,zc+10.7]);                         // PCB slot
     box([58.5,64],[40,82],[zc-10.5,zc+10.5]);                           // room for parts
@@ -355,7 +368,7 @@ if (PART=="rack_test")         rack_test();
 if (PART=="pinion")            pinion();
 if (PART=="carriage")          carriage();
 if (PART=="boom")              boom();
-if (PART=="release_lever")     release_lever();
+if (PART=="latch_arm")         latch_arm();
 if (PART=="bow")               bow();
 if (PART=="sensor_holder")     sensor_holder();
 if (PART=="control_panel")     control_panel();
@@ -365,6 +378,6 @@ if (PART=="nock_plate")        nock_plate();
 if (PART=="all") {
   for (r=[0:90:270]) rotate(r) base_quarter();
   tower_foot(); tower_top(); for (k=[0:1]) rack_segment(k);
-  pinion(); carriage(); boom(); release_lever(); bow();
+  pinion(); carriage(); boom(); latch_arm(); bow();
   sensor_holder(); control_panel(); battery_cradle(); nano_cradle();
 }

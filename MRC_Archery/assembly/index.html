@@ -92,21 +92,20 @@ code{font-size:14px;overflow-wrap:anywhere}
 <h3>Screws and nuts</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Size</th><th>Qty</th><th>Used in</th></tr></thead><tbody>
 <tr><td>M3 × 12 + nut</td><td class="n">12</td><td>Base joints (8), boom to carriage (4)</td></tr>
-<tr><td>M3 × 12 screw, no nut</td><td class="n">2</td><td>Control panel (screws into its posts)</td></tr>
+<tr><td>M3 × 12 screw, no nut</td><td class="n">4</td><td>Control panel (2), sensor holder (2): they cut their own thread</td></tr>
 <tr><td>M3 × 10 + nut</td><td class="n">4</td><td>Tower foot to base</td></tr>
 <tr><td>M3 × 8 + nut + washer</td><td class="n">2</td><td>Motor ears</td></tr>
 <tr><td>M3 × 8 countersunk + nut</td><td class="n">6</td><td>Battery cradle (4), Nano cradle (2)</td></tr>
-<tr><td>M3 × 16 + nyloc nut</td><td class="n">1</td><td>Release lever pivot</td></tr>
 <tr><td>M3 × 25 + nut</td><td class="n">2</td><td>Band pins at the limb tips</td></tr>
-<tr><td>M3 × 25 screw, no nut</td><td class="n">2</td><td>Sensor holder (cuts its own thread)</td></tr>
 <tr><td>M3 × 30 + nut</td><td class="n">2</td><td>Bow to boom</td></tr>
 <tr><td>M2 × 12 + nut</td><td class="n">2</td><td>Home switch</td></tr>
-<tr><td>Servo screws (in the MG90S bag)</td><td class="n">2</td><td>Servo</td></tr>
+<tr><td>Servo screws (in the MG90S bag)</td><td class="n">2</td><td>Servo tabs to the cradle</td></tr>
+<tr><td>M2 × 6 self-tapping</td><td class="n">2</td><td>Latch arm to the servo horn (the horn bag's small screws often fit)</td></tr>
 <tr><td>M3 × 6 set screw (optional)</td><td class="n">4</td><td>Lock the tubes in the foot and top</td></tr>
 </tbody></table></div>
-<p>That is 28 plain M3 nuts plus 1 nyloc. Buy a mixed M3 kit; spares always help.</p>
+<p>That is 28 plain M3 nuts. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>3 × 8 mm aluminium tube (1 mm wall) cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 4 LEDs + 4 × 220 Ω · buzzer · KCD11 rocker switch · 2S LiPo ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · a small extension spring about 10 mm long (or a tiny rubber band) · #33 rubber bands · 3 mm bamboo skewers · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>3 × 8 mm aluminium tube (1 mm wall) cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 4 LEDs + 4 × 220 Ω · buzzer · KCD11 rocker switch · 2S LiPo ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 8 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -234,15 +233,15 @@ code{font-size:14px;overflow-wrap:anywhere}
 </article>
 
 <article class="step" id="step-10" data-step="10">
-<h2><span class="num">10</span>Fit the trigger: servo and release lever</h2>
-<ul class="need"><li class="p">release_lever</li><li>MG90S + single-arm horn</li><li>2 servo screws</li><li>M3 × 16 + nyloc nut</li><li>Small spring</li></ul>
+<h2><span class="num">10</span>Fit the trigger: servo and latch</h2>
+<ul class="need"><li class="p">latch_arm</li><li>MG90S + single-arm horn</li><li>2 servo screws</li><li>2 × M2 × 6 self-tapping</li></ul>
 <ol>
-<li>Push the servo into the square hole in the boom's servo plate from the front, bottom first, output shaft toward the target, until its tabs sit on the plate. Screw the tabs with the 2 screws from the servo bag.</li>
-<li>Switch on: the code puts the servo at its LOCK angle. Now press the single-arm horn on, pointing straight up.</li>
-<li>Put the lever up into the slot under the beam, its spring lug on the left. Push the M3 × 16 through the side cheek and the lever, nyloc nut on the left. Tighten until it doesn't wobble, then back off until it swings freely.</li>
-<li>Hook the spring between the lever's lug and the small hook on the boom just behind it. It pulls the lever upright.</li>
+<li>Turn the servo upside down (shaft pointing down) and drop it into the cradle on top of the boom, shaft end toward the target, until its tabs sit on the plate. Screw the tabs down with the 2 screws from the servo bag. The wire comes out at the top; run it back toward the carriage.</li>
+<li>Lay the horn's arm in the recess on the latch arm's top face and screw them together with 2 × M2 × 6 from below.</li>
+<li>Switch on: the code puts the servo at LOCK. Push the horn and latch onto the shaft from below, arm pointing <b>straight at the target</b>, and put the horn screw in through the hole in the latch's hub.</li>
 </ol>
-<p class="check"><b>Check:</b> at LOCK the horn sits right behind the lever's lower tail, so the lever can't tip forward. Send <code>f</code>: the horn swings away, the lever is free, and the spring stands it back up. Adjust <code>SERVO_LOCK_DEG</code> and <code>SERVO_FIRE_DEG</code> in the code if needed.</p>
+<p class="check"><b>Check:</b> send <code>f</code>. The latch must swing 45° to the robot's <b>left</b> and come back, touching nothing. If it swings to the right, change <code>SERVO_FIRE_DEG</code> from 45 to 135. The blade hangs about 6 mm above the groove.</p>
+<p class="check"><b>No spring, no pivot:</b> the band pulls straight toward the servo shaft, so the servo just holds still. 3D close-up: the band and trigger page.</p>
 </article>
 
 <article class="step" id="step-11" data-step="11">
@@ -252,18 +251,18 @@ code{font-size:14px;overflow-wrap:anywhere}
 <li>Slide an M3 nut into each of the two side slots in the boom's front fork, from the right.</li>
 <li>Put the bow's riser against the fork, the window around the end of the arrow groove, and bolt it with 2 × M3 × 30 from the front.</li>
 <li>Cut one band open into a single strand. Tie each end with a double knot around an M3 × 25 sitting in the slot at a limb tip, so the strand is just straight between the tips. Push the bolts through and add the nuts.</li>
-<li>Pull the band back and hook it into the notch at the back of the lever's top. The servo must be at LOCK.</li>
+<li>Pull the band back, slide it past the blade's open end (the right-hand end) and let it come forward against the blade's back face. The servo must be at LOCK.</li>
 </ol>
-<p class="check"><b>Check:</b> look from behind: band, groove and bow window line up on one vertical line. The band must be centred or the arrow flies sideways.</p>
+<p class="check"><b>Check:</b> look from behind: band, groove, the slot between the rails and the bow window line up on one vertical line. The band must be centred or the arrow flies sideways, and it must not rub the slot walls.</p>
 <p class="warn"><b>Careful:</b> keep fingers away from the band's path once it's cocked; send <code>f</code> to release it.</p>
 </article>
 
 <article class="step" id="step-12" data-step="12">
 <h2><span class="num">12</span>Fit the ultrasonic sensor</h2>
-<ul class="need"><li class="p">sensor_holder</li><li>HC-SR04</li><li>2 × M3 × 25 screw</li><li>4 jumper wires, about 45 cm</li></ul>
+<ul class="need"><li class="p">sensor_holder</li><li>HC-SR04</li><li>2 × M3 × 12 screw</li><li>4 jumper wires, about 45 cm</li></ul>
 <ol>
 <li>Slide the HC-SR04 into the holder from its open left end: transducers forward into the two horns, header pins pointing down through the slot in the bottom rail.</li>
-<li>Hold the holder against the left side of the beam and drive 2 × M3 × 25 in from the right, through the beam. They cut their own thread in the holder; stop when snug.</li>
+<li>Hold the holder against the left side of the beam and drive 2 × M3 × 12 through the holder (heads in its pocket) into the beam's left rail. They cut their own thread; stop when snug. Don't use longer screws: they would poke into the band slot.</li>
 <li>Plug the 4 wires onto the pins. Bundle them with the servo and motor wires, tie the bundle to the carriage, and leave a loose loop down to the base so the carriage can travel its full 18 cm.</li>
 </ol>
 <p class="check"><b>Check:</b> stand the target 80 cm past the black line and send <code>d</code>: it should read about 96 cm and say "80 cm". Then run <code>h 180</code> / <code>h 0</code> again; no wire may snag.</p>
@@ -274,13 +273,13 @@ code{font-size:14px;overflow-wrap:anywhere}
 <ul class="need"><li class="p">nock_plate (10 nocks)</li><li>3 mm bamboo skewer, 16.5 cm</li></ul>
 <ol>
 <li>Cut the skewer to 16.5 cm, round the tip (a rule) and glue a nock on the back. Make several identical arrows (guide section 4).</li>
-<li>Load: nock on the band, slot vertical, shaft in the groove.</li>
+<li>Load: nock on the band's lower strand just under the blade, slot vertical, shaft in the groove.</li>
 </ol>
 <h3>Before calibrating</h3>
 <ul>
 <li>Weight with battery and arrow: 800 g or less. Weigh it.</li>
-<li>Footprint 240 × 240 mm and length with the arrow drawn under 300 mm (the model gives about 292 mm).</li>
-<li>All screws tight except the lever pivot, which must swing freely.</li>
+<li>Footprint 240 × 240 mm and length with the arrow drawn under 300 mm (the model gives about 288 mm).</li>
+<li>All screws tight; the latch swings freely and touches nothing.</li>
 <li>20 dry shots: the release is the same every time.</li>
 </ul>
 <p class="check"><b>Next:</b> calibration, guide section 7.</p>
@@ -371,19 +370,19 @@ const IT=[
  {s:8,g:'s',mesh:'tower_top',m:'petg',off:[0,0,90],t:'Tower top',at:[-98,0,418]},
  {s:9,g:'l',mesh:'boom',m:'petg',off:[90,0,0],t:'Boom',at:[30,-8,a-8]},
  {s:9,g:'l',off:[90,0,0],b:p=>{for(const y of[-16,16])for(const z of[157,193])bolt(p,[-54,y,z],[-67,y,z])},t:'4 × M3 × 12',at:[-54,-16,157]},
- {s:10,g:'l',off:[0,0,-60],b:p=>{box(p,[-30,-7.5],[-6.1,6.1],[a-68.9,a-46.1],mat.black);box(p,[-16.6,-14.1],[-6.1,6.1],[a-73.75,a-41.25],mat.black);
-   const h=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,5.5,12),mat.white);h.rotation.z=Math.PI/2;h.position.set(-4.75,0,a-52);p.add(h);box(p,[-2,0],[-2.5,2.5],[a-54,a-38],mat.white);
-   [a-43.75,a-71.25].forEach(z=>bolt(p,[-13,0,z],[-20,0,z],1));},t:'MG90S servo',at:[-20,-6,a-58]},
- {s:10,g:'l',mesh:'release_lever',m:'petg',off:[0,0,-50],t:'Release lever',at:[6,2,a-40]},
- {s:10,g:'l',off:[0,-40,0],b:p=>{bolt(p,[3,-9.5,a-24],[3,5.5,a-24]);seg(p,[3,6,a-17],[-12,6,a-17.5],.9,mat.steel,8)},t:'Pivot M3 × 16 + spring',at:[3,-9.5,a-24]},
+ {s:10,g:'l',off:[0,0,60],b:p=>{box(p,[-32.8,-10],[-6.1,6.1],[a+21.5,a+44],mat.black);box(p,[-37.65,-5.15],[-6.1,6.1],[a+25.1,a+27.6],mat.black);
+   [-35.3,-7.5].forEach(x=>bolt(p,[x,0,a+28.5],[x,0,a+21],1));},t:'MG90S, upside down',at:[-22,-6,a+44]},
+ {s:10,g:'l',off:[0,-45,-20],b:p=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,4.4,16),mat.white);h.rotation.x=Math.PI/2;h.position.set(-16,0,a+18.6);p.add(h);box(p,[-16,1.5],[-2.6,2.6],[a+15.2,a+16.6],mat.white)},t:'Single-arm horn',at:[-6,2.6,a+17]},
+ {s:10,g:'l',mesh:'latch_arm',m:'petg',off:[0,-45,-40],t:'Latch arm',at:[0,-4,a+7]},
+ {s:10,g:'l',off:[0,-45,-60],b:p=>{[-8,-4].forEach(x=>bolt(p,[x,0,a+12],[x,0,a+17],.9))},t:'2 × M2 × 6',at:[-6,0,a+12]},
  {s:11,g:'l',mesh:'bow',m:'petg',off:[90,0,0],t:'Bow',at:[104,-4,a+40]},
  {s:11,g:'l',off:[90,0,0],b:p=>{[a-24,a-12].forEach(z=>bolt(p,[112.5,-11.5,z],[80,-11.5,z]));[a+85,a-85].forEach(z=>bolt(p,[88,-12.5,z],[88,13,z]));
-   seg(p,[88,0,a+85],[3,0,a-9.5],1.6,mat.band,8);seg(p,[3,0,a-9.5],[88,0,a-85],1.6,mat.band,8);},t:'Band + 4 bolts',at:[45,0,a+40]},
+   seg(p,[88,0,a+85],[-2.6,0,a+9.5],1.6,mat.band,8);seg(p,[-2.6,0,a+9.5],[-2.6,0,a+4.5],1.6,mat.band,8);seg(p,[-2.6,0,a+4.5],[88,0,a-85],1.6,mat.band,8);},t:'Band + 4 bolts',at:[45,0,a+40]},
  {s:12,g:'l',mesh:'sensor_holder',m:'pla',off:[0,80,0],t:'Sensor holder',at:[60,86,a+8]},
  {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64,65.6],[40,85],[a-18,a+2],mat.pcbBlu);[47,73].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
-   [55,63].forEach(x=>bolt(p,[x,-9.5,a-8],[x,16,a-8]));},t:'HC-SR04 + 2 × M3 × 25',at:[88,60,a-8]},
+   [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
  {s:13,g:'l',off:[120,0,0],b:p=>{const g=new THREE.Group();seg(g,[0,0,0],[165,0,0],1.5,mat.bamboo,10);seg(g,[-1,0,0],[10,0,0],3.2,mat.yellow,12);
-   const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);g.add(tip);g.position.set(5,0,a);p.add(g)},t:'Arrow, 16.5 cm',at:[120,0,a]},
+   const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);g.add(tip);g.position.set(-0.5,0,a);p.add(g)},t:'Arrow, 16.5 cm',at:[120,0,a]},
 ];
 
 const groups={s:Rf,l:lift};
@@ -413,7 +412,7 @@ meshItems.forEach(it=>loadMesh(it.mesh).then(geo=>{
 // ---------- cameras per step: [target, camera] in robot mm ----------
 const CAMS=[[[0,0,190],[560,-520,430]],[[0,0,0],[300,-330,300]],[[-90,0,40],[180,-260,230]],[[-75,-15,110],[110,-250,230]],[[-90,0,210],[430,-560,430]],
  [[-100,40,250],[230,360,430]],[[-20,0,10],[290,-300,290]],[[-80,10,360],[300,-330,560]],[[-80,0,260],[340,-460,440]],[[-20,0,190],[190,-270,290]],
- [[-8,0,185],[80,-190,235]],[[55,0,215],[280,-270,320]],[[70,55,207],[250,240,290]],[[10,0,200],[470,-470,400]]];
+ [[-14,0,a+12],[95,-200,a+95]],[[55,0,215],[280,-270,320]],[[70,55,207],[250,240,290]],[[10,0,200],[470,-470,400]]];
 const pose={from:null,to:null,t:1};
 function aim(n,instant){const [t,c]=CAMS[n];const to={t:W(...t),p:W(...c)};
  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.target.copy(to.t);cam.position.copy(to.p);pose.t=1;return}

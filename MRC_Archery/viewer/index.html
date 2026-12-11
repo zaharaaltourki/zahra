@@ -90,7 +90,7 @@ code{font-size:14px}
 <div>
  <h2>Within the rules</h2>
  <div id="rules"></div>
- <div class="legend-row"><span><span class="sw" style="background:#16b5c9"></span>Printed PETG</span><span><span class="sw" style="background:#5b616b"></span>Printed PLA</span><span><span class="sw" style="background:#ff7a1a"></span>Printed gear + lever</span><span><span class="sw" style="background:#b06a2c"></span>Rubber band</span></div>
+ <div class="legend-row"><span><span class="sw" style="background:#16b5c9"></span>Printed PETG</span><span><span class="sw" style="background:#5b616b"></span>Printed PLA</span><span><span class="sw" style="background:#ff7a1a"></span>Printed gear + latch</span><span><span class="sw" style="background:#b06a2c"></span>Rubber band</span></div>
 </div>
 <div>
  <h2>Weight budget</h2>
@@ -116,14 +116,14 @@ const LEVEL=25;                       // lift at which the arrow is level with t
 
 // ---------- part list + weights ----------
 const NOT_ON_ROBOT=['rack_test','nock_plate'];
-const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_segment:'Rack segment (32 teeth)',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo mount',release_lever:'Release lever',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
+const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_segment:'Rack segment (32 teeth)',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',nock_plate:'Arrow nocks × 10 (not on robot)'};
 const bought=[['3 × 8 mm aluminium tube, 410 mm',72],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, LEDs, buzzer, switch, buck',20],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
 function renderWeights(printed){
  const b=bought.reduce((s,p)=>s+p[1],0),tot=Math.round(printed+b);
  $('total').textContent=tot+' g';
  const rows=[['All printed parts on the robot',Math.round(printed),'']].concat(bought.map(p=>[p[0],p[1],'b']));
  $('parts').innerHTML=rows.map(p=>`<div class="row"><span>${esc(p[0])}</span><span class="v">${p[1]} g</span><div class="tr"><i class="${p[2]}" style="width:${Math.min(100,p[1]/4.5)}%"></i></div></div>`).join('')+`<div class="row"><span>Spare margin. Weigh every part!</span><span class="v">${800-tot} g</span></div>`;
- const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','293 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
+ const rules=[['Footprint without arrow','240 × 240 mm','≤ 250 × 250'],['Length, drawn, with arrow','288 mm','≤ 300'],['Weight (estimate)',tot+' g','≤ 800'],['Motors','2','≤ 4'],['Sensors: button, home switch, ultrasonic','3','≤ 4'],['Bow position','Vertical','not crossbow'],['Band','#33, 3.2 mm wide','≤ 4 mm'],['Lasers (no ToF), cameras, wireless','None','none allowed']];
  $('rules').innerHTML=rules.map(r=>`<div class="row"><span>${esc(r[0])} <span class="note">(${esc(r[2])})</span></span><span class="v ok">${esc(r[1])} ✓</span></div>`).join('');
 }
 renderWeights(421);
@@ -197,9 +197,12 @@ const a=A0;
 const motor=cy(lift,14,51,70,PX+8,CB+35,mat.motor,32);box(lift,[PX+8-14,PX+8-4],[60,70],[CB+35-17,CB+35+17],mat.motorCap);
 box(lift,[PX+8-3,PX+8+3],[51,52],[CB+35-21,CB+35+21],mat.motor);
 tag('28BYJ-48 + printed pinion',motor,0,0,-14);
-const servo=box(lift,[-30,-7.5],[-6.1,6.1],[a-68.9,a-46.1],mat.black);box(lift,[-16.6,-14.1],[-6.1,6.1],[a-73.75,a-41.25],mat.black);
-cx(lift,2.4,-7.5,-2,0,a-52,mat.white,12);box(lift,[-2,0],[-2.5,2.5],[a-54,a-38],mat.white);
-tag('MG90S trigger servo',servo,0,0,-10);
+// MG90S hangs upside down in the boom's cradle; horn + printed latch turn about robot Z at x=AX
+const AX=-16;
+const servo=box(lift,[-32.8,-10],[-6.1,6.1],[a+21.5,a+44],mat.black);box(lift,[-37.65,-5.15],[-6.1,6.1],[a+25.1,a+27.6],mat.black);
+const latchG=new THREE.Group();latchG.position.set(AX,0,0);lift.add(latchG);
+cz(latchG,3.4,a+16.4,a+20.8,0,0,mat.white,16);box(latchG,[0,17.5],[-2.6,2.6],[a+15.2,a+16.6],mat.white);
+tag('MG90S trigger servo (upside down)',servo,0,0,10);
 const hc=box(lift,[64,65.6],[40,85],[a-18,a+2],mat.pcbBlu);[47,73].forEach(y=>cx(lift,8,65.6,78,y,a-8,mat.steel));
 const nano=box(Rf,[-50,-6.8],[44.5,63],[8,9.6],mat.pcbNano);box(Rf,[-52,-46],[50,57],[9.6,12],mat.steel);box(Rf,[-30,-20],[49,59],[9.6,10.6],mat.black);
 tag('Arduino Nano',nano,0,6,0);
@@ -214,19 +217,20 @@ cz(Rf,6,30,35,-104,76,mat.red);
 const leds=[90,97,104,111].map(y=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.ledOff);m.position.set(-100,y,31);Rf.add(m);return m});
 [[88,a+85],[88,a-85]].forEach(([x,z])=>cy(lift,1.5,-10,10,x,z,mat.steel,10));
 // band
-const TOP=[88,0,a+85],BOT=[88,0,a-85],APEX=[0,0,a-9.5];
+const TOP=[88,0,a+85],BOT=[88,0,a-85],AP1=[-2.6,0,a+9.5],AP2=[-2.6,0,a+4.5];   // band wraps the latch blade's back face
 let bandObjs=[];const bandG=new THREE.Group();lift.add(bandG);
 function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
- bandObjs=drawn?[rod(bandG,TOP,APEX,1.6,mat.band,8),rod(bandG,APEX,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
+ latchG.rotation.z=drawn?0:Math.PI/4;
+ bandObjs=drawn?[rod(bandG,TOP,AP1,1.6,mat.band,8),rod(bandG,AP1,AP2,1.6,mat.band,8),rod(bandG,AP2,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
 setBand(true);tag('Rubber band (#33)',bandG,0,0,0);
-// arrow: nock on the band at x=4, shaft 165 mm, round tip
+// arrow: nock on the band's lower strand, rear at x=-1.5, shaft 165 mm, round tip
 const arrow=new THREE.Group();
 rod(arrow,[0,0,0],[165,0,0],1.5,mat.bamboo,10);rod(arrow,[-1,0,0],[10,0,0],3.2,mat.gear,12);
 const tip=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);tip.position.set(168.5,0,0);arrow.add(tip);
 for(let k=0;k<3;k++){const v=new THREE.Mesh(new THREE.BoxGeometry(28,8,.6),mat.red);const q=k*2*Math.PI/3;v.position.set(26,6*Math.cos(q),6*Math.sin(q));v.rotation.x=q;arrow.add(v)}
 arrow.traverse(o=>{o.castShadow=true});
 const TIPX=172;   // tip front, robot X
-const loadArrow=()=>{lift.attach(arrow);arrow.position.set(5,0,a);arrow.rotation.set(0,0,0)};
+const loadArrow=()=>{lift.attach(arrow);arrow.position.set(-0.5,0,a);arrow.rotation.set(0,0,0)};
 lift.add(arrow);loadArrow();tag('Arrow 165 mm, round tip',arrow,0,0,0);
 
 // pinion spins about its own axis
@@ -244,7 +248,7 @@ const STL=[
  ['nano_cradle',Rf,mat.pla,'',null],
  ['carriage',lift,mat.petg,'Carriage (70 mm bushings)',[0,0,0]],
  ['boom',lift,mat.petg,'Boom with arrow groove',[0,0,0]],
- ['release_lever',lift,mat.gear,'Release lever',[0,0,0]],
+ ['latch_arm',latchG,mat.gear,'Latch arm (trigger)',[0,0,0]],
  ['bow',lift,mat.petg,'Vertical bow',[0,0,0]],
  ['sensor_holder',lift,mat.pla,'HC-SR04 + printed horns',[0,0,0]],
  ['pinion',spin,mat.gear,'',null]];
@@ -252,12 +256,12 @@ let loaded=0;
 function loadMesh(n,ok,bad){fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
  const bin=atob(j.positions_f32_b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));ok(geo)}).catch(bad)}
-const LABEL_AT={base_quarter:[60,-90,-2],tower_foot:[-73,-17,70],tower_top:[-98,0,416],rack_segment:[-100,41,300],control_panel:[-104,92,30],carriage:[-62,-20,CB+50],boom:[40,-8,a-8],release_lever:[3,0,a-40],bow:[104,-4,a+40],sensor_holder:[90,60,a-8]};
+const LABEL_AT={base_quarter:[60,-90,-2],tower_foot:[-73,-17,70],tower_top:[-98,0,416],rack_segment:[-100,41,300],control_panel:[-104,92,30],carriage:[-62,-20,CB+50],boom:[40,-8,a-8],latch_arm:[16,-4,a+7],bow:[104,-4,a+40],sensor_holder:[90,60,a-8]};
 STL.forEach(([n,parent,m,label])=>{
  loadMesh(n,geo=>{
   geo.computeVertexNormals();
   const add=(rotZ)=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;if(rotZ)o.rotation.z=rotZ;
-   if(parent===spin)o.position.set(-PX,0,-(CB+35));parent.add(o);return o};
+   if(parent===spin)o.position.set(-PX,0,-(CB+35));if(parent===latchG)o.position.set(-AX,0,0);parent.add(o);return o};
   if(n==='base_quarter'){for(let k=0;k<4;k++)add(k*Math.PI/2)}else add(0);
   if(label&&LABEL_AT[n]){const anchor=new THREE.Object3D();anchor.position.set(...LABEL_AT[n]);parent.add(anchor);tag(label,anchor)}
   loaded++;$('hudState').textContent=loaded<STL.length?`Loading parts ${loaded}/${STL.length}…`:'Loaded, ready to fire';

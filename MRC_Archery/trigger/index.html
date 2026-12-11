@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Band and trigger in 3D</title>
-<meta name="claude:search" content="Animated 3D close-up of an archery robot's rubber band and trigger: how the band is tied to the bow's limb pins, hooked on a printed release lever, held by a servo horn, and released when the servo turns. Step through tying, locking, drawing, loading and firing in slow motion, like an exploded how-it-works diagram.">
+<meta name="claude:search" content="Animated 3D close-up of an archery robot's rubber band and trigger: how the band is tied to the bow's limb pins, hooked behind a printed latch blade on an upside-down servo, and released when the servo swings the blade sideways. Step through tying, locking, drawing, loading and firing in slow motion, like an exploded how-it-works diagram.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -55,13 +55,13 @@ code{font-size:14px}
 <body>
 <header><div class="w">
 <h1>How the band and trigger work</h1>
-<p>The rubber band never touches the servo. It is tied to the two limb tips and hooked on a small printed lever; the servo's horn only blocks that lever's tail. Step through, or press Fire to watch the release in slow motion. The boom is drawn see-through so you can see the lever inside its slot.</p>
+<p>The servo hangs upside down above the arrow. A small printed latch under its horn has a blade that stands in front of the band. To shoot, the servo swings the blade sideways and the band slips off its open end. No lever, no spring, no pivot bolt. Step through, or press Fire to watch it in slow motion.</p>
 </div></header>
 
 <div class="layout">
 <section id="stage" aria-label="3D close-up of the band and trigger">
  <div id="loading">Loading 3D engine…</div>
- <canvas id="cv" aria-label="3D close-up of the bow, band, release lever and servo"></canvas>
+ <canvas id="cv" aria-label="3D close-up of the bow, band, latch and servo"></canvas>
  <div id="labels"></div>
  <div id="chip"><span id="chipN">Step 1 of 8</span><b id="chipT">Cut the band</b></div>
  <div id="nav"><button id="prev">Previous</button><button id="next" class="go">Next</button><button id="fire" class="fire">Fire</button><button id="xray" aria-pressed="true">See-through boom</button></div>
@@ -85,31 +85,33 @@ code{font-size:14px}
 </article>
 
 <article class="step" data-step="3">
-<h2><span class="num">4</span>Lock the trigger</h2>
-<p>Switch the robot on. The servo goes to its LOCK angle and the horn points straight up, right behind the lever's lower tail. Push the top of the lever forward with a finger: it must not move, because the tail is pressing on the horn.</p>
+<h2><span class="num">4</span>Fit the latch</h2>
+<p>The MG90S sits upside down in the cradle on top of the boom, shaft pointing down, held by 2 × M2 self-tapping screws through its tabs. Screw the printed latch arm under the single-arm horn (2 × M2 × 6 through the latch into the horn's holes).</p>
+<p>Switch the robot on so the servo goes to LOCK, then push the horn onto the shaft with the arm pointing <b>straight at the target</b> and add the horn screw through the hole in the latch. The blade now hangs just above the arrow groove, its open end on the robot's right.</p>
 </article>
 
 <article class="step" data-step="4">
 <h2><span class="num">5</span>Pull the band back and hook it</h2>
-<p>Pull the middle of the band straight back along the groove and drop it into the notch on the <b>back</b> of the lever's top. The band now pulls the lever forward; the lever can only tip forward if its tail swings back, and the horn is in the way.</p>
-<p class="check"><b>Why it's easy on the servo:</b> the band pulls 14.5 mm above the pivot, the horn holds 21 mm below it, so the servo feels only about 70 % of the band's pull, and that pull pushes straight against the horn, not around the servo's shaft.</p>
+<p>Pull the middle of the band straight back, slide it past the blade's open end (right side) and let it come forward so it lies against the blade's rounded back face.</p>
+<p class="check"><b>Why it's easy on the servo:</b> the band pulls straight toward the servo shaft, so it can't turn the latch either way. The servo only holds position; it doesn't fight the band.</p>
 </article>
 
 <article class="step" data-step="5">
 <h2><span class="num">6</span>Load the arrow</h2>
-<p>Lay the shaft in the V-groove and push the nock onto the band, slot vertical. The band crosses the arrow's height just in front of the lever top, so the nock sits on the band, not on the lever.</p>
+<p>Lay the shaft in the groove and push the nock onto the lower strand of the band, slot vertical, just under the blade. The nock's top clears the blade by about 1 mm.</p>
 <p class="warn"><b>Careful:</b> from now on keep fingers out of the band's path. To unload safely, send <code>f</code> with nothing in front of the bow.</p>
 </article>
 
 <article class="step" data-step="6">
 <h2><span class="num">7</span>Fire</h2>
-<p>The servo turns 60° and the horn swings sideways, clear of the tail. The band pulls the lever top forward and down; the band slides up the lever's back face, off the top, and snaps forward, pushing the arrow out through the bow window. Press <b>Fire</b> to watch it at 1/30 speed.</p>
-<p class="check"><b>Why 60°:</b> at only 30° the horn's edge still overlaps the bottom corner of the tail by about 1 mm and can jam. The code now uses LOCK 90° and FIRE 30°.</p>
+<p>The servo turns the latch 45° to the left. At about 20° the blade's open end passes the band, the band slips off and snaps forward, pushing the arrow out through the bow window. Press <b>Fire</b> to watch it at 1/30 speed.</p>
+<p class="check"><b>The slot in the boom:</b> the band's lower strand sweeps forward <i>through</i> the beam, so the boom is split into two rails by a 2.6 mm slot from the latch to the front. The 3 mm skewer rides on the slot edges and the band passes between them.</p>
 </article>
 
 <article class="step" data-step="7">
 <h2><span class="num">8</span>Reset</h2>
-<p>The small spring between the lever's lug and the hook on the boom stands the lever back up. 0.4 s after firing (the code's <code>delay(400)</code>), the servo returns to LOCK and the horn is behind the tail again. Ready to draw the next shot.</p>
+<p>0.4 s after firing (the code's <code>delay(400)</code>) the servo turns back to LOCK and the blade is in place again. Nothing else to reset. Ready to hook the next band.</p>
+<p class="check"><b>Wrong way?</b> If your servo swings the blade to the right (toward the bar that holds it), the band can't slip off. Change <code>SERVO_FIRE_DEG</code> from 45 to 135.</p>
 </article>
 </main>
 </div>
@@ -146,8 +148,9 @@ const place=(o,P,Q)=>{const d=Q.clone().sub(P),L=d.length();o.position.copy(P).a
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // STL parts
+const AX=-16;                                    // servo shaft axis (x), on the arrow line
 const parts={boom:[Rf,'glass'],bow:[Rf,'petg'],carriage:[Rf,'carr']};
-const pivot=new THREE.Group();pivot.position.set(3,0,a-24);Rf.add(pivot);       // lever pivots here (about Y)
+const latch=new THREE.Group();latch.position.set(AX,0,0);Rf.add(latch);   // turns about robot Z
 let loaded=0;const need=4;
 const done=()=>{loaded++;$('loading').textContent=`Loading parts ${loaded} of ${need}…`;if(loaded===need)$('loading').remove()};
 function loadMesh(n){return fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
@@ -155,72 +158,71 @@ function loadMesh(n){return fetch('mesh/'+n+'.json').then(r=>{if(!r.ok)throw 0;r
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));g.computeVertexNormals();return g})}
 const meshes={};
 Object.entries(parts).forEach(([n,[p,m]])=>loadMesh(n).then(g=>{const o=new THREE.Mesh(g,mat[m]);if(m==='glass'||m==='carr')o.renderOrder=2;p.add(o);meshes[n]=o;done()}).catch(()=>{$('loading').textContent='A part could not load.'}));
-loadMesh('release_lever').then(g=>{const o=new THREE.Mesh(g,mat.lever);o.position.set(-3,0,-(a-24));pivot.add(o);done()}).catch(()=>{$('loading').textContent='A part could not load.'});
+loadMesh('latch_arm').then(g=>{const o=new THREE.Mesh(g,mat.lever);o.position.set(-AX,0,0);latch.add(o);done()}).catch(()=>{$('loading').textContent='A part could not load.'});
 
-// servo (body through the plate, shaft along X) and its horn, which turns about X
-box(Rf,[-30,-7.5],[-6.1,6.1],[a-68.9,a-46.1],mat.black);box(Rf,[-16.6,-14.1],[-6.1,6.1],[a-73.75,a-41.25],mat.black);
-const hub=rod(2.4,mat.white);place(hub,V(-7.5,0,a-52),V(-2,0,a-52));Rf.add(hub);
-const horn=new THREE.Group();horn.position.set(-1,0,a-52);Rf.add(horn);box(horn,[-1,1],[-2.5,2.5],[-2,14],mat.white);
-// bolts: lever pivot, limb pins
-const pv=rod(1.5,mat.steel);place(pv,V(3,-9.5,a-24),V(3,5.5,a-24));Rf.add(pv);
+// MG90S upside down: case through the plate, tabs on top of it, shaft down at x=AX
+box(Rf,[-32.8,-10],[-6.1,6.1],[a+21.5,a+44],mat.black);box(Rf,[-37.65,-5.15],[-6.1,6.1],[a+25.1,a+27.6],mat.black);
+{const w=rod(1.2,mat.band,8);place(w,V(-31,0,a+40),V(-60,0,a+52));Rf.add(w)}
+// horn (turns with the latch)
+{const h=rod(3.4,mat.white,16);h.rotation.x=Math.PI/2;h.scale.y=4.4;h.position.set(0,0,a+18.6);latch.add(h);box(latch,[0,17.5],[-2.6,2.6],[a+15.2,a+16.6],mat.white)}
 [a+85,a-85].forEach(z=>{const b=rod(1.5,mat.steel);place(b,V(88,-12.5,z),V(88,13,z));Rf.add(b)});
-// spring: lug on the lever (+Y side) to hook on the boom
-const spring=rod(.8,mat.steel,8);Rf.add(spring);const hook=V(-12,6,a-17.5);
 // band: up to 3 straight pieces, plus knots
 const TOP=V(88,0,a+85),BOT=V(88,0,a-85);
-const bandA=rod(1.6,mat.band,8),bandB=rod(1.6,mat.band,8);Rf.add(bandA,bandB);
+const bandA=rod(1.6,mat.band,8),bandB=rod(1.6,mat.band,8),bandC=rod(1.6,mat.band,8);Rf.add(bandA,bandB,bandC);
 const knots=[TOP,BOT].map(P=>{const k=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.band);k.position.copy(P).add(V(0,2.5,0));Rf.add(k);return k});
 // arrow (nock rear at x=0 in its own frame)
 const arrow=new THREE.Group();Rf.add(arrow);
 {const s=rod(1.5,mat.bamboo);place(s,V(2,0,0),V(165,0,0));arrow.add(s);const n=rod(3.2,mat.nock,14);place(n,V(0,0,0),V(11,0,0));arrow.add(n);
  const t=new THREE.Mesh(new THREE.SphereGeometry(3.5,16,12),mat.steel);t.position.set(168,0,0);arrow.add(t);}
 
-// labels
-const LB=[['Top limb pin + knot',()=>TOP.clone().add(V(0,0,6)),[1,2]],['Bottom limb pin',()=>BOT.clone(),[2]],['Release lever',()=>pivot.localToWorld(V(-3,0,12)),[3,4,5,6,7],true],
- ['Servo horn',()=>horn.localToWorld(V(0,0,12)),[3,6,7],true],['Notch: band hooks here',()=>pivot.localToWorld(V(-3,0,14.5)),[4],true],['Pivot bolt',()=>V(3,-9.5,a-24),[3]],
- ['Spring',()=>V(-5,6,a-17),[7]],['Nock on the band',()=>arrow.localToWorld(V(4,0,0)),[5],true],['Band',()=>bandMid.clone(),[0,4]]];
+// labels (points in robot coordinates; latch points follow the latch)
+const LP=(x,y,z)=>()=>toRobot(latch.localToWorld(V(x-AX,y,z)));
+const LB=[['Top limb pin + knot',()=>TOP.clone().add(V(0,0,6)),[1,2]],['Bottom limb pin',()=>BOT.clone(),[2]],
+ ['Servo, upside down',()=>V(-22,-6,a+44),[3,4,7]],['Horn',LP(-6,2.6,a+16.6),[3]],['Latch arm',LP(-8,-6,a+14),[3,7]],
+ ['Blade',LP(0,-2,a+7),[3,6]],['Open end',LP(0,-5,a+7),[4]],['Band behind the blade',()=>V(-2.6,0,a+9),[4]],
+ ['Nock on the band',()=>arrow.localToWorld(V(4,0,0)),[5],true],['Band',()=>bandMid.clone(),[0]],['Slot between the rails',()=>V(40,-1.3,a-8),[6]]];
 const lbBox=$('labels');LB.forEach(l=>{l.el=document.createElement('div');l.el.className='lb';l.el.textContent=l[0];lbBox.appendChild(l.el)});
 let bandMid=V(88,0,a);
 
 // ---------- pose ----------
-// per step: band mode, horn angle (deg), lever angle (deg), arrow
-const POSE=[{band:'loose',horn:0,lev:0,arrow:false},{band:'top',horn:0,lev:0,arrow:false},{band:'straight',horn:0,lev:0,arrow:false},
- {band:'straight',horn:0,lev:0,arrow:false},{band:'cocked',horn:0,lev:0,arrow:false},{band:'cocked',horn:0,lev:0,arrow:true},
- {band:'cocked',horn:0,lev:0,arrow:true},{band:'straight',horn:0,lev:0,arrow:false}];
-const CAMS=[[[60,0,a-40],[330,-260,a+150]],[[88,0,a+70],[200,-120,a+150]],[[60,0,a],[300,-300,a+60]],[[0,0,a-35],[-40,-150,a+10]],
- [[20,0,a-5],[-120,150,a+80]],[[30,0,a],[-110,140,a+90]],[[40,0,a-10],[-70,190,a+110]],[[0,0,a-30],[-60,150,a+40]]];
-const st={horn:0,lev:0,apex:V(88,0,a),mode:'straight',arrowOn:false,arrowX:5,fire:null};
+const POSE=[{band:'loose',arrow:false},{band:'top',arrow:false},{band:'straight',arrow:false},{band:'straight',arrow:false},
+ {band:'cocked',arrow:false},{band:'cocked',arrow:true},{band:'cocked',arrow:true},{band:'straight',arrow:false}];
+const CAMS=[[[60,0,a-40],[330,-260,a+150]],[[88,0,a+70],[200,-120,a+150]],[[60,0,a],[300,-300,a+60]],[[-12,0,a+14],[95,-165,a+70]],
+ [[-6,0,a+6],[-110,-170,a+95]],[[10,0,a+4],[-50,-120,a+60]],[[30,0,a],[-80,-170,a+150]],[[-12,0,a+16],[50,-120,a+90]]];
+const st={ang:0,apexX:-2.6,mode:'straight',arrowOn:false,arrowX:0,fire:null,free:null};
 let cur=-1;
 const toRobot=v=>Rf.worldToLocal(v.clone());
-function setBand(mode,apex){
+// band contact on the blade's back face at y=0 for a latch angle (deg): x = AX + 14/cos - 0.6
+const contactX=deg=>AX+14/Math.cos(deg*Math.PI/180)-0.6;
+function setBand(mode,ax,zt,zb){
+ bandC.visible=false;
  if(mode==='loose'){place(bandA,V(110,40,a-25),V(150,40,a-25));bandB.visible=false;bandA.visible=true;knots.forEach(k=>k.visible=false);bandMid=V(130,40,a-25);return}
  knots.forEach(k=>k.visible=true);bandA.visible=true;
  if(mode==='top'){place(bandA,TOP,V(96,0,a+5));bandB.visible=false;knots[1].visible=false;bandMid=V(92,0,a+45);return}
  if(mode==='straight'){place(bandA,TOP,BOT);bandB.visible=false;bandMid=V(88,0,a+30);return}
- bandB.visible=true;place(bandA,TOP,apex);place(bandB,apex,BOT);bandMid=TOP.clone().lerp(apex,.45)}
-// where the band crosses arrow height, given the apex: arrow rear sits ~3.8 mm behind it
-const crossX=ap=>ap.x+(TOP.x-ap.x)*((a-ap.z)/(TOP.z-ap.z));
+ const P=V(ax,0,zt),Q=V(ax,0,zb);bandB.visible=true;place(bandA,TOP,P);place(bandB,Q,BOT);
+ if(zt-zb>.1){bandC.visible=true;place(bandC,P,Q)}bandMid=TOP.clone().lerp(P,.45)}
+// where the lower strand crosses arrow height; the band sits ~3.4 mm in front of the nock's rear
+const crossX=(x,zb)=>x+(BOT.x-x)*((zb-a)/(zb-BOT.z));
 
 function apply(){
- horn.rotation.x=-st.horn*Math.PI/180;
- pivot.rotation.y=st.lev*Math.PI/180;
- Rf.updateMatrixWorld(true);
- const lug=toRobot(pivot.localToWorld(V(0,5,7)));place(spring,lug,hook);
- let ap;
- if(st.mode==='cocked'){ap=toRobot(pivot.localToWorld(V(-3,0,14.5)))}else ap=st.apex;
- setBand(st.mode==='released'?'cocked':st.mode,ap);
+ latch.rotation.z=st.ang*Math.PI/180;Rf.updateMatrixWorld(true);
+ let x=-2.6,zt=a+9.5,zb=a+4.5;
+ if(st.mode==='cocked')x=contactX(st.ang);
+ if(st.mode==='free'){x=st.free.x;zt=st.free.zt;zb=st.free.zb}
+ setBand(st.mode==='free'?'cocked':st.mode,x,zt,zb);
  arrow.visible=st.arrowOn;
- if(st.arrowOn){const x=st.fire&&st.fire.free?st.arrowX:Math.max(crossX(ap)-3.8,st.arrowX);arrow.position.set(x,0,a)}
+ if(st.arrowOn){const xa=st.fire&&st.fire.gone?st.arrowX:crossX(x,zb)-3.4;arrow.position.set(xa,0,a);st.arrowX=xa}
 }
 
 function setStep(n,instant){n=Math.max(0,Math.min(LAST,n));if(n===cur)return;const prev=cur;cur=n;
  arts.forEach((el,i)=>el.classList.toggle('on',i===n));
  $('chipN').textContent=`Step ${n+1} of ${LAST+1}`;$('chipT').textContent=arts[n].querySelector('h2').textContent.replace(/^\d+/,'');
  $('prev').disabled=n===0;$('next').disabled=n===LAST;
- st.fire=null;const P=POSE[n];st.mode=P.band;st.horn=P.horn;st.lev=P.lev;st.arrowOn=P.arrow;st.arrowX=5;st.apex=V(88,0,a);
- if(n===7){st.horn=60;st.lev=32;st.resetT=0}else st.resetT=null;
+ st.fire=null;st.free=null;const P=POSE[n];st.mode=P.band;st.ang=0;st.arrowOn=P.arrow;
+ if(n===7){st.ang=45;st.resetT=0}else st.resetT=null;
  aim(n,prev<0||instant)}
-function fire(){if(cur!==6)go(6);setTimeout(()=>{st.mode='cocked';st.arrowOn=true;st.horn=0;st.lev=0;st.arrowX=5;st.fire={t:0}},cur===6?0:900)}
+function fire(){if(cur!==6)go(6);setTimeout(()=>{st.mode='cocked';st.arrowOn=true;st.ang=0;st.free=null;st.fire={t:0}},cur===6?0:900)}
 
 const pose={from:null,to:null,t:1};
 function aim(n,instant){const [t,c]=CAMS[n];const to={t:W(...t),p:W(...c)};
@@ -240,36 +242,30 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,f
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 setStep(0,true);
 
-// fire timeline in real seconds at 1/15 speed: horn turns, lever tips, band slips off, arrow leaves
+// fire timeline (real-robot ms, shown at 1/30 speed): latch turns, band slips off at ~20 deg, arrow leaves
 const SLOW=30;let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const f=st.fire;
- if(f){f.t+=dt/SLOW*1000;           // f.t in real-robot milliseconds
-  const t=f.t;
-  st.horn=Math.min(60,t/100*60);                       // MG90S: ~0.1 s for 60 deg
-  if(t>55&&!f.slip){st.lev=Math.min(28,st.lev+dt/SLOW*1000*0.9)}   // tail free once the horn has moved ~35 deg
-  if(st.lev>=26&&!f.slip){f.slip=true;f.ts=t;f.ap0=toRobot(pivot.localToWorld(V(-3,0,14.5)));st.mode='released'}
-  if(f.slip){const k=Math.min(1,(t-f.ts)/6);           // band snaps straight in ~6 ms
-   st.apex=f.ap0.clone().lerp(V(88,0,a),1-(1-k)**2);st.mode=k<1?'free':'straight';
-   if(k<1){st.arrowX=crossX(st.apex)-3.8}else{f.free=true;st.arrowX+=dt/SLOW*12000}
-   st.lev=Math.max(0,st.lev-dt/SLOW*1000*0.2)}
-  if(t>260){st.horn=Math.max(0,60-(t-260)/100*60)}
-  if(st.arrowX>420){st.arrowOn=false}
-  if(t>380){st.fire=null;st.horn=0;st.lev=0;st.mode='straight'}
+ if(f){f.t+=dt/SLOW*1000;const t=f.t;
+  st.ang=t<400?Math.min(45,t/100*60):Math.max(0,45-(t-400)/100*60);   // MG90S: ~0.1 s per 60 deg
+  if(!f.slip&&st.ang>=20){f.slip=true;f.ts=t;f.x0=contactX(20);st.mode='free';st.free={x:f.x0,zt:a+9.5,zb:a+4.5}}
+  if(f.slip&&!f.gone){const k=Math.min(1,(t-f.ts)/6),e=1-(1-k)**2;          // band snaps straight in ~6 ms
+   st.free={x:f.x0+(88-f.x0)*e,zt:a+9.5-9.5*e,zb:a+4.5-4.5*e};
+   if(k>=1){f.gone=true;st.mode='straight'}}
+  if(f.gone)st.arrowX+=dt/SLOW*12000;
+  if(st.arrowX>420)st.arrowOn=false;
+  if(t>520){st.fire=null;st.ang=0;st.mode='straight';st.arrowOn=false}
  }
- if(st.resetT!=null){st.resetT+=dt;const k=Math.min(1,st.resetT/1.6);st.lev=32*(1-k);if(st.resetT>1.2)st.horn=Math.max(0,60*(1-(st.resetT-1.2)/.5));if(st.resetT>2)st.resetT=null}
- // 'free' band: draw through the moving apex
- if(st.mode==='free'){apply2()}else apply();
+ if(st.resetT!=null){st.resetT+=dt;if(st.resetT>.8)st.ang=Math.max(0,45*(1-(st.resetT-.8)/.6));if(st.resetT>1.4)st.resetT=null}
+ apply();
  if(pose.t<1){pose.t=Math.min(1,pose.t+dt*1.5);const e=pose.t<.5?2*pose.t*pose.t:1-(-2*pose.t+2)**2/2;ctl.target.lerpVectors(pose.from.t,pose.to.t,e);cam.position.lerpVectors(pose.from.p,pose.to.p,e)}
  ctl.update();R.render(scene,cam);
  const w=cv.clientWidth,h=cv.clientHeight,tmp=new THREE.Vector3();
  LB.forEach(l=>{if(!l[2].includes(cur)||st.fire){l.el.style.display='none';return}
-  tmp.copy(l[3]?l[1]():Rf.localToWorld(l[1]().clone()));tmp.project(cam);   // l[3]: point is already in world space
+  tmp.copy(l[3]?l[1]():Rf.localToWorld(l[1]().clone()));tmp.project(cam);
   if(tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1){l.el.style.display='none';return}
   l.el.style.display='block';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px'});
  requestAnimationFrame(frame)}
-function apply2(){horn.rotation.x=-st.horn*Math.PI/180;pivot.rotation.y=st.lev*Math.PI/180;Rf.updateMatrixWorld(true);
- const lug=toRobot(pivot.localToWorld(V(0,5,7)));place(spring,lug,hook);setBand('cocked',st.apex);arrow.visible=st.arrowOn;arrow.position.set(st.arrowX,0,a)}
 requestAnimationFrame(frame);
 }
 }
