@@ -104,7 +104,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 </tbody></table></div>
 <p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, 2.5 mm nails and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 10 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -273,12 +273,13 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-13" data-step="13">
 <h2><span class="num">13</span>Arrow and final checks</h2>
-<ul class="need"><li class="p">arrow_tail</li><li class="p">arrow_tip</li><li class="p">arrow_jig</li><li>3 mm bamboo skewer</li><li>2.5 mm nail</li><li>File, super glue</li></ul>
+<ul class="need"><li class="p">arrow_tail</li><li class="p">arrow_tip</li><li class="p">arrow_jig</li><li>3 mm bamboo skewer</li><li>Sandpaper or a nail file</li><li>Super glue</li><li>2 M3 nuts (optional)</li></ul>
 <ol>
-<li><b>Nose:</b> cut the head off a 2.5 mm nail and cut it to 30 mm, keeping the point. File the point into a smooth round dome: the rules ask for a <b>rounded, non-sharp, safe tip</b> ("a nail with a rounded tip"). Glue the cut end into the tip's front hole: 9 mm sticks out.</li>
-<li>Lay a skewer in the jig's <b>side groove</b>, push its end against the back wall and cut it at the knife slot: exactly <b>131 mm</b>. Cut off the pointed end first, so both ends are flat.</li>
-<li>Push the <b>tail</b> onto one end until the skewer touches the solid nock, and the <b>tip</b> onto the other end (it goes 10 mm in). Glue both with a drop of super glue.</li>
-<li>Before the glue sets, lay the arrow in the jig's <b>middle groove</b>, top vane up, keel in the slot, nock against the back wall. Press the tip against the front wall (the nail goes into its hole). Leave it 2 minutes: every arrow comes out 165 mm long and straight.</li>
+<li>Cut the sharp point off a skewer. Lay it in the jig's <b>side groove</b>, push that end against the back wall and cut it at the knife slot: exactly <b>162 mm</b>.</li>
+<li><b>Nose:</b> sand the end that was against the back wall into a short taper, like a pencil, then round the point off into a small smooth dome about 1.5 mm across. The rules ask for a <b>rounded, non-sharp, safe tip</b> (like "a toothpick with its point removed and rounded"). Test it on your fingertip.</li>
+<li>Slide the <b>tip</b> onto the skewer from the cut end (the skewer goes right through it). Glue the <b>tail</b> onto the cut end until the skewer touches the solid nock.</li>
+<li>Lay the arrow in the jig's <b>middle groove</b>, top vane up, keel in the slot, nock against the back wall, nose in the front wall's hole. Slide the tip forward against the front wall and glue it where the skewer enters its back. Leave it 2 minutes: every arrow comes out 165 mm long and straight, with 9 mm of nose sticking out.</li>
+<li><b>Optional:</b> if the arrows wobble in flight, drop an M3 nut into each of the tip's 2 front pockets (one each side) and cover them with a drop of glue or tape.</li>
 <li>Weigh the arrows (about 3.6 g; the rule is under 30 g) and keep ones within 0.2 g of each other. Check every nose on your fingertip: rounded, never sharp.</li>
 <li><b>Load:</b> push the arrow tip first through the bow window, lay it in the groove (top vane up, keel in the slot) and slide it back until the bottom of the nock touches the band. Don't push the band back.</li>
 </ol>
@@ -392,9 +393,9 @@ const IT=[
  {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64.4,66],[40.5,85.5],[a-18,a+2],mat.pcbBlu);[50,76].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
    [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
  {s:13,g:'l',mesh:'arrow_tail',m:'red',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Printed tail: nock, keel, 3 vanes',at:[35,0,a+4]},
- {s:13,g:'l',mesh:'arrow_tip',m:'yellow',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Tip + rounded nail nose',at:[138,0,a]},
- {s:13,g:'l',off:[120,0,0],b:p=>{seg(p,[10.5,0,a-2.35],[141.5,0,a-2.35],1.5,mat.bamboo,10);seg(p,[142.5,0,a-2.35],[171.25,0,a-2.35],1.25,mat.steel,12);
-   const h=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),mat.steel);h.position.set(171.25,0,a-2.35);p.add(h)},t:'Skewer, 131 mm',at:[100,0,a-2]},
+ {s:13,g:'l',mesh:'arrow_tip',m:'yellow',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Printed tip (front weight)',at:[140,0,a+4]},
+ {s:13,g:'l',off:[120,0,0],b:p=>{seg(p,[10.5,0,a-2.35],[170.5,0,a-2.35],1.5,mat.bamboo,10);
+   const h=new THREE.Mesh(new THREE.SphereGeometry(1.5,14,10),mat.bamboo);h.position.set(170.5,0,a-2.35);p.add(h)},t:'Skewer 162 mm, end sanded round = nose',at:[100,0,a-2]},
 ];
 
 const groups={s:Rf,l:lift};

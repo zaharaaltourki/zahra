@@ -224,16 +224,16 @@ function setBand(drawn){bandObjs.forEach(o=>bandG.remove(o));
  latchG.rotation.z=drawn?0:Math.PI/4;
  bandObjs=drawn?[rod(bandG,TOP,AP1,1.6,mat.band,8),rod(bandG,AP1,AP2,1.6,mat.band,8),rod(bandG,AP2,BOT,1.6,mat.band,8)]:[rod(bandG,TOP,BOT,1.6,mat.band,8)]}
 setBand(true);tag('Rubber band (#33)',bandG,0,0,0);
-// custom arrow (arrow frame: x=0 at the nock's rear, axis at y=z=0): printed tail + 131 mm skewer + printed tip + 2.5 mm nail nose (rounded end).
+// custom arrow (arrow frame: x=0 at the nock's rear, axis at y=z=0): printed tail + 162 mm skewer (its front end, sanded round, is the nose) + printed tip.
 // Loaded, its rear is at robot x=7.5 with the keel touching the band, axis 2.35 mm under the arrow height.
 const AR_X0=7.5,AR_Z=a-2.35,AR_L=165;
 const arrow=new THREE.Group();
-rod(arrow,[3,0,0],[134,0,0],1.5,mat.bamboo,10);rod(arrow,[135,0,0],[163.75,0,0],1.25,mat.steel,12);
-{const b=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),mat.steel);b.position.set(163.75,0,0);arrow.add(b)}
+rod(arrow,[3,0,0],[159,0,0],1.5,mat.bamboo,10);
+{const c=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.5,5.2,12),mat.bamboo);c.rotation.z=-Math.PI/2;c.position.set(161.6,0,0);arrow.add(c);const d=new THREE.Mesh(new THREE.SphereGeometry(.8,12,8),mat.bamboo);d.position.set(164.2,0,0);arrow.add(d)}
 arrow.traverse(o=>{o.castShadow=true});
 const TIPX=AR_X0+AR_L;   // nose, robot X
 const loadArrow=()=>{lift.attach(arrow);arrow.position.set(AR_X0,0,AR_Z);arrow.rotation.set(0,0,0)};
-lift.add(arrow);loadArrow();tag('Custom arrow, 165 mm, rounded nail nose',arrow,0,0,0);
+lift.add(arrow);loadArrow();tag('Custom arrow, 165 mm, skewer + 2 printed parts',arrow,0,0,0);
 
 // pinion spins about its own axis
 const spin=new THREE.Group();spin.position.set(PX,0,CB+35);lift.add(spin);

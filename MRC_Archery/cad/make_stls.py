@@ -39,8 +39,8 @@ PARTS = {
     "base_cable_clip":   (4, "PLA",  [("x", 180)], "Upside down (lips on the bed, hooks pointing up). Clicks into any open square of the base."),
     "tube_cable_clip":   (2, "PETG", [],           "Flat as it is. PETG flexes better for the snap (PLA works too). Snaps onto a tube below the carriage."),
     "arrow_tail":        (10, "PLA", [("y", 90)],  "Standing up, nock on top, front end on the bed. 5 mm brim, 0.12 mm layers, 100 % infill, no supports. Nock + keel + 3 vanes in one piece."),
-    "arrow_tip":         (10, "PLA", [("y", -90)], "Standing up, back end on the bed. 0.12 mm layers, 100 % infill."),
-    "arrow_jig":         (1, "PLA",  [],           "Flat as it is. Cuts skewers to 141 mm and holds each arrow straight while the glue sets."),
+    "arrow_tip":         (10, "PLA", [("y", -90)], "Standing up, back end down. 0.12 mm layers, 100 % infill. The skewer goes right through; 4 side pockets take M3 nuts (optional front weight)."),
+    "arrow_jig":         (1, "PLA",  [],           "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."),
 }
 DENSITY = {"PLA": 1.24, "PETG": 1.27}
 

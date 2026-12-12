@@ -97,7 +97,7 @@ Precision from printed parts comes from three tricks:
 | M3 screws/nuts, wires | | 50 | |
 | 3D-printed parts | | ~420 | See section 3: real STL files, weights from the models |
 | Rubber bands #32/#33 (~3 mm) | 1 pack | | All from the SAME pack |
-| Bamboo skewers 3 mm, 2.5 mm nails, super glue, a small file | | | Arrows (with the printed tail and tip) |
+| Bamboo skewers 3 mm (≥ 17 cm), super glue, sandpaper or a nail file | | | Arrows (with the printed tail and tip) |
 
 **Weigh as you build.** Over 800 g = disqualified.
 
@@ -137,8 +137,8 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `base_cable_clip.stl` | 4 | PLA | 24 × 16 × 22 | 2.2 | Upside down (lips on the bed). Clicks into any open square of the base; wires press in between the lips. |
 | `tube_cable_clip.stl` | 2 | PETG | 14 × 21 × 8 | 1.0 | Flat. Snaps onto the right tube (away from the rack) below 130 mm (the carriage comes down to 135) and holds the wire bundle going up to the carriage. |
 | `arrow_tail.stl` | 10 | PLA | 11 × 11 × 48 | 0.8 | Standing up, nock on top. 0.12 mm layers, 100 % infill, 5 mm brim. Nock + keel + 3 vanes in one piece. |
-| `arrow_tip.stl` | 10 | PLA | 7 × 7 × 32 | 1.0 | Standing up, back end down. 0.12 mm layers, 100 % infill. |
-| `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 131 mm and holds each arrow straight while the glue sets. |
+| `arrow_tip.stl` | 10 | PLA | 11 × 8 × 28 | 1.7 | Standing up, back end down. 0.12 mm layers, 100 % infill (it is the front weight). The skewer goes through; 4 pockets for optional M3 nuts. |
+| `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 162 mm and holds each arrow straight while the glue sets. |
 
 Printed parts on the robot: about **460 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes (35–130 g) = **703–798 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
@@ -192,15 +192,15 @@ It must release **identically** every time, so test it 50 times. 3D close-up: `t
 
 3D step-by-step: `arrow/index.html`. The arrow is shaped around this robot: its groove, the 2.6 mm band slot, the latch and the bow window.
 
-**What the manual says (Arrow):** each team makes its own arrow; under **30 g**; a **rounded, non-sharp tip**, safe to use; it "may be made from a nail with a rounded tip, a toothpick with its point removed and rounded, or a thick embroidery needle with a rounded tip"; the robot with the arrow loaded and the bow drawn is **≤ 30 cm** long. This arrow follows all of it: a nail with a rounded tip as the nose, 3.6 g, 292.5 mm. A thin rounded nose still sticks in the styrofoam target; a sharp point would break the rules and could get the robot disqualified.
+**What the manual says (Arrow):** each team makes its own arrow; under **30 g**; a **rounded, non-sharp tip**, safe to use; it "may be made from a nail with a rounded tip, a toothpick with its point removed and rounded, or a thick embroidery needle with a rounded tip"; the robot with the arrow loaded and the bow drawn is **≤ 30 cm** long. This arrow follows all of it: the skewer's own end with the point removed and rounded (like the manual's toothpick) as the nose, 3.4 g, 292.5 mm. A thin rounded nose still sticks in the styrofoam target; a sharp point would break the rules and could get the robot disqualified. Nothing to buy: skewers, printed parts, glue, sandpaper.
 
 | Part | What | Mass |
 |---|---|---|
 | Tail | `arrow_tail.stl`: nock + keel + 3 vanes in one printed piece | 0.8 g |
-| Shaft | 3 mm bamboo skewer cut to **131 mm** | 0.7 g |
-| Tip | `arrow_tip.stl`, tapers to 4 mm (the skewer goes 10 mm in) | 1.0 g |
-| Nose | **2.5 mm nail**, head cut off, 30 mm long, point filed into a round dome: 21 mm glued inside the tip, 9 mm sticks out | 1.2 g |
-| **Arrow** | **165 mm** long, balance point 102 mm from the back (11.7 % ahead of the middle) | **3.6 g** |
+| Shaft + nose | 3 mm bamboo skewer cut to **162 mm**; its front end sticks out 9 mm from the tip and is sanded round: that is the nose | 0.9 g |
+| Tip | `arrow_tip.stl`, 100 % infill, slides over the skewer: the front weight | 1.7 g |
+| Optional | 2 M3 nuts (same as the robot's) in the tip's front side pockets | +0.8 g |
+| **Arrow** | **165 mm** long, balance point 97 mm from the back (9 % ahead of the middle); with 2 nuts 106 mm (14 %) | **3.4 g** |
 
 **Why it looks like this**
 * **Flat back face with 2 small walls:** the band pushes on the whole flat back and stays in the middle.
@@ -208,18 +208,18 @@ It must release **identically** every time, so test it 50 times. 3D close-up: `t
 * **Open sleeve:** the tail only covers the top of the skewer, so the skewer is the only thing that touches the groove (0.4 mm clearance everywhere else).
 * **Vanes:** one up and two 35° above level. Nothing points down into the boom, and all three clear the bow window (window 15 × 19 mm; the arrow needs 11 × 11 mm).
 * The nock's top stays 2 mm under the latch blade. All of this was checked in the CAD: the arrow touches nothing loaded, while the latch swings, or on its way out through the bow.
-* Length: loaded, the nock's back is 7.5 mm in front of the latch and the nose is at 172.5 mm, so the robot is **292.5 mm** long (rule ≤ 300 mm). Don't make the nail stick out more than 9 mm.
+* Length: loaded, the nock's back is 7.5 mm in front of the latch and the nose is at 172.5 mm, so the robot is **292.5 mm** long (rule ≤ 300 mm). Don't let the nose stick out more than 9 mm.
 
 **Making them** (the jig does the measuring)
-1. **Nose:** cut the head off a 2.5 mm nail, cut it to 30 mm keeping the point, and file the point into a smooth round dome (no sharp point: test it on your fingertip). Glue the cut end 21 mm into the tip's front hole.
-2. Cut the point off a skewer, push that end against the jig's back wall in the **side groove**, and cut through the slot marked 131.
-3. Glue (super glue) the tail on until the skewer touches the solid nock, and the tip on the other end.
-4. Before it sets, lay the arrow in the jig's **middle groove** (same shape as the boom): top vane up, keel in the slot, nock against the back wall, tip against the front wall (the nail goes into its hole). Wait 2 minutes.
+1. Cut the point off a skewer, push that end against the jig's back wall in the **side groove**, and cut through the slot marked 162.
+2. **Nose:** sand the end that was against the wall into a short pencil-like taper and round the point off into a smooth dome about 1.5 mm across (no sharp point: test it on your fingertip).
+3. Slide the tip on from the cut end (the skewer goes right through it) and glue the tail onto the cut end until the skewer touches the solid nock.
+4. Lay the arrow in the jig's **middle groove** (same shape as the boom): top vane up, keel in the slot, nock against the back wall, nose in the front wall's hole. Slide the tip against the front wall and glue it. Wait 2 minutes.
 5. Make **10**, weigh them (keep ±0.2 g), number them, roll them on the table (throw out wobbly ones). Bring at least 4.
 
 **Loading:** tip first through the bow window, lay it in the groove (top vane up, keel in the slot), slide back until the bottom of the keel just touches the band. Don't push the band.
 
-**Tuning:** the manual also allows a thick embroidery needle with a rounded tip as the nose: set `AR_PIN_D` to its diameter. It is lighter, so check the arrows still fly straight. If an arrow doesn't stick, the nose dome is too blunt: file it a little narrower, but keep it rounded. If a skewer is too tight or loose in the printed parts, change `AR_HOLE` (1.55 to 1.65). Every `AR_*` number at the top of section 15 in `archery_parts.scad` can be changed; the jig follows.
+**Tuning:** if the arrows wobble in flight, drop an M3 nut into each of the tip's 2 front pockets (always both sides), glue or tape over them. If an arrow doesn't stick, sand the nose taper a little longer, but keep the end rounded. A bamboo nose wears: make spares and re-sand when it gets fuzzy. If a skewer is too tight or loose in the printed parts, change `AR_HOLE` (1.55 to 1.65). Every `AR_*` number at the top of section 15 in `archery_parts.scad` can be changed; the jig follows.
 
 After changing anything on the arrow, calibrate the heights again (section 7).
 
@@ -341,7 +341,7 @@ Pre-stretch each new band (20 pulls). Find out how many shots a band lasts, repl
 - [ ] Fits a 25 × 25 cm cardboard box without pressure (make one!)
 - [ ] ≤ 800 g on a kitchen scale
 - [ ] Robot + drawn arrow ≤ 30 cm long
-- [ ] Vertical bow, band ≤ 4 mm wide, arrow < 30 g with a rounded, non-sharp tip (check every nail nose)
+- [ ] Vertical bow, band ≤ 4 mm wide, arrow < 30 g with a rounded, non-sharp tip (check every nose)
 - [ ] Start/stop button + 5 s delay work
 - [ ] No laser/ToF sensor, no camera, no wireless
 - [ ] Nothing falls off or extends out of the box during the shot

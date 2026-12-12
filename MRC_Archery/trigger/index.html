@@ -173,7 +173,7 @@ const bandA=rod(1.6,mat.band,8),bandB=rod(1.6,mat.band,8),bandC=rod(1.6,mat.band
 const knots=[TOP,BOT].map(P=>{const k=new THREE.Mesh(new THREE.SphereGeometry(2.6,12,10),mat.band);k.position.copy(P).add(V(0,2.5,0));Rf.add(k);return k});
 // arrow (nock rear at x=0 in its own frame)
 const arrow=new THREE.Group();Rf.add(arrow);
-{const s=rod(1.5,mat.bamboo);place(s,V(3,0,0),V(134,0,0));arrow.add(s);const n=rod(1.25,mat.steel);place(n,V(135,0,0),V(163.75,0,0));arrow.add(n);}   // printed tail + tip load below
+{const s=rod(1.5,mat.bamboo);place(s,V(3,0,0),V(163,0,0));arrow.add(s);}   // printed tail + tip load below
 
 // labels (points in robot coordinates; latch points follow the latch)
 const LP=(x,y,z)=>()=>toRobot(latch.localToWorld(V(x-AX,y,z)));
