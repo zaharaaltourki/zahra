@@ -246,8 +246,8 @@ module boom() {
     for (y=[-16,16]) for (zz=[a-58, a-22]) m3x(-61,-55,y,zz);           // flange bolts
     box([-61,-55],[-11,11],[a-52,a-28]);                                // flange lightening
     for (zz=[a-24, a-12]) { m3x(77,97,-11.5,zz); box([82,85],[-19,-11.5],[zz-2.85,zz+2.85]); translate([82,-11.5,zz]) rotate([0,90,0]) rotate([0,0,30]) cylinder(r=3.3,h=3,$fn=6); }  // nut slides in from -Y
-    for (x=[57,61]) cyly(1.25,2.3,9,x,a-8);                             // sensor-holder screws (pilot, left rail only)
   }
+  sensor_dovetail();
 }
 
 // =========================================================
@@ -301,7 +301,21 @@ module bow() {
 }
 
 // =========================================================
-// 10. ULTRASONIC SENSOR HOLDER: bolts to the side of the boom, moves with the bow.
+// 10. ULTRASONIC SENSOR HOLDER: slides onto a dovetail on the side of the boom and clicks in
+//     (no screws), moves with the bow.
+// Dovetail on the boom's left rail (x SD_X0..SD_X1, under the arrow path so the vanes stay clear).
+// The holder is pushed on from behind, sliding forward; its slot is open at the front and closed at the back (= stop); a flexible tongue in its arm drops its bump into the notch.
+// To take it off: lift the tongue's free end (front face of the arm) outward with a small
+// screwdriver and slide the holder backward.
+SD_X0 = 53;  SD_X1 = 64;  SD_ZC = A0 - 8;  SD_NOTCH = 62;
+module sd_profile(c=0) polygon([[7.9, SD_ZC-3-c],[10.5+c, SD_ZC-4-c],[10.5+c, SD_ZC+4+c],[7.9, SD_ZC+3+c]]);   // in (y, z)
+module sensor_dovetail() difference() {
+  hull() {                                                              // lead-in chamfer at the back end (the holder comes from behind)
+    translate([SD_X0,0,0]) rotate([90,0,90]) linear_extrude(0.1) polygon([[7.9,SD_ZC-3],[9.8,SD_ZC-3.7],[9.8,SD_ZC+3.7],[7.9,SD_ZC+3]]);
+    translate([SD_X0+1,0,0]) rotate([90,0,90]) linear_extrude(SD_X1-SD_X0-1) sd_profile();
+  }
+  translate([SD_NOTCH,10.5,SD_ZC]) rotate([0,0,45]) cube([1.6,1.6,10],center=true);   // V notch for the snap bump
+}
 //     HC-SR04 board slides in from +Y; printed horns narrow the beam.
 // HC-SR04 sizes (measure yours with a caliper and change these if they differ)
 HC_L = 45;  HC_W = 20;  HC_T = 1.6;   // PCB length, height, thickness
@@ -326,8 +340,12 @@ module sensor_holder() {
       box([60,fp],[y1+0.5,y1+2.5],[zc-h-2,zc+h+2]);                     // side wall (+Y)
       for (y=cans) cylx(HC_CAN_D/2+2.2, fp, pf+HC_CAN_H+2.5, y, zc);    // short horns: 2.5 mm past the cans
     }
-    for (x=[57,61]) cyly(1.7,7,15,x,a-8);                               // M3x12 self-tapping screws into the boom rail (heads in the pocket)
+    translate([SD_X0-0.2,0,0]) rotate([90,0,90]) linear_extrude(15) sd_profile(0.2);   // dovetail slot, open at the front, closed at the back (stop)
     box([54,64],[14,34],[a-12,a-4]);                                    // lighten arm
+    // snap tongue: 1.6 mm thick, root at the back (x 52..53.5), free end at the arm's front face (x 66)
+    box([53.5,67],[10.4,14.5],[SD_ZC+2.5,SD_ZC+3.1]);                     // slit above
+    box([53.5,67],[10.4,14.5],[SD_ZC-3.1,SD_ZC-2.5]);                     // slit below
+    box([53.5,67],[12.3,14.5],[SD_ZC-3.1,SD_ZC+3.1]);                     // room behind it to bend into
     for (y=cans) cylx(HC_CAN_D/2+0.3, pf-1, pf+HC_CAN_H+3, y, zc);      // can holes
     box([pf-0.1,pf+3.8],[yc-6,yc+6],[zc-HC_W/2-0.3,zc+HC_W/2+0.3]);    // pocket for the crystal between the cans
     box([51,66],[yc-7,yc+7],[zc-h-2.5,zc-h+0.1]);                       // slot for the 4 header pins + jumper plugs
@@ -336,6 +354,11 @@ module sensor_holder() {
       box([53,pf+0.1],[y+3,y+3.6],sz>0?[zc+h-0.1,zc+h+2.5]:[zc-h-2.5,zc-h+0.1]);
       box([pb-0.1,pf+0.1],[y-3.6,y+3.6],sz>0?[zc+h-0.1,zc+h+2.5]:[zc-h-2.5,zc-h+0.1]);
     }
+  }
+  // snap bump on the tongue (ramps on both sides), sits in the boom's notch
+  intersection() {
+    translate([SD_NOTCH,10.75,SD_ZC]) rotate([0,0,45]) cube([1.3,1.3,4.8],center=true);
+    box([50,70],[9,10.75],[SD_ZC-2.4,SD_ZC+2.4]);
   }
   // clip hooks at the finger tips: the board is pushed in from the back, cans first,
   // the fingers bend out and their hooks click behind the board's back face.

@@ -92,7 +92,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <h3>Screws and nuts</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Size</th><th>Qty</th><th>Used in</th></tr></thead><tbody>
 <tr><td>M3 × 12 + nut</td><td class="n">12</td><td>Base joints (8), boom to carriage (4)</td></tr>
-<tr><td>M3 × 12 screw, no nut</td><td class="n">8</td><td>Control panel (2), sensor holder (2), rack splice (4): they cut their own thread</td></tr>
+<tr><td>M3 × 12 screw, no nut</td><td class="n">6</td><td>Control panel (2), rack splice (4): they cut their own thread</td></tr>
 <tr><td>M3 × 10 + nut</td><td class="n">4</td><td>Tower foot to base</td></tr>
 <tr><td>M3 × 8 + nut + washer</td><td class="n">2</td><td>Motor ears</td></tr>
 <tr><td>M3 × 25 + nut</td><td class="n">2</td><td>Band pins at the limb tips</td></tr>
@@ -260,11 +260,11 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-12" data-step="12">
 <h2><span class="num">12</span>Fit the ultrasonic sensor</h2>
-<ul class="need"><li class="p">sensor_holder</li><li class="p">tube_cable_clip × 2</li><li>HC-SR04</li><li>2 × M3 × 12 screw</li><li>4 jumper wires, about 45 cm</li></ul>
+<ul class="need"><li class="p">sensor_holder</li><li class="p">tube_cable_clip × 2</li><li>HC-SR04</li><li>4 jumper wires, about 45 cm</li></ul>
 <ol>
 <li>Plug the 4 jumper wires onto the HC-SR04's pins first.</li>
 <li>Push the board into the holder <b>from the back</b>: the two round transducers go forward through the holes into the short horns, pins pointing down through the slot in the bottom wall. Push until the 4 clip fingers (2 on top, 2 underneath) click behind the board. To take it out, lift the two top fingers and pull it back.</li>
-<li>Hold the holder against the left side of the beam and drive 2 × M3 × 12 through the holder (heads in its pocket) into the beam's left rail. They cut their own thread; stop when snug. Don't use longer screws: they would poke into the band slot.</li>
+<li><b>Clip the holder onto the boom</b> (no screws): on the left side of the beam, just behind the bow, there is a short dovetail rail. Hold the holder behind it with its slot lined up, then slide it <b>forward</b> onto the rail until it stops and you hear the click: the flexible tongue in the holder's arm drops its small bump into the notch in the rail. It can't go further forward (the back of its slot is closed) and the bump stops it sliding back. To take it off, lift the tongue's free end (on the front face of the arm) outward with a small flat screwdriver and slide the holder backward.</li>
 <li>Bundle the 4 sensor wires with the servo and motor wires and tie the bundle to the carriage.</li>
 <li><b>Tube cable clips:</b> snap one onto the <b>right</b> tube (the one away from the rack, so no wire can reach the gear) at about 40 mm high and one at about 110 mm (always below 130 mm: the carriage comes down to 135). Push the open side of the C onto the tube, channel facing out to the right. Press the bundle into both channels through their slots. Leave a loose loop between the carriage and the top clip so the carriage can travel its full 18 cm; from the bottom clip the wires go to a base cable clip and on to the Nano.</li>
 </ol>
@@ -391,7 +391,7 @@ const IT=[
  {s:12,g:'s',mesh:'tube_cable_clip',m:'petg',off:[0,-50,0],t:'Tube clip × 2',at:[-90,-34,118]},
  {s:12,g:'l',mesh:'sensor_holder',m:'pla',off:[0,80,0],t:'Sensor holder',at:[60,86,a+8]},
  {s:12,g:'l',off:[0,80,0],b:p=>{box(p,[64.4,66],[40.5,85.5],[a-18,a+2],mat.pcbBlu);[50,76].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,12,24),mat.steel);c.rotation.z=Math.PI/2;c.position.set(72,y,a-8);sh(c);p.add(c)});
-   [57,61].forEach(x=>bolt(p,[x,14,a-8],[x,2,a-8]));},t:'HC-SR04 + 2 × M3 × 12',at:[88,60,a-8]},
+   },t:'HC-SR04 (holder clips onto the boom rail)',at:[88,60,a-8]},
  {s:13,g:'l',mesh:'arrow_tail',m:'red',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Printed tail: nock, keel, 3 vanes',at:[35,0,a+4]},
  {s:13,g:'l',mesh:'arrow_tip',m:'yellow',pos:[7.5,0,a-2.35],off:[120,0,0],t:'Printed tip (front weight)',at:[140,0,a+4]},
  {s:13,g:'l',off:[120,0,0],b:p=>{seg(p,[10.5,0,a-2.35],[170.5,0,a-2.35],1.5,mat.bamboo,10);

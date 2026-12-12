@@ -32,7 +32,7 @@ PARTS = {
     "boom":              (1, "PETG", [("y", -90)], "Standing on its flange (groove comes out perfect); no supports needed."),
     "latch_arm":         (1, "PETG", [("x", -90)], "On its side (drop-bar face down). 100 % infill."),
     "bow":               (1, "PETG", [("x", -90)], "Flat on its +Y face. 5 walls, 40 % infill."),
-    "sensor_holder":     (1, "PLA",  [("y", -90)], "Open back on the bed, horns pointing up. No supports."),
+    "sensor_holder":     (1, "PLA",  [("y", -90)], "Open back on the bed, horns pointing up. No supports. Clips onto the dovetail on the boom (slide forward until it clicks)."),
     "control_panel":     (1, "PLA",  [("x", 180)], "Top face on the bed."),
     "battery_cradle":    (1, "PLA",  [("x", 180)], "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."),
     "nano_cradle":       (1, "PLA",  [("x", 180)], "Upside down (wall tops on the bed, hooks pointing up); the floor bridges between the walls. Clips into the base."),

@@ -146,8 +146,8 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 51.9,
-   "est_g_each": 59.9,
+   "solid_cm3": 52.1,
+   "est_g_each": 60.0,
    "note": "Standing on its flange (groove comes out perfect); no supports needed."
   },
   {
@@ -191,9 +191,9 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 12.0,
-   "est_g_each": 14.9,
-   "note": "Open back on the bed, horns pointing up. No supports."
+   "solid_cm3": 11.7,
+   "est_g_each": 14.5,
+   "note": "Open back on the bed, horns pointing up. No supports. Clips onto the dovetail on the boom (slide forward until it clicks)."
   },
   {
    "part": "control_panel",
@@ -298,7 +298,7 @@
    "watertight": true,
    "solid_cm3": 1.4,
    "est_g_each": 1.7,
-   "note": "Standing up, back end on the bed. 0.12 mm layers, 100 % infill."
+   "note": "Standing up, back end down. 0.12 mm layers, 100 % infill. The skewer goes right through; 4 side pockets take M3 nuts (optional front weight)."
   },
   {
    "part": "arrow_jig",
@@ -313,7 +313,7 @@
    "watertight": true,
    "solid_cm3": 29.4,
    "est_g_each": 29.9,
-   "note": "Flat as it is. Cuts skewers to 141 mm and holds each arrow straight while the glue sets."
+   "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
   }
  ],
  "total_g": 520

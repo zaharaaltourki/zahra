@@ -70,7 +70,7 @@ Precision from printed parts comes from three tricks:
 
 * The **tower** stands at the back: printed column + 2 rods + the printed rack.
 * The **carriage** slides on the rods. It carries the 28BYJ-48, whose pinion climbs the rack. It also carries the horizontal **boom**: arrow V-groove on top, latch + servo at the back, the **vertical bow** at the front.
-* The **ultrasonic sensor** bolts to the side of the boom with a printed holder (with horns). It moves up and down with the bow, always level, always beside the arrow, and the bow never blocks it.
+* The **ultrasonic sensor** sits in a printed holder (with horns) that **clips onto a dovetail rail** on the side of the boom: slide it forward until it clicks, no screws. It moves up and down with the bow, always level, always beside the arrow, and the bow never blocks it.
 * The latch sits ~9 cm behind the band's rest position (**draw length**, fixed).
 
 ### Heights
@@ -130,7 +130,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `boom.stl` | 1 | PETG | 93 × 52 × 156 | 59.6 | Standing on its flange (groove comes out perfect); no supports needed. |
 | `latch_arm.stl` | 1 | PETG | 24 × 12 × 14 | 1.2 | On its side (drop-bar face down). 100 % infill. |
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
-| `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. |
+| `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. Clips onto the boom's dovetail rail with a snap tongue. |
 | `control_panel.stl` | 1 | PLA | 34 × 42 × 30 | 14.2 | Top face on the bed. Push button + 2 LEDs, 2 × M3 × 12 from under the base. |
 | `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
@@ -159,7 +159,7 @@ Printed parts on the robot: about **460 g**. Plus bought parts without the tubes
 | Size | Qty | Used in |
 |---|---|---|
 | M3 × 12 + nut | 12 | Base joints (8), boom to carriage (4) |
-| M3 × 12 screw | 8 | Control panel posts (2), sensor holder into the boom's left rail (2), rack splice (4) |
+| M3 × 12 screw | 6 | Control panel posts (2), rack splice (4) |
 | M3 × 10 + nut | 4 | Tower foot to base |
 | M3 × 8 + nut + washer | 2 | Motor ears |
 | M3 × 25 + nut | 2 | Band pins at the limb tips |
