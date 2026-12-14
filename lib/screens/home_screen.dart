@@ -6,6 +6,7 @@ import '../widgets/common.dart';
 import 'hallmark_screen.dart';
 import 'learn_screen.dart';
 import 'settings_screen.dart';
+import 'share_screen.dart';
 import 'valuation_screen.dart';
 import 'zakat_screen.dart';
 import '../l10n.dart';
@@ -119,6 +120,18 @@ class _PricesTabState extends State<PricesTab> {
                         ],
                       ),
                     ),
+                    IconButton(
+                      tooltip: tr('صورة أسعار اليوم', "Today's prices image"),
+                      style: IconButton.styleFrom(
+                        foregroundColor: AppColors.saffron,
+                        side: BorderSide(color: AppColors.saffron),
+                      ),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ShareScreen()),
+                      ),
+                      icon: const Icon(Icons.ios_share, size: 20),
+                    ),
+                    const SizedBox(width: 8),
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.saffron,
@@ -479,6 +492,15 @@ class MoreTab extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
         children: [
+          item(
+            Icons.ios_share,
+            tr('صورة أسعار اليوم للنشر', "Today's prices image"),
+            tr(
+              'شاركها على فيسبوك وواتساب',
+              'Share it on Facebook and WhatsApp',
+            ),
+            const ShareScreen(),
+          ),
           item(
             Icons.verified_outlined,
             tr('التحقق من الدمغة', 'Check the hallmark'),
