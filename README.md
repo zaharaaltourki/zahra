@@ -19,10 +19,18 @@ LYD per gram (21k) = 24k price × 21/24
 ```
 
 - Gold and silver ounce prices: [gold-api.com](https://gold-api.com) (free, no key).
-- Black-market dollar rate: the public Telegram channel **سعر الدولار في ليبيا** ([t.me/dollar_ly](https://t.me/dollar_ly)).
-  The GitHub Action `Update dollar rate` reads the newest post every 2 hours and commits the cash dollar rate to
+- Black-market dollar rate: the public Telegram channel **سعر الدولار في ليبيا** ([t.me/dollar_ly](https://t.me/dollar_ly)),
+  with [t.me/libya_dollar](https://t.me/libya_dollar) as a backup. The backup is used when the main channel fails,
+  has no rate, or is more than 12 hours behind.
+  The GitHub Action `Update dollar rate` checks every 2 hours and commits the cash dollar rate to
   `config/rates.json`; every phone picks it up on its next refresh. Users can also type their own rate in Settings.
-  The action only runs once this code is on the `main` branch. Run it by hand from the Actions tab to test it.
+  - **Keeps itself running:** once a day it refreshes `checked_at` even if the rate is the same, so the repository
+    stays active and GitHub never pauses the schedule (it pauses schedules after 60 days without activity).
+  - **Big jumps (over 25%)** are held as `pending` and applied only if the next check still shows them, so a typo
+    in a post is ignored but a real jump goes through about 2 hours later. Either way an issue is opened, which
+    emails the repository owner.
+  - **In the app:** if the rate is more than 2 days old, a note warns that it may be out of date. Settings shows when
+    the rate was last posted and when it was last checked.
 
 ## Testing the app
 

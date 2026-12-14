@@ -76,4 +76,43 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('theme'), 'dark');
   });
+
+  testWidgets('old dollar rate shows a warning; fresh or manual does not', (
+    tester,
+  ) async {
+    Future<AppState> load(DateTime posted) async {
+      SharedPreferences.setMockInitialValues({'lang': 'en'});
+      final client = MockClient((req) async {
+        final url = req.url.toString();
+        if (url.contains('XAU')) {
+          return http.Response('{"price": 3110.35}', 200);
+        }
+        if (url.contains('XAG')) {
+          return http.Response('{"price": 31.1035}', 200);
+        }
+        return http.Response(
+          '{"usd_lyd_black_market": 8.0, '
+          '"updated_at": "${posted.toUtc().toIso8601String()}", '
+          '"checked_at": "2026-12-15"}',
+          200,
+        );
+      });
+      final state = AppState(client: client);
+      await tester.runAsync(state.init);
+      return state;
+    }
+
+    final old = await load(DateTime.now().subtract(const Duration(days: 3)));
+    expect(old.rateStale, isTrue);
+    expect(old.rateCheckedAt, DateTime(2026, 12, 15));
+    await tester.pumpWidget(WaznaApp(state: old));
+    await tester.pump();
+    expect(find.textContaining('has not updated since'), findsOneWidget);
+
+    await tester.runAsync(() => old.setManualRate(9));
+    expect(old.rateStale, isFalse);
+
+    final fresh = await load(DateTime.now().subtract(const Duration(hours: 3)));
+    expect(fresh.rateStale, isFalse);
+  });
 }

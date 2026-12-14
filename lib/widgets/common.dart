@@ -315,12 +315,36 @@ class PriceStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    if (s.error == null) return const SizedBox.shrink();
+    final notes = <Widget>[
+      if (s.error != null) InfoNote(s.error!, icon: Icons.wifi_off),
+      if (s.rateStale)
+        InfoNote(
+          tr(
+            'سعر الدولار لم يتحدّث منذ ${dayDate(s.remoteRateDate!)} وقد لا يكون دقيقاً. '
+                'يمكنك إدخال السعر بنفسك من الإعدادات.',
+            'The dollar rate has not updated since ${dayDate(s.remoteRateDate!)} '
+                'and may be out of date. You can enter it yourself in Settings.',
+          ),
+          icon: Icons.update_disabled,
+        ),
+    ];
+    if (notes.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: InfoNote(s.error!, icon: Icons.wifi_off),
+      child: Column(
+        children: [
+          for (final n in notes)
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: n),
+        ],
+      ),
     );
   }
+}
+
+/// A date as year/month/day.
+String dayDate(DateTime d) {
+  final l = d.toLocal();
+  return '${l.year}/${l.month}/${l.day}';
 }
 
 /// Number field that accepts Arabic or Western digits.

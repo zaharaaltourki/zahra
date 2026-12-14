@@ -36,6 +36,15 @@ class AppState extends ChangeNotifier {
   previousGoldOunceUsd; // price saved ~a day earlier, for the daily note
   double remoteRate = fallbackUsdToLyd;
   DateTime? remoteRateDate;
+
+  /// Day the updater last checked the channels (even if the rate was the same).
+  DateTime? rateCheckedAt;
+
+  /// The automatic rate is more than 2 days old: warn that it may be out of date.
+  bool get rateStale =>
+      manualRate == null &&
+      remoteRateDate != null &&
+      DateTime.now().difference(remoteRateDate!) > const Duration(days: 2);
   double? manualRate; // user override
   DateTime? updatedAt;
   bool loading = false;
@@ -97,6 +106,8 @@ class AppState extends ChangeNotifier {
     updatedAt = u == null ? null : DateTime.tryParse(u);
     final r = p.getString('remoteRateDate');
     remoteRateDate = r == null ? null : DateTime.tryParse(r);
+    final c = p.getString('rateCheckedAt');
+    rateCheckedAt = c == null ? null : DateTime.tryParse(c);
     final h = p.getString('hawlStart');
     hawlStart = h == null ? null : DateTime.tryParse(h);
     if (demoMode && goldOunceUsd == null) {
@@ -172,7 +183,14 @@ class AppState extends ChangeNotifier {
     if (rate == null || rate <= 0) return;
     remoteRate = rate;
     remoteRateDate = DateTime.tryParse('${body['updated_at']}');
+    rateCheckedAt = DateTime.tryParse('${body['checked_at']}');
     await _prefs?.setDouble('remoteRate', rate);
+    if (rateCheckedAt != null) {
+      await _prefs?.setString(
+        'rateCheckedAt',
+        rateCheckedAt!.toIso8601String(),
+      );
+    }
     if (remoteRateDate != null) {
       await _prefs?.setString(
         'remoteRateDate',
