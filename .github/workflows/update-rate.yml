@@ -1,7 +1,10 @@
 name: Update dollar rate
 
 # Reads the latest black-market USD→LYD rate from the public Telegram channel
-# t.me/dollar_ly and commits it to config/rates.json. The app reads that file.
+# t.me/dollar_ly (backup: t.me/libya_dollar) and commits it to
+# config/rates.json. The app reads that file. Once a day it also refreshes
+# "checked_at", which keeps the repository active so GitHub never pauses this
+# schedule. A big jump (>25%) opens an issue, which emails the owner.
 # Scheduled workflows run from the default branch; this job always reads
 # and writes the main branch, which is where the app reads rates.json.
 on:
@@ -11,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: update-rate
@@ -27,15 +31,27 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_update_rate.py
-      - run: python scripts/update_rate.py
+      - id: rate
+        run: python scripts/update_rate.py
       - name: Commit if changed
         run: |
           if git diff --quiet config/rates.json; then
-            echo "Rate unchanged."
+            echo "Nothing to save."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add config/rates.json
-          git commit -m "Update dollar rate: $(python -c 'import json;print(json.load(open("config/rates.json"))["usd_lyd_black_market"])') LYD"
+          git commit -m "Dollar rate: $(python -c 'import json;print(json.load(open("config/rates.json"))["usd_lyd_black_market"])') LYD (checked $(date -u +%F))"
           git push origin HEAD:main
+      - name: Email the owner about a big jump
+        if: steps.rate.outputs.jump != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JUMP: ${{ steps.rate.outputs.jump }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Dollar rate: big change" \
+            --body "$JUMP
+
+          If this is wrong, open Settings in the app and enter the rate by hand, or ask for the updater to be checked."

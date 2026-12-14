@@ -88,7 +88,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   s.manualRate != null
                       ? tr('أدخلته أنت يدوياً', 'Entered by you')
-                      : '${tr('يُحدَّث تلقائياً من قناة «سعر الدولار في ليبيا» على تيليجرام', 'Updated automatically from the Telegram channel "سعر الدولار في ليبيا"')}${s.remoteRateDate != null ? ' (${tr('آخر تحديث', 'last update')} ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
+                      : [
+                          tr(
+                            'يُحدَّث تلقائياً كل ساعتين من قنوات أسعار الدولار في ليبيا على تيليجرام.',
+                            'Updated automatically every 2 hours from Libyan dollar-rate channels on Telegram.',
+                          ),
+                          if (s.remoteRateDate != null)
+                            '${tr('آخر نشر للسعر', 'Rate last posted')}: ${dayDate(s.remoteRateDate!)}',
+                          if (s.rateCheckedAt != null)
+                            '${tr('آخر فحص', 'Last checked')}: ${dayDate(s.rateCheckedAt!)}',
+                        ].join('\n'),
                   style: TextStyle(color: AppColors.muted),
                 ),
                 const SizedBox(height: 14),
@@ -141,9 +150,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           AppCard(
             child: Text(
               tr(
-                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly). '
+                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly)، واحتياطياً من قناة t.me/libya_dollar. '
                     'الأسعار تقريبية للتوعية، وقد يختلف سعر المحل بسبب المصنعية وربح التاجر.',
-                'World gold and silver prices from gold-api.com; the black-market dollar rate from the Telegram channel "سعر الدولار في ليبيا" (t.me/dollar_ly). '
+                'World gold and silver prices from gold-api.com; the black-market dollar rate from the Telegram channel "سعر الدولار في ليبيا" (t.me/dollar_ly), with t.me/libya_dollar as a backup. '
                     'Prices are approximate, for guidance; shop prices can differ because of the making charge and the shop\'s profit.',
               ),
               style: TextStyle(height: 1.7, color: AppColors.muted),
