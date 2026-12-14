@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archery robot electronics</title>
-<meta name="claude:search" content="Parts list and wiring diagrams for an Arduino Nano archery robot: a stepper motor with a ULN2003 driver, a micro servo trigger, an HC-SR04 ultrasonic sensor, a start button, a home limit switch, 2 LEDs and a buzzer, powered by a 2S LiPo through a 5 V buck converter. Shows a power diagram, a signal diagram, a pin table and a first power-on checklist.">
+<meta name="claude:search" content="Parts list and wiring diagrams for an Arduino Nano archery robot: a stepper motor with a ULN2003 driver, a micro servo trigger, an HC-SR04 ultrasonic sensor, a start button, a home limit switch, 2 LEDs and a buzzer, powered by a 2S LiPo through a 5 V buck converter. Shows a colourful breadboard wiring diagram in the style of Tinkercad Circuits, a power schematic, a signal schematic, a pin table and a first power-on checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6070,#a3a6b8);--line:light-dark(#dcdde3,#2a2c3e);--ac:light-dark(#1d2bd8,#8c96ff);--red:light-dark(#d62828,#ff6b6b);--soft:light-dark(#f3f4f8,#161827)}
@@ -23,6 +23,8 @@ svg .g{stroke:var(--ink);stroke-width:2.5;fill:none}
 svg .s{stroke:var(--ink);stroke-width:1.6;fill:none}
 svg .t{font-weight:700}svg .m{fill:var(--mut);font-size:12px}svg .rt{fill:var(--red);font-weight:700}svg .at{fill:var(--ac);font-weight:600}
 svg .dot{fill:var(--ink)}
+figure.bb{background:#fbfcfd;padding:8px}figure.bb svg{min-width:900px;fill:#14110f}figure.bb figcaption{color:#5d6070}
+svg .bl{font-size:12px;fill:#9a9a94;font-weight:600}svg .cl{font-size:14px;font-weight:700;fill:#14110f}svg .cs{font-size:12px;fill:#3d4048;font-weight:600;paint-order:stroke;stroke:#f1f1ef;stroke-width:4px;stroke-linejoin:round}svg .pw{font-size:9px;fill:#fff;font-weight:600}svg .pn{font-size:7px;fill:#fff;font-weight:600}svg .tg text{font-size:10px;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mut);font-size:13px}td.n{text-align:right;white-space:nowrap}
@@ -37,11 +39,16 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><main>
 
 <h1>Archery robot electronics</h1>
-<p class="lead">11 kinds of parts, all running on one 5 V supply from the battery. Below are the power diagram, the signal diagram (which Nano pin goes where), the parts list and a checklist for the first power-on.</p>
+<p class="lead">11 kinds of parts, all running on one 5 V supply from the battery. Below: a breadboard wiring diagram, two schematics, the parts list and a checklist for the first power-on.</p>
 <div class="sum"><div><b>2</b>motors (rule max 4)</div><div><b>3</b>sensors (rule max 4)</div><div><b>13</b>Nano pins used</div><div><b>5 V</b>for every part</div></div>
-<nav class="scroll"><a href="#power">Power diagram</a><a href="#signals">Signal diagram</a><a href="#parts">Parts list</a><a href="#pins">Pin table</a><a href="#check">First power-on</a></nav>
+<nav class="scroll"><a href="#board">Wiring diagram</a><a href="#power">Power schematic</a><a href="#signals">Signal schematic</a><a href="#parts">Parts list</a><a href="#pins">Pin table</a><a href="#check">First power-on</a></nav>
 
-<h2 id="power">1. Power: battery → 5 V → everything</h2>
+<h2 id="board">1. Wiring diagram (breadboard view)</h2>
+<figure class="bb"><div class="scroll"><svg id="bb" viewBox="0 0 1100 730" role="img" aria-label="Breadboard wiring in the style of Tinkercad Circuits: an Arduino Nano on a breadboard, wired to an HC-SR04 sensor, a micro servo, a ULN2003 board with a 28BYJ-48 stepper, a push button, a limit switch, a buzzer, 2 LEDs with resistors, a capacitor, a buck converter and a 2S LiPo battery."></svg></div>
+<figcaption>Every wire plugs into the same breadboard column as the Nano pin it belongs to; the label at each wire end names that pin. Red = 5 V, black = GND. On the robot the button, LEDs and buzzer sit in the control panel and are joined with jumper wires, but the connections are exactly these.</figcaption>
+</figure>
+
+<h2 id="power">2. Schematic: power (battery → 5 V → everything)</h2>
 <figure>
 <svg viewBox="0 0 1030 320" role="img" aria-label="The 2S LiPo feeds a buck converter that makes 5 V. The 5 V line and the ground line go to the Nano, the ULN2003 board, the servo and the HC-SR04, with a 470 microfarad capacitor between 5 V and ground beside the servo.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -70,7 +77,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 <figcaption>The motors take their current straight from the buck converter, not through the Nano. The 470 µF capacitor sits right next to the servo (long leg / “+” to 5 V) and stops servo current spikes from resetting the Nano.</figcaption>
 </figure>
 
-<h2 id="signals">2. Signals: which Nano pin goes where</h2>
+<h2 id="signals">3. Schematic: which Nano pin goes where</h2>
 <figure>
 <svg viewBox="0 0 1000 620" role="img" aria-label="The Nano's left pins go to the start button (D2), the home switch (D3), the buzzer (D12) and the 2 LEDs through 220 ohm resistors (A0, A1). Its right pins go to the ULN2003 inputs IN1 to IN4 (D4 to D7), the servo signal (D9) and the HC-SR04 TRIG and ECHO (D10, D11).">
 <g id="nano"><rect class="nano" x="410" y="60" width="180" height="480" rx="10"/>
@@ -128,13 +135,13 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 <figcaption>Blue = signal wires (Nano pin → part). The button and home switch need no resistor: the code turns on the Nano's internal pull-ups, so a pressed button or switch reads LOW.</figcaption>
 </figure>
 
-<h2 id="parts">3. Parts list</h2>
+<h2 id="parts">4. Parts list</h2>
 <table class="stack"><thead><tr><th>Part</th><th>Qty</th><th>Job</th><th>Buying notes</th></tr></thead><tbody id="parts-b"></tbody></table>
 
-<h2 id="pins">4. Pin table (to tick off while wiring)</h2>
+<h2 id="pins">5. Pin table (to tick off while wiring)</h2>
 <table class="stack"><thead><tr><th>Nano pin</th><th>Goes to</th><th>Wire</th></tr></thead><tbody id="pins-b"></tbody></table>
 
-<h2 id="check">5. First power-on, in this order</h2>
+<h2 id="check">6. First power-on, in this order</h2>
 <div class="warn"><b>Set the buck converter before anything is connected to it.</b> Many buck boards come set to 12 V or more, and that would burn the Nano, the servo and the sensor at once.</div>
 <ol>
 <li>Plug only the LiPo into the buck converter. Measure OUT+ and OUT− with a multimeter and turn the small brass screw until it reads <b>5.0 V</b> (5.0–5.2 is fine).</li>
@@ -163,7 +170,7 @@ const parts=[
 ['LED 5 mm','2','Show which shot is next','Any colour. Plus 2 × 220 Ω resistors (anything 150–470 Ω works).'],
 ['Active buzzer, 5 V','1','Beeps (shot, errors)','“Active” = beeps by itself on 5 V. A passive one stays silent with this code.'],
 ['2S LiPo 7.4 V, ~1000 mAh','1','Battery','With a plug (XT30 or JST) and a matching plug on the buck wires. Plus a LiPo balance charger.'],
-['Buck converter, adjustable, ≥ 2 A','1','Makes 5 V for everything','LM2596 or MP1584 module. Set to 5.0 V before connecting (see section 5).'],
+['Buck converter, adjustable, ≥ 2 A','1','Makes 5 V for everything','LM2596 or MP1584 module. Set to 5.0 V before connecting (see section 6).'],
 ['Capacitor 470 µF, ≥ 10 V','1','Stops servo spikes','Electrolytic. Stripe side = −.'],
 ['Jumper wires (female–female), about 45 cm','≈ 15','Carriage to base','For the moving wires (stepper board 6, servo 3, sensor 4) plus spares.'],
 ['Red/black wire 22 AWG, heat-shrink, cable ties','','Power wiring','Solder or screw-terminal the power joins; don’t rely on jumper pins for the 5 V line.']];
@@ -171,4 +178,138 @@ document.getElementById('parts-b').innerHTML=parts.map(r=>`<tr><td><b>${r[0]}</b
 const pins=[['D2','Start button, other leg → GND','2 wires'],['D3','Home switch C; NO → GND','2 wires'],['D4','ULN2003 IN1','jumper'],['D5','ULN2003 IN2','jumper'],['D6','ULN2003 IN3','jumper'],['D7','ULN2003 IN4','jumper'],['D9','Servo signal','orange'],['D10','HC-SR04 TRIG','jumper'],['D11','HC-SR04 ECHO (no divider needed on the Nano)','jumper'],['D12','Buzzer + (buzzer − → GND)','2 wires'],['A0','220 Ω → LED 1 long leg; short leg → GND','2 wires'],['A1','220 Ω → LED 2 long leg; short leg → GND','2 wires'],['5V','Buck OUT+ (same line as ULN +, servo red, HC-SR04 VCC)','red'],['GND','Buck OUT− and every other ground','black']];
 document.getElementById('pins-b').innerHTML=pins.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }</script>
+<script>{
+const P=14,BX=300,X=c=>BX+P*c;
+const R={p1:290,m1:304,a:338,b:352,c:366,d:380,e:394,f:424,g:438,h:452,i:466,j:480,p2:514,m2:528};
+const C={red:'#e53935',blk:'#263238',trig:'#fbc02d',echo:'#8e24aa',sig:'#f57c00',in1:'#1e88e5',in2:'#43a047',in3:'#ec407a',in4:'#26a69a',d2:'#3949ab',d3:'#00acc1',d12:'#7cb342',a0:'#ff8a65',a1:'#9575cd'};
+let s='';
+// canvas grid
+s+='<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e7ebf0" stroke-width="1"/></pattern>'+
+'<radialGradient id="metal" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fafafa"/><stop offset=".6" stop-color="#b8bec6"/><stop offset="1" stop-color="#7d858f"/></radialGradient>'+
+'<pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#cfd4da"/><circle cx="2" cy="2" r="1" fill="#8d949c"/></pattern></defs>';
+s+='<rect width="1100" height="730" fill="#fbfcfd"/><rect width="1100" height="730" fill="url(#grid)"/>';
+// breadboard
+s+=`<rect x="274" y="264" width="654" height="290" rx="8" fill="#f1f1ef" stroke="#c9c9c4"/><rect x="274" y="402" width="654" height="16" fill="#e2e2de"/>`;
+[[280,'#e53935'],[314,'#1e63d6'],[504,'#e53935'],[538,'#1e63d6']].forEach(([y,c])=>s+=`<path d="M292 ${y}H910" stroke="${c}" stroke-width="1.5"/>`);
+[['+',286],['−',300],['+',510],['−',524]].forEach(([t,y])=>s+=`<text x="282" y="${y+4}" class="bl">${t}</text>`);
+'abcde'.split('').forEach((l,k)=>s+=`<text x="286" y="${R.a+P*k+4}" class="bl" text-anchor="middle">${l}</text><text x="916" y="${R.a+P*k+4}" class="bl" text-anchor="middle">${l}</text>`);
+'fghij'.split('').forEach((l,k)=>s+=`<text x="286" y="${R.f+P*k+4}" class="bl" text-anchor="middle">${l}</text><text x="916" y="${R.f+P*k+4}" class="bl" text-anchor="middle">${l}</text>`);
+const ys=[R.p1,R.m1,R.a,R.b,R.c,R.d,R.e,R.f,R.g,R.h,R.i,R.j,R.p2,R.m2];
+for(let c=0;c<44;c++)for(const y of ys)s+=`<rect x="${X(c)-3}" y="${y-3}" width="6" height="6" rx="1" fill="#8f918c"/>`;
+// helpers
+const wire=(pts,col,lab,lp)=>{let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let k=1;k<pts.length;k++){const [x,y]=pts[k];if(k<pts.length-1){const [px,py]=pts[k-1],[nx,ny]=pts[k+1],r=6;
+  const ax=x-Math.sign(x-px)*Math.min(r,Math.abs(x-px)/2),ay=y-Math.sign(y-py)*Math.min(r,Math.abs(y-py)/2),bx=x+Math.sign(nx-x)*Math.min(r,Math.abs(nx-x)/2),by=y+Math.sign(ny-y)*Math.min(r,Math.abs(ny-y)/2);
+  d+=`L${ax} ${ay}Q${x} ${y} ${bx} ${by}`}else d+=`L${x} ${y}`}
+ let o=`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+ [pts[0],pts[pts.length-1]].forEach(([x,y])=>o+=`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="${col}" stroke="#000" stroke-opacity=".35"/>`);
+ if(lab){o+=`<g class="tg"><rect x="${lp[0]-14}" y="${lp[1]-9}" width="28" height="15" rx="4" fill="${col}"/><text x="${lp[0]}" y="${lp[1]+2}" text-anchor="middle" fill="${['#fbc02d','#7cb342','#ff8a65','#00acc1'].includes(col)?'#14110f':'#fff'}">${lab}</text></g>`}
+ return o};
+const lbl=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" class="cl" text-anchor="${a}">${t}</text>`;
+const sm=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" class="cs" text-anchor="${a}">${t}</text>`;
+// ---------- parts that sit behind wires ----------
+// HC-SR04
+s+=`<rect x="307" y="34" width="140" height="92" rx="5" fill="#1f5fa8" stroke="#123c6b"/>`;
+[341,413].forEach(x=>s+=`<circle cx="${x}" cy="72" r="27" fill="url(#metal)" stroke="#6b737c"/><circle cx="${x}" cy="72" r="19" fill="url(#mesh)" stroke="#9aa1a8"/>`);
+s+=`<rect x="366" y="40" width="22" height="12" rx="2" fill="#c0c4c8"/>`;
+[['VCC',356],['TRIG',370],['ECHO',384],['GND',398]].forEach(([t,x])=>s+=`<rect x="${x-3}" y="114" width="6" height="20" fill="#d4af37" stroke="#8a6d1c" stroke-width=".6"/><text x="${x}" y="111" class="pw" text-anchor="middle" transform="rotate(-90 ${x} 109)">${t}</text>`);
+s+=lbl(377,29,'HC-SR04 ultrasonic sensor');
+// servo (rotated, leads on the right)
+s+=`<rect x="96" y="52" width="16" height="64" rx="3" fill="#2457c5"/><rect x="214" y="52" width="16" height="64" rx="3" fill="#2457c5"/><rect x="108" y="44" width="110" height="80" rx="6" fill="#2c64d6" stroke="#1b3f8a"/><circle cx="140" cy="84" r="17" fill="#e9edf3" stroke="#9aa3ad"/><rect x="126" y="80" width="62" height="10" rx="5" fill="#fff" stroke="#9aa3ad" transform="rotate(-25 140 84)"/><circle cx="140" cy="84" r="4" fill="#9aa3ad"/>`;
+s+=sm(176,114,'MG90S','middle').replace('class="cs"','class="pw"');
+s+=lbl(163,36,'Micro servo (MG90S)');
+// capacitor on the top rails
+s+=`<path d="M412 272V290M426 272V304" stroke="#9e9e9e" stroke-width="2"/><rect x="405" y="238" width="28" height="36" rx="5" fill="#1d3557"/><rect x="424" y="238" width="9" height="36" fill="#9fb3c8"/><text x="428.5" y="262" text-anchor="middle" fill="#1d3557" font-size="12" font-weight="700">−</text><ellipse cx="419" cy="239" rx="14" ry="3" fill="#a8b2bd"/>`;
+s+=sm(440,262,'470 µF','start');
+// ULN2003 board
+s+=`<rect x="630" y="22" width="160" height="118" rx="5" fill="#2e7d32" stroke="#1b4d1e"/><rect x="664" y="52" width="70" height="30" rx="2" fill="#1b1b1b"/><text x="699" y="71" text-anchor="middle" fill="#ddd" font-size="9">ULN2003</text>`;
+[0,1,2,3].forEach(k=>s+=`<circle cx="${676+k*16}" cy="100" r="4.5" fill="#ff5252" stroke="#9e1b1b"/>`);
+s+=`<rect x="770" y="58" width="24" height="56" rx="2" fill="#f5f5f0" stroke="#bbb"/>`;
+[['IN4',650],['IN3',664],['IN2',678],['IN1',692],['−',720],['+',734]].forEach(([t,x])=>s+=`<rect x="${x-3}" y="128" width="6" height="22" fill="#d4af37" stroke="#8a6d1c" stroke-width=".6"/><text x="${x}" y="123" class="pn" fill="#fff" text-anchor="middle">${t}</text>`);
+s+=lbl(710,14,'ULN2003 driver board');
+// stepper
+[['#1e88e5',64],['#ec407a',74],['#fdd835',84],['#fb8c00',94],['#e53935',104]].forEach(([c,y])=>s+=`<path d="M794 ${y}C820 ${y} 830 ${y+2} 856 ${82+(y-84)/3}" stroke="${c}" stroke-width="3" fill="none"/>`);
+s+=`<rect x="848" y="70" width="114" height="30" rx="6" fill="#aeb6bf"/><circle cx="905" cy="85" r="48" fill="url(#metal)" stroke="#6b737c"/><rect x="884" y="34" width="42" height="18" rx="3" fill="#1565c0"/><circle cx="905" cy="98" r="8" fill="#c9a227" stroke="#7a6014"/><rect x="902" y="88" width="6" height="20" rx="1" fill="#e0c060"/>`;
+s+=lbl(905,152,'28BYJ-48 stepper');
+// buzzer on the board
+s+=`<circle cx="398" cy="366" r="19" fill="#1c1c1c" stroke="#000"/><circle cx="398" cy="366" r="4" fill="#444"/><text x="408" y="356" fill="#fff" font-size="11" font-weight="700">+</text>`;
+s+=sm(424,370,'Buzzer','start');
+// LEDs + resistors (LED 2 left, LED 1 right)
+const led=(xc,xa,xr,col,name)=>{let o=`<path d="M${xc} ${R.g}V${R.f-8}M${xa} ${R.g}V${R.f-8}" stroke="#9e9e9e" stroke-width="2"/><path d="M${xc-5} ${R.f-8}V${R.f-26}a12 12 0 0 1 24 0V${R.f-8}Z" fill="${col}" fill-opacity=".92" stroke="#000" stroke-opacity=".35"/><rect x="${xc-7}" y="${R.f-10}" width="28" height="4" rx="1" fill="${col}"/>`;
+ o+=`<path d="M${xa} ${R.i}H${xr}" stroke="#9e9e9e" stroke-width="2"/><rect x="${xa+8}" y="${R.i-6}" width="${xr-xa-16}" height="12" rx="5" fill="#e3c99a" stroke="#a88b55"/>`;
+ [[10,'#e53935'],[16,'#e53935'],[22,'#6d4c41'],[xr-xa-14,'#c9a227']].forEach(([dx,bc])=>o+=`<rect x="${xa+dx}" y="${R.i-6}" width="3" height="12" fill="${bc}"/>`);
+ return o+sm((xc+xr)/2,R.j+52-30+40,'')+`<text x="${xc+7}" y="${R.f-34}" class="cs" text-anchor="middle">${name}</text>`};
+s+=led(X(3),X(4),X(8),'#e53935','LED 2')+led(X(10),X(11),X(15),'#43a047','LED 1');
+s+=sm((X(4)+X(8))/2,R.i-11,'220 Ω')+sm((X(11)+X(15))/2,R.i-11,'220 Ω');
+// push button (straddles the gap)
+s+=`<rect x="770" y="392" width="40" height="36" rx="3" fill="#3a3a3a" stroke="#111"/><circle cx="790" cy="410" r="12" fill="#d32f2f" stroke="#7f1010"/>`;
+[[776,R.e],[804,R.e],[776,R.f],[804,R.f]].forEach(([x,y])=>s+=`<rect x="${x-2.5}" y="${y-2.5}" width="5" height="5" fill="#bdbdbd"/>`);
+s+=sm(790,452,'Start button');
+// limit switch
+s+=`<rect x="960" y="330" width="96" height="58" rx="4" fill="#202020" stroke="#000"/><path d="M1050 334L1086 312" stroke="#c0c4c8" stroke-width="5" stroke-linecap="round"/><circle cx="1088" cy="311" r="5" fill="#c0c4c8"/><rect x="1010" y="326" width="12" height="6" fill="#e53935"/>`;
+[['NC',340],['NO',360],['C',380]].forEach(([t,y])=>s+=`<rect x="950" y="${y-3}" width="12" height="6" fill="#c0c4c8"/><text x="968" y="${y+4}" class="pw">${t}</text>`);
+s+=lbl(1008,410,'Home limit switch');
+// Nano
+s+=`<rect x="488" y="391" width="30" height="36" rx="3" fill="#c7ccd1" stroke="#7d858f"/><rect x="${X(16)-14}" y="352" width="${P*16}" height="114" rx="6" fill="#0f6e99" stroke="#09455f"/>`;
+s+=`<rect x="610" y="393" width="32" height="32" fill="#1b1b1b" transform="rotate(45 626 409)"/><rect x="684" y="402" width="12" height="12" rx="2" fill="#eee" stroke="#999"/><text x="532" y="413" fill="#e3f3fa" font-size="11" font-weight="700">Arduino Nano</text>`;
+const top=['D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','GND','RST','RX0','TX1'],bot=['D13','3V3','REF','A0','A1','A2','A3','A4','A5','A6','A7','5V','RST','GND','VIN'];
+top.forEach((t,k)=>s+=`<rect x="${X(16+k)-4.5}" y="${R.c-4.5}" width="9" height="9" fill="#111"/><rect x="${X(16+k)-2}" y="${R.c-2}" width="4" height="4" fill="#d4af37"/><text x="${X(16+k)}" y="${R.c+17}" class="pn" text-anchor="middle">${t}</text>`);
+bot.forEach((t,k)=>s+=`<rect x="${X(16+k)-4.5}" y="${R.h-4.5}" width="9" height="9" fill="#111"/><rect x="${X(16+k)-2}" y="${R.h-2}" width="4" height="4" fill="#d4af37"/><text x="${X(16+k)}" y="${R.h-10}" class="pn" text-anchor="middle">${t}</text>`);
+
+// buck converter + battery
+s+=`<rect x="600" y="600" width="180" height="100" rx="5" fill="#1e4fa3" stroke="#12336b"/><rect x="660" y="618" width="52" height="52" rx="4" fill="#222"/><circle cx="686" cy="644" r="17" fill="#555" stroke="#888"/><rect x="726" y="616" width="34" height="16" rx="2" fill="#2196f3" stroke="#0d47a1"/><circle cx="752" cy="624" r="4" fill="#d4af37"/><circle cx="738" cy="676" r="10" fill="#333" stroke="#777"/><circle cx="620" cy="676" r="10" fill="#333" stroke="#777"/>`;
+s+=sm(714,716,'Buck converter: set to 5.0 V first!');
+[['OUT+',X(24)],['OUT−',X(25)]].forEach(([t,x])=>s+=`<rect x="${x-4}" y="598" width="8" height="10" fill="#d4af37"/><text x="${x}" y="622" class="pw" text-anchor="middle">${t.slice(3)}</text>`);
+s+=`<text x="${X(24)+7}" y="634" class="pw" text-anchor="middle">OUT</text>`;
+[['IN+',630],['IN−',670]].forEach(([t,y])=>s+=`<rect x="776" y="${y-4}" width="10" height="8" fill="#d4af37"/><text x="770" y="${y+4}" class="pw" text-anchor="end">${t}</text>`);
+s+=`<rect x="880" y="602" width="190" height="96" rx="8" fill="#37474f" stroke="#1c262b"/><rect x="890" y="612" width="170" height="76" rx="5" fill="#546e7a"/><text x="975" y="645" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">LiPo 2S 7.4 V</text><text x="975" y="666" text-anchor="middle" fill="#dfe6ea" font-size="12">1000 mAh</text>`;
+s+=`<rect x="818" y="618" width="22" height="64" rx="3" fill="#f9c80e" stroke="#9c7a00"/>`;
+s+=sm(829,612,'plug');
+// ---------- wires ----------
+const W=[];
+// servo
+W.push(wire([[230,74],[254,74],[254,10],[X(19),10],[X(19),R.a]],C.sig,'D9',[X(19),110]));
+W.push(wire([[230,86],[268,86],[268,250],[X(3),250],[X(3),R.p1]],C.red));
+W.push(wire([[230,98],[244,98],[244,265],[X(2),265],[X(2),R.m1]],C.blk));
+// HC-SR04
+W.push(wire([[356,134],[356,R.p1]],C.red));
+W.push(wire([[398,134],[398,R.m1]],C.blk));
+W.push(wire([[370,134],[370,200],[X(18),200],[X(18),R.a]],C.trig,'D10',[X(18),266]));
+W.push(wire([[384,134],[384,185],[X(17),185],[X(17),R.a]],C.echo,'D11',[X(17),298]));
+// ULN2003
+W.push(wire([[650,150],[650,170],[X(21),170],[X(21),R.a]],C.in4,'D7',[X(21),300]));
+W.push(wire([[664,150],[664,180],[X(22),180],[X(22),R.a]],C.in3,'D6',[X(22),270]));
+W.push(wire([[678,150],[678,190],[X(23),190],[X(23),R.a]],C.in2,'D5',[X(23),240]));
+W.push(wire([[692,150],[692,200],[X(24),200],[X(24),R.a]],C.in1,'D4',[X(24),212]));
+W.push(wire([[720,150],[720,R.m1]],C.blk));
+W.push(wire([[734,150],[734,R.p1]],C.red));
+// buzzer
+W.push(wire([[X(6),R.a],[X(6),R.m1]],C.blk));
+W.push(wire([[X(8),R.a],[X(8),324],[X(16),324],[X(16),R.a]],C.d12,'D12',[X(12),324]));
+// button
+W.push(wire([[X(34),R.a],[X(34),326],[X(26),326],[X(26),R.a]],C.d2,'D2',[X(31),326]));
+W.push(wire([[X(36),R.j],[X(36),R.m2]],C.blk));
+// limit switch
+W.push(wire([[X(25),R.a],[X(25),316],[940,316],[940,360],[950,360]],C.d3,'D3',[870,316]));
+W.push(wire([[950,380],[932,380],[932,R.m2],[X(43),R.m2]],C.blk));
+// LEDs
+W.push(wire([[X(8),R.j],[X(8),497],[X(20),497],[X(20),R.j]],C.a1,'A1',[X(13),497]));
+W.push(wire([[X(15),R.j],[X(15),489],[X(19),489],[X(19),R.j]],C.a0,'A0',[X(17),489]));
+W.push(wire([[X(3),R.j],[X(3),R.m2]],C.blk));
+W.push(wire([[X(10),R.j],[X(10),R.m2]],C.blk));
+// Nano power, rail bridges
+W.push(wire([[X(27),R.j],[X(27),R.p2]],C.red,'5V',[X(27)+20,R.p2-18]));
+W.push(wire([[X(29),R.j],[X(29),R.m2]],C.blk,'GND',[X(29)+22,R.m2-8]));
+W.push(wire([[X(0),R.p1],[X(0),R.p2]],C.red));
+W.push(wire([[X(1),R.m1],[X(1),R.m2]],C.blk));
+// buck + battery
+W.push(wire([[X(24),600],[X(24),R.p2]],C.red));
+W.push(wire([[X(25),600],[X(25),R.m2]],C.blk));
+W.push(wire([[880,632],[840,632]],C.red)+wire([[818,630],[786,630]],C.red));
+W.push(wire([[880,668],[840,668]],C.blk)+wire([[818,670],[786,670]],C.blk));
+s+=W.join('');
+// IN labels on ULN wires (small tags)
+document.getElementById('bb').innerHTML=s;
+}
+</script>
 </body></html>
