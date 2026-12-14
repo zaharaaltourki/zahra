@@ -1,0 +1,47 @@
+# خلالة — Gold prices for Libya
+
+A simple Arabic app (Android and iPhone) that helps people in Libya who don't know much about gold:
+
+- **Prices:** price per gram in Libyan dinars for 24, 22, 21, 18 and 14 karat, silver 999 and 925, and the English gold lira.
+- **Valuation (التقدير):** weight + karat + workmanship → fair buy price and approximate sell price.
+- **Zakat calculator:** nisab check, 2.5% amount, and the hawl (lunar year) due date.
+- **Hallmark check (التحقق من الدمغة):** what the stamp numbers mean and how to spot plated gold.
+- **Learn:** short beginner lessons.
+- **Settings:** override the dollar rate.
+
+"خلالة" (khlala) is the traditional Libyan silver/gold brooch. It's a working name.
+
+## How prices are calculated
+
+```
+LYD per gram (24k) = gold ounce in USD ÷ 31.1035 × black-market USD→LYD rate
+LYD per gram (21k) = 24k price × 21/24
+```
+
+- Gold and silver ounce prices: [gold-api.com](https://gold-api.com) (free, no key).
+- Black-market dollar rate: **`config/rates.json` on the `main` branch.** Edit `usd_lyd_black_market` on GitHub
+  whenever the rate changes, and every phone picks it up on its next refresh. Users can also type their own rate in Settings.
+
+## Testing the app
+
+**Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
+download **khlala-android-apk**, unzip it, copy the `.apk` to an Android phone and open it (allow "install unknown apps").
+
+**iPhone:** the build checks that the iOS version compiles. Installing it on an iPhone requires an
+Apple Developer account ($99/year) and TestFlight, or a Mac with Xcode.
+
+## Developing
+
+```bash
+flutter pub get
+flutter test
+flutter run
+```
+
+Preview in a browser with demo prices: `flutter run -d chrome --dart-define=DEMO=true`.
+
+## Next
+
+- AI advisor (needs a small backend to keep the API key secret)
+- Price alerts and zakat reminder notifications
+- Price history charts
