@@ -20,8 +20,10 @@ LYD per gram (21k) = 24k price × 21/24
 ```
 
 - Gold and silver ounce prices: [gold-api.com](https://gold-api.com) (free, no key).
-- Black-market dollar rate: **`config/rates.json` on the `main` branch.** Edit `usd_lyd_black_market` on GitHub
-  whenever the rate changes, and every phone picks it up on its next refresh. Users can also type their own rate in Settings.
+- Black-market dollar rate: the public Telegram channel **سعر الدولار في ليبيا** ([t.me/dollar_ly](https://t.me/dollar_ly)).
+  The GitHub Action `Update dollar rate` reads the newest post every 2 hours and commits the cash dollar rate to
+  `config/rates.json`; every phone picks it up on its next refresh. Users can also type their own rate in Settings.
+  The action only runs once this code is on the `main` branch. Run it by hand from the Actions tab to test it.
 
 ## Testing the app
 

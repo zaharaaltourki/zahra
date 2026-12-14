@@ -18,7 +18,7 @@ class PriceSources {
 }
 
 /// Used when the app has never fetched a rate and the rate file is unreachable.
-const double fallbackUsdToLyd = 8.0;
+const double fallbackUsdToLyd = 11.8;
 
 /// Demo data for screenshots and offline web previews: --dart-define=DEMO=true
 const bool demoMode = bool.fromEnvironment('DEMO');

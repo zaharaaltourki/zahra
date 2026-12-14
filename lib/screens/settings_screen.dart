@@ -42,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text(
                 s.manualRate != null
                     ? 'أدخلته أنت يدوياً'
-                    : 'يُحدَّث تلقائياً من التطبيق${s.remoteRateDate != null ? ' (آخر تحديث ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
+                    : 'يُحدَّث تلقائياً من قناة «سعر الدولار في ليبيا» على تيليجرام${s.remoteRateDate != null ? ' (آخر تحديث ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 14),
@@ -79,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SectionTitle('عن التطبيق'),
           const AppCard(
             child: Text(
-              'أسعار الذهب والفضة العالمية من gold-api.com، محوّلة إلى الدينار الليبي بسعر السوق الموازي. '
+              'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly). '
               'الأسعار تقريبية للتوعية، وقد يختلف سعر المحل بسبب المصنعية وربح التاجر.',
               style: TextStyle(height: 1.7, color: AppColors.muted),
             ),
