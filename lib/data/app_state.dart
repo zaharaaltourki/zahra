@@ -31,7 +31,8 @@ class AppState extends ChangeNotifier {
 
   double? goldOunceUsd;
   double? silverOunceUsd;
-  double? previousGoldOunceUsd; // price saved ~a day earlier, for the daily note
+  double?
+  previousGoldOunceUsd; // price saved ~a day earlier, for the daily note
   double remoteRate = fallbackUsdToLyd;
   DateTime? remoteRateDate;
   double? manualRate; // user override
@@ -128,7 +129,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<double> _fetchPrice(String url) async {
-    final res = await _client.get(Uri.parse(url)).timeout(const Duration(seconds: 12));
+    final res = await _client
+        .get(Uri.parse(url))
+        .timeout(const Duration(seconds: 12));
     if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
     final body = jsonDecode(res.body) as Map<String, dynamic>;
     final price = (body['price'] as num?)?.toDouble();
@@ -137,7 +140,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _fetchRate() async {
-    final res = await _client.get(Uri.parse(PriceSources.rateUrl)).timeout(const Duration(seconds: 12));
+    final res = await _client
+        .get(Uri.parse(PriceSources.rateUrl))
+        .timeout(const Duration(seconds: 12));
     if (res.statusCode != 200) return;
     final body = jsonDecode(res.body) as Map<String, dynamic>;
     final rate = (body['usd_lyd_black_market'] as num?)?.toDouble();
@@ -146,7 +151,10 @@ class AppState extends ChangeNotifier {
     remoteRateDate = DateTime.tryParse('${body['updated_at']}');
     await _prefs?.setDouble('remoteRate', rate);
     if (remoteRateDate != null) {
-      await _prefs?.setString('remoteRateDate', remoteRateDate!.toIso8601String());
+      await _prefs?.setString(
+        'remoteRateDate',
+        remoteRateDate!.toIso8601String(),
+      );
     }
   }
 

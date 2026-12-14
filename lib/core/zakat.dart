@@ -60,4 +60,5 @@ ZakatResult calculateZakat({
   );
 }
 
-DateTime hawlDueDate(DateTime start) => start.add(const Duration(days: hawlDays));
+DateTime hawlDueDate(DateTime start) =>
+    start.add(const Duration(days: hawlDays));

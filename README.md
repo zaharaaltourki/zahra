@@ -1,4 +1,4 @@
-# خلالة — Gold prices for Libya
+# وزنة (Wazna) — Gold prices for Libya
 
 A simple Arabic app (Android and iPhone) that helps people in Libya who don't know much about gold:
 
@@ -6,11 +6,10 @@ A simple Arabic app (Android and iPhone) that helps people in Libya who don't kn
 - **Valuation (التقدير):** weight + karat + workmanship → fair buy price and approximate sell price.
 - **Zakat calculator:** nisab check, 2.5% amount, and the hawl (lunar year) due date.
 - **Hallmark check (التحقق من الدمغة):** what the stamp numbers mean and how to spot plated gold.
-- **Look:** light theme in sand, terracotta, olive and saffron, inspired by the painted triangles of Ghadames houses. Bottom tabs: Prices · Valuation · Zakat · More.
+- **Look, from Libyan culture:** a crimson header with a gold diamond-embroidery border (the Libyan bridal dress), the main price in an arch framed by brass studs (Tripoli medina doors), Ghadames triangle dividers, and Ruqaa lettering for the name and titles. Bottom tabs: Prices · Valuation · Zakat · More.
 - **Learn:** short beginner lessons.
 - **Settings:** override the dollar rate.
 
-"خلالة" (khlala) is the traditional Libyan silver/gold brooch. It's a working name.
 
 ## How prices are calculated
 
@@ -28,7 +27,7 @@ LYD per gram (21k) = 24k price × 21/24
 ## Testing the app
 
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
-download **khlala-android-apk**, unzip it, copy the `.apk` to an Android phone and open it (allow "install unknown apps").
+download **wazna-android-apk**, unzip it, copy the `.apk` to an Android phone and open it (allow "install unknown apps").
 
 **Web (any phone, incl. iPhone):** https://zaharaaltourki.github.io/zahra/ — published from `main` by the "Publish web version" workflow (one-time setup: Settings → Pages → Source: GitHub Actions). On iPhone, open it in Safari → Share → Add to Home Screen.
 
