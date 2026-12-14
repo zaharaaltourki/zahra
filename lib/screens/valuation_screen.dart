@@ -114,7 +114,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   lyd(v.goldValue),
                 ),
                 line(tr('المصنعية', 'Making charge'), lyd(v.workmanship)),
-                const Divider(color: AppColors.cardBorder),
+                Divider(color: AppColors.cardBorder),
                 line(
                   tr('السعر العادل عند الشراء', 'Fair price when buying'),
                   lyd(v.buyPrice),

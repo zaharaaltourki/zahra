@@ -6,7 +6,10 @@ void main() {
   group('pricing', () {
     test('ounce USD converts to pure gram LYD', () {
       // 3110.35 USD/oz = 100 USD/g; at 8 LYD/USD = 800 LYD/g.
-      expect(pureGramPriceLyd(ounceUsd: 3110.35, usdToLyd: 8), closeTo(800, 1e-9));
+      expect(
+        pureGramPriceLyd(ounceUsd: 3110.35, usdToLyd: 8),
+        closeTo(800, 1e-9),
+      );
     });
 
     test('21k is 87.5% of 24k', () {
@@ -14,7 +17,12 @@ void main() {
     });
 
     test('valuation splits gold value and workmanship', () {
-      final v = valuePiece(weightGrams: 10, karat: 18, pureGramPrice: 800, workmanshipPerGram: 20);
+      final v = valuePiece(
+        weightGrams: 10,
+        karat: 18,
+        pureGramPrice: 800,
+        workmanshipPerGram: 20,
+      );
       expect(v.goldValue, closeTo(6000, 1e-9));
       expect(v.workmanship, closeTo(200, 1e-9));
       expect(v.buyPrice, closeTo(6200, 1e-9));
@@ -64,7 +72,10 @@ void main() {
     });
 
     test('hawl is one lunar year', () {
-      expect(hawlDueDate(DateTime(2026, 1, 1)), DateTime(2026, 1, 1).add(const Duration(days: 354)));
+      expect(
+        hawlDueDate(DateTime(2026, 1, 1)),
+        DateTime(2026, 1, 1).add(const Duration(days: 354)),
+      );
     });
   });
 }

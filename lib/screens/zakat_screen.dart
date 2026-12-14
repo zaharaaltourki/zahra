@@ -119,7 +119,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                     'ذهب صافٍ: ${grams(r.pureGoldGrams)}  ·  فضة صافية: ${grams(r.pureSilverGrams)}',
                     'Pure gold: ${grams(r.pureGoldGrams)}  ·  pure silver: ${grams(r.pureSilverGrams)}',
                   ),
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
                 const SizedBox(height: 10),
                 if (!r.isDue)
@@ -138,7 +138,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   const SizedBox(height: 6),
                   Text(
                     lyd(r.zakatLyd),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.accent,
                       fontSize: 30,
                       fontWeight: FontWeight.w800,
@@ -166,7 +166,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                 if (s.hawlStart != null)
                   IconButton(
                     onPressed: () => s.setHawlStart(null),
-                    icon: const Icon(Icons.close, color: AppColors.muted),
+                    icon: Icon(Icons.close, color: AppColors.muted),
                   ),
               ],
             ),
@@ -216,7 +216,7 @@ class _HawlText extends StatelessWidget {
           left > 0
               ? tr('باقي $left يوماً', '$left days left')
               : tr('حان موعد الزكاة', 'Zakat is due now'),
-          style: const TextStyle(color: AppColors.accent),
+          style: TextStyle(color: AppColors.accent),
         ),
       ],
     );

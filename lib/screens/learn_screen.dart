@@ -103,7 +103,7 @@ class LearnScreen extends StatelessWidget {
                 children: [
                   Text(
                     l.body,
-                    style: const TextStyle(
+                    style: TextStyle(
                       height: 1.7,
                       fontSize: 15,
                       color: AppColors.text,

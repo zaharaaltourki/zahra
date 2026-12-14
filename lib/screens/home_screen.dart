@@ -122,7 +122,7 @@ class _PricesTabState extends State<PricesTab> {
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.saffron,
-                        side: const BorderSide(color: AppColors.saffron),
+                        side: BorderSide(color: AppColors.saffron),
                         shape: const CircleBorder(),
                         minimumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
@@ -141,11 +141,11 @@ class _PricesTabState extends State<PricesTab> {
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.accentDeep,
                         foregroundColor: AppColors.saffron,
-                        side: const BorderSide(color: AppColors.saffron),
+                        side: BorderSide(color: AppColors.saffron),
                       ),
                       onPressed: s.loading ? null : s.refresh,
                       icon: s.loading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -220,17 +220,14 @@ class _PricesTabState extends State<PricesTab> {
                           'غرام الذهب عيار $_karat',
                           '1 gram of ${_karat}k gold',
                         ),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: AppColors.muted,
-                        ),
+                        style: TextStyle(fontSize: 16, color: AppColors.muted),
                       ),
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           p(s.goldGram(_karat)),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 52,
                             fontWeight: FontWeight.w800,
                             color: AppColors.price,
@@ -255,10 +252,7 @@ class _PricesTabState extends State<PricesTab> {
                       Text(
                         k.note,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          height: 1.6,
-                        ),
+                        style: TextStyle(color: AppColors.muted, height: 1.6),
                       ),
                     ],
                   ),
@@ -337,21 +331,24 @@ class _PricesTabState extends State<PricesTab> {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill(this.text, {this.color = AppColors.green});
+  const _Pill(this.text, {this.color});
   final String text;
-  final Color color;
+  final Color? color;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      border: Border.all(color: color),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.green;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: c),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: c, fontSize: 13, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
 }
 
 /// Today's movement compared with a price saved about a day earlier.
@@ -392,9 +389,7 @@ class _Table extends StatelessWidget {
               decoration: BoxDecoration(
                 border: i == rows.length - 1
                     ? null
-                    : const Border(
-                        bottom: BorderSide(color: AppColors.cardBorder),
-                      ),
+                    : Border(bottom: BorderSide(color: AppColors.cardBorder)),
               ),
               child: Row(
                 children: [
@@ -412,7 +407,7 @@ class _Table extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           rows[i].$2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12.5,
                           ),
@@ -468,15 +463,12 @@ class MoreTab extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         sub,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+                Icon(Icons.chevron_right, color: AppColors.muted),
               ],
             ),
           ),

@@ -44,6 +44,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             showSelectedIcon: false,
             onSelectionChanged: (v) => s.setLang(v.first),
           ),
+          SectionTitle(tr('المظهر', 'Appearance')),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(
+                value: 'system',
+                icon: const Icon(Icons.brightness_auto_outlined),
+                label: Text(tr('حسب الهاتف', 'Phone')),
+              ),
+              ButtonSegment(
+                value: 'light',
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text(tr('فاتح', 'Light')),
+              ),
+              ButtonSegment(
+                value: 'dark',
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text(tr('داكن', 'Dark')),
+              ),
+            ],
+            selected: {s.themeMode},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => s.setThemeMode(v.first),
+          ),
           SectionTitle(
             tr('سعر الدولار (السوق الموازي)', 'Dollar rate (black market)'),
           ),
@@ -66,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   s.manualRate != null
                       ? tr('أدخلته أنت يدوياً', 'Entered by you')
                       : '${tr('يُحدَّث تلقائياً من قناة «سعر الدولار في ليبيا» على تيليجرام', 'Updated automatically from the Telegram channel "سعر الدولار في ليبيا"')}${s.remoteRateDate != null ? ' (${tr('آخر تحديث', 'last update')} ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
                 const SizedBox(height: 14),
                 NumberField(

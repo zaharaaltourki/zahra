@@ -4,68 +4,39 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../l10n.dart';
 
-/// PREVIEW FLAGS (build with --dart-define=FABRIC=true / DARK=true).
-/// FABRIC: the burgundy, black and white woven Libyan fabric theme.
-const bool kFabric = bool.fromEnvironment('FABRIC');
-const bool kDark = bool.fromEnvironment('DARK');
-
-/// Picks a colour for: current theme / fabric light / fabric dark.
+/// Colours of the woven Libyan fabric theme (burgundy, black, white and gold).
+/// [dark] is set by the app before each rebuild from the user's setting.
 class AppColors {
-  static const bg = kFabric
-      ? (kDark ? Color(0xFF151012) : Color(0xFFF3EEE6))
-      : Color(0xFFF4ECDD);
-  static const card = kFabric
-      ? (kDark ? Color(0xFF211A1C) : Color(0xFFFCFAF6))
-      : Color(0xFFFFFAF1);
-  static const cardBorder = kFabric
-      ? (kDark ? Color(0xFF3A2E31) : Color(0xFFE2D9D2))
-      : Color(0xFFE4D6BE);
-  static const header = kFabric
-      ? (kDark ? Color(0xFF5C1520) : Color(0xFF7B1E2B))
-      : Color(0xFF8E1F1F);
-  static const accent = kFabric
-      ? (kDark ? Color(0xFFE0B550) : Color(0xFF7B1E2B))
-      : Color(0xFF8E1F1F);
-  static const accentDeep = kFabric
-      ? (kDark ? Color(0xFF3E0E16) : Color(0xFF55121D))
-      : Color(0xFF6B1414);
-  static const accentSoft = kFabric
-      ? (kDark ? Color(0xFF3A2F1C) : Color(0xFFF0DEE0))
-      : Color(0xFFF2DCD3);
-  static const green = kFabric
-      ? (kDark ? Color(0xFFCFC5C7) : Color(0xFF231A1C))
-      : Color(0xFF2F5D4A);
-  static const saffron = kFabric
-      ? (kDark ? Color(0xFFE0B550) : Color(0xFFD4A537))
-      : Color(0xFFC9962B);
+  static bool dark = false;
+  static Color _p(int light, int dark_) => Color(dark ? dark_ : light);
+
+  static Color get bg => _p(0xFFF3EEE6, 0xFF151012);
+  static Color get card => _p(0xFFFCFAF6, 0xFF211A1C);
+  static Color get cardBorder => _p(0xFFE2D9D2, 0xFF3A2E31);
+  static Color get header => _p(0xFF7B1E2B, 0xFF5C1520);
+  static Color get accent => _p(0xFF7B1E2B, 0xFFE0B550);
+  static Color get accentDeep => _p(0xFF55121D, 0xFF3E0E16);
+  static Color get accentSoft => _p(0xFFF0DEE0, 0xFF3A2F1C);
+  static Color get green => _p(0xFF231A1C, 0xFFCFC5C7);
+  static Color get saffron => _p(0xFFD4A537, 0xFFE0B550);
   static const cream = Color(0xFFFBF1DE);
   static const gold = Color(0xFFD4A537);
 
   /// The big gold price: deep gold on light backgrounds, bright gold on dark.
-  static const price = kFabric
-      ? (kDark ? Color(0xFFE0B550) : Color(0xFF9A7217))
-      : Color(0xFF8E1F1F);
+  static Color get price => _p(0xFF9A7217, 0xFFE0B550);
 
   /// Text on an accent-coloured background.
-  static const onAccent = (kFabric && kDark) ? Color(0xFF1B1416) : Colors.white;
-  static const ink = kFabric
-      ? (kDark ? Color(0xFFF1EAE3) : Color(0xFF1B1416))
-      : Color(0xFFC9962B);
-  static const note = kFabric
-      ? (kDark ? Color(0xFF2A2124) : Color(0xFFECE5DD))
-      : Color(0xFFEDE3D0);
-  static const text = kFabric
-      ? (kDark ? Color(0xFFF1EAE3) : Color(0xFF1F1517))
-      : Color(0xFF2A1A14);
-  static const muted = kFabric
-      ? (kDark ? Color(0xFFA99CA0) : Color(0xFF6E6265))
-      : Color(0xFF7D6E60);
-  static const up = kDark ? Color(0xFF6BC48F) : Color(0xFF2F7D52);
-  static const down = kDark ? Color(0xFFE07A6E) : Color(0xFFB23B2A);
+  static Color get onAccent => _p(0xFFFFFFFF, 0xFF1B1416);
+  static Color get ink => _p(0xFF1B1416, 0xFFF1EAE3);
+  static Color get note => _p(0xFFECE5DD, 0xFF2A2124);
+  static Color get text => _p(0xFF1F1517, 0xFFF1EAE3);
+  static Color get muted => _p(0xFF6E6265, 0xFFA99CA0);
+  static Color get up => _p(0xFF2F7D52, 0xFF6BC48F);
+  static Color get down => _p(0xFFB23B2A, 0xFFE07A6E);
 }
 
 ThemeData buildTheme() {
-  const scheme = kDark
+  final scheme = AppColors.dark
       ? ColorScheme.dark(
           primary: AppColors.accent,
           onPrimary: AppColors.onAccent,
@@ -87,7 +58,7 @@ ThemeData buildTheme() {
   );
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.header,
       foregroundColor: AppColors.cream,
       surfaceTintColor: Colors.transparent,
@@ -127,18 +98,18 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.card,
-      labelStyle: const TextStyle(color: AppColors.muted),
+      labelStyle: TextStyle(color: AppColors.muted),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.cardBorder),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.cardBorder),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.accent, width: 1.6),
+        borderSide: BorderSide(color: AppColors.accent, width: 1.6),
       ),
     ),
   );
@@ -157,9 +128,11 @@ class GhadamesBand extends StatelessWidget {
 }
 
 class _TrianglePainter extends CustomPainter {
-  static const _colors = kFabric
-      ? [Color(0xFF8E1F1F), Color(0xFF2F5D4A), Color(0xFFD4A537)]
-      : [AppColors.accent, AppColors.green, AppColors.saffron];
+  static const _colors = [
+    Color(0xFF8E1F1F),
+    Color(0xFF2F5D4A),
+    Color(0xFFD4A537),
+  ];
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.height * 1.15;
@@ -279,7 +252,7 @@ class SectionTitle extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.accent,
             fontFamily: 'ArefRuqaa',
             fontSize: 22,
@@ -299,7 +272,7 @@ class InfoNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: AppColors.note,
       border: BorderDirectional(
         start: BorderSide(color: AppColors.green, width: 3),
@@ -313,11 +286,7 @@ class InfoNote extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: AppColors.text,
-              height: 1.6,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: AppColors.text, height: 1.6, fontSize: 14),
           ),
         ),
       ],
@@ -400,62 +369,16 @@ class _MiniTriangle extends CustomPainter {
 
 /// Gold diamond-chain border, like the embroidery on a Libyan bridal dress.
 class EmbroideryBand extends StatelessWidget {
-  const EmbroideryBand({
-    super.key,
-    this.height = 18,
-    this.background = AppColors.header,
-  });
+  const EmbroideryBand({super.key, this.height = 18, this.background});
   final double height;
-  final Color background;
+  final Color? background;
   @override
   Widget build(BuildContext context) => Container(
     height: height,
     width: double.infinity,
-    color: background,
-    child: CustomPaint(
-      painter: kFabric ? _FabricPainter() : _EmbroideryPainter(),
-    ),
+    color: background ?? AppColors.header,
+    child: CustomPaint(painter: _FabricPainter()),
   );
-}
-
-class _EmbroideryPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.clipRect(Offset.zero & size);
-    final h = size.height;
-    final w = h * 1.2;
-    final mid = h / 2;
-    final line = Paint()
-      ..color = AppColors.saffron
-      ..strokeWidth = 1.2;
-    canvas.drawLine(Offset(0, 1.5), Offset(size.width, 1.5), line);
-    canvas.drawLine(Offset(0, h - 1.5), Offset(size.width, h - 1.5), line);
-    final outline = Paint()
-      ..color = AppColors.saffron
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    final fill = Paint()..color = AppColors.saffron;
-    var i = 0;
-    for (double x = 0; x < size.width + w; x += w) {
-      final cx = x + w / 2;
-      final d = Path()
-        ..moveTo(cx, 3.5)
-        ..lineTo(cx + w / 2 - 1, mid)
-        ..lineTo(cx, h - 3.5)
-        ..lineTo(cx - w / 2 + 1, mid)
-        ..close();
-      canvas.drawPath(d, outline);
-      if (i.isEven) {
-        canvas.drawCircle(Offset(cx, mid), h * 0.12, fill);
-      } else {
-        canvas.drawCircle(Offset(cx, mid), h * 0.06, fill);
-      }
-      i++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// AppBar in crimson with a Ruqaa title and an embroidery border underneath.
@@ -510,22 +433,17 @@ class _ArchPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     final inner = shape(outer.deflate(9));
-    final studs = Paint()..color = AppColors.saffron;
     var n = 0;
     for (final m in inner.computeMetrics()) {
       for (double d = 0; d < m.length; d += 16) {
         final t = m.getTangentForOffset(d);
         if (t == null) continue;
-        if (kFabric) {
-          // Woven "teeth": small squares alternating ink and burgundy.
-          canvas.drawRect(
-            Rect.fromCenter(center: t.position, width: 5, height: 5),
-            Paint()..color = n.isEven ? AppColors.gold : AppColors.ink,
-          );
-          n++;
-        } else {
-          canvas.drawCircle(t.position, 2.4, studs);
-        }
+        // Woven "teeth": small squares alternating gold and ink.
+        canvas.drawRect(
+          Rect.fromCenter(center: t.position, width: 5, height: 5),
+          Paint()..color = n.isEven ? AppColors.gold : AppColors.ink,
+        );
+        n++;
       }
     }
   }

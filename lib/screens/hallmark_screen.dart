@@ -31,7 +31,7 @@ class HallmarkScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     body,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.muted,
                       height: 1.6,
                       fontSize: 14,
@@ -72,7 +72,7 @@ class HallmarkScreen extends StatelessWidget {
                           width: 64,
                           child: Text(
                             k.stamp,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.accent,
                               fontSize: 22,
                               fontWeight: FontWeight.w800,

@@ -59,6 +59,9 @@ class AppState extends ChangeNotifier {
   String lang = 'ar';
   bool get isEnglish => lang == 'en';
 
+  /// Look of the app: 'system' (follow the phone), 'light' or 'dark'.
+  String themeMode = 'system';
+
   // Zakat inputs persist so the reminder survives restarts.
   DateTime? hawlStart;
 
@@ -82,6 +85,7 @@ class AppState extends ChangeNotifier {
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
     lang = _prefs!.getString('lang') ?? 'ar';
+    themeMode = _prefs!.getString('theme') ?? 'system';
     Lang.en = isEnglish;
     final p = _prefs!;
     goldOunceUsd = p.getDouble('gold');
@@ -184,6 +188,12 @@ class AppState extends ChangeNotifier {
     } else {
       await _prefs?.setDouble('manualRate', rate);
     }
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(String m) async {
+    themeMode = m;
+    await _prefs?.setString('theme', m);
     notifyListeners();
   }
 
