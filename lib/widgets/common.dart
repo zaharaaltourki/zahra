@@ -95,6 +95,21 @@ ThemeData buildTheme() {
         ),
       ),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.selected)
+              ? AppColors.accentSoft
+              : AppColors.card,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.selected)
+              ? AppColors.accent
+              : AppColors.text,
+        ),
+        side: WidgetStatePropertyAll(BorderSide(color: AppColors.cardBorder)),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.card,

@@ -50,7 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ButtonSegment(
                 value: 'system',
                 icon: const Icon(Icons.brightness_auto_outlined),
-                label: Text(tr('حسب الهاتف', 'Phone')),
+                label: Text(tr('تلقائي', 'Auto')),
               ),
               ButtonSegment(
                 value: 'light',
