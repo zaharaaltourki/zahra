@@ -2,10 +2,16 @@ name: Publish web version
 
 # Builds the web version and publishes it on GitHub Pages at
 # https://zaharaaltourki.github.io/zahra/
-# One-time setup: repo Settings → Pages → Source: "GitHub Actions".
+#
+# It runs after each "Build app" run on main. A workflow_run job always runs
+# in the context of the repository's default branch, which GitHub Pages is
+# allowed to deploy from, and it checks out main explicitly. So this works
+# whichever branch is set as the default.
 on:
-  push:
+  workflow_run:
+    workflows: ["Build app"]
     branches: [main]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
