@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/pricing.dart';
+import '../l10n.dart';
 
 /// Where prices come from.
 ///  - Gold and silver ounce prices in USD: gold-api.com (free, no key).
@@ -38,7 +39,25 @@ class AppState extends ChangeNotifier {
   double? manualRate; // user override
   DateTime? updatedAt;
   bool loading = false;
-  String? error;
+  bool _failed = false;
+
+  /// Message shown when the last refresh failed, in the current language.
+  String? get error {
+    if (!_failed) return null;
+    return hasPrices
+        ? tr(
+            'تعذر التحديث — نعرض آخر أسعار محفوظة',
+            'Could not update — showing the last saved prices',
+          )
+        : tr(
+            'تعذر جلب الأسعار. تأكد من الاتصال بالإنترنت ثم حاول مجدداً.',
+            'Could not load prices. Check your internet connection and try again.',
+          );
+  }
+
+  /// 'ar' or 'en'. Arabic by default; the user can switch in Settings.
+  String lang = 'ar';
+  bool get isEnglish => lang == 'en';
 
   // Zakat inputs persist so the reminder survives restarts.
   DateTime? hawlStart;
@@ -62,6 +81,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    lang = _prefs!.getString('lang') ?? 'ar';
+    Lang.en = isEnglish;
     final p = _prefs!;
     goldOunceUsd = p.getDouble('gold');
     silverOunceUsd = p.getDouble('silver');
@@ -87,7 +108,7 @@ class AppState extends ChangeNotifier {
   Future<void> refresh() async {
     if (loading) return;
     loading = true;
-    error = null;
+    _failed = false;
     notifyListeners();
     try {
       final results = await Future.wait([
@@ -102,9 +123,7 @@ class AppState extends ChangeNotifier {
       await _prefs?.setDouble('silver', silverOunceUsd!);
       await _prefs?.setString('updatedAt', updatedAt!.toIso8601String());
     } catch (e) {
-      error = hasPrices
-          ? 'تعذر التحديث — نعرض آخر أسعار محفوظة'
-          : 'تعذر جلب الأسعار. تأكد من الاتصال بالإنترنت ثم حاول مجدداً.';
+      _failed = true;
     }
     try {
       await _fetchRate();
@@ -165,6 +184,13 @@ class AppState extends ChangeNotifier {
     } else {
       await _prefs?.setDouble('manualRate', rate);
     }
+    notifyListeners();
+  }
+
+  Future<void> setLang(String l) async {
+    lang = l;
+    Lang.en = isEnglish;
+    await _prefs?.setString('lang', l);
     notifyListeners();
   }
 

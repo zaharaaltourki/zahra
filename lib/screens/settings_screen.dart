@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -29,17 +30,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     return Scaffold(
-      appBar: libyanAppBar('الإعدادات'),
+      appBar: libyanAppBar(tr('الإعدادات', 'Settings')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          const SectionTitle('سعر الدولار (السوق الموازي)'),
+          SectionTitle(tr('اللغة', 'Language')),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'ar', label: Text('العربية')),
+              ButtonSegment(value: 'en', label: Text('English')),
+            ],
+            selected: {s.lang},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => s.setLang(v.first),
+          ),
+          SectionTitle(
+            tr('سعر الدولار (السوق الموازي)', 'Dollar rate (black market)'),
+          ),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'السعر المستعمل الآن: ${s.usdToLyd.toStringAsFixed(2)} د.ل',
+                  tr(
+                    'السعر المستعمل الآن: ${s.usdToLyd.toStringAsFixed(2)} د.ل',
+                    'Rate in use: ${s.usdToLyd.toStringAsFixed(2)} LYD',
+                  ),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -48,14 +64,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 4),
                 Text(
                   s.manualRate != null
-                      ? 'أدخلته أنت يدوياً'
-                      : 'يُحدَّث تلقائياً من قناة «سعر الدولار في ليبيا» على تيليجرام${s.remoteRateDate != null ? ' (آخر تحديث ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
+                      ? tr('أدخلته أنت يدوياً', 'Entered by you')
+                      : '${tr('يُحدَّث تلقائياً من قناة «سعر الدولار في ليبيا» على تيليجرام', 'Updated automatically from the Telegram channel "سعر الدولار في ليبيا"')}${s.remoteRateDate != null ? ' (${tr('آخر تحديث', 'last update')} ${s.remoteRateDate!.year}/${s.remoteRateDate!.month}/${s.remoteRateDate!.day})' : ''}',
                   style: const TextStyle(color: AppColors.muted),
                 ),
                 const SizedBox(height: 14),
                 NumberField(
-                  label: 'أدخل سعراً بنفسك (اختياري)',
-                  suffix: 'د.ل',
+                  label: tr(
+                    'أدخل سعراً بنفسك (اختياري)',
+                    'Enter your own rate (optional)',
+                  ),
+                  suffix: tr('د.ل', 'LYD'),
                   controller: _rate,
                 ),
                 const SizedBox(height: 12),
@@ -70,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             FocusScope.of(context).unfocus();
                           }
                         },
-                        child: const Text('حفظ'),
+                        child: Text(tr('حفظ', 'Save')),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -80,7 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           _rate.clear();
                           s.setManualRate(null);
                         },
-                        child: const Text('رجوع للتلقائي'),
+                        child: Text(tr('رجوع للتلقائي', 'Back to automatic')),
                       ),
                     ),
                   ],
@@ -89,14 +108,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const InfoNote(
-            'إذا كان سعر الدولار في سوقك مختلفاً عن السعر هنا، أدخل السعر الذي تعرفه وستتغير كل الأسعار في التطبيق.',
+          InfoNote(
+            tr(
+              'إذا كان سعر الدولار في سوقك مختلفاً عن السعر هنا، أدخل السعر الذي تعرفه وستتغير كل الأسعار في التطبيق.',
+              'If the dollar rate in your market differs from this one, enter the rate you know and every price in the app will change.',
+            ),
           ),
-          const SectionTitle('عن التطبيق'),
-          const AppCard(
+          SectionTitle(tr('عن التطبيق', 'About')),
+          AppCard(
             child: Text(
-              'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly). '
-              'الأسعار تقريبية للتوعية، وقد يختلف سعر المحل بسبب المصنعية وربح التاجر.',
+              tr(
+                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly). '
+                    'الأسعار تقريبية للتوعية، وقد يختلف سعر المحل بسبب المصنعية وربح التاجر.',
+                'World gold and silver prices from gold-api.com; the black-market dollar rate from the Telegram channel "سعر الدولار في ليبيا" (t.me/dollar_ly). '
+                    'Prices are approximate, for guidance; shop prices can differ because of the making charge and the shop\'s profit.',
+              ),
               style: TextStyle(height: 1.7, color: AppColors.muted),
             ),
           ),

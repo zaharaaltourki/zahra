@@ -8,7 +8,7 @@ A simple Arabic app (Android and iPhone) that helps people in Libya who don't kn
 - **Hallmark check (التحقق من الدمغة):** what the stamp numbers mean and how to spot plated gold.
 - **Look, from Libyan culture:** a crimson header with a gold diamond-embroidery border (the Libyan bridal dress), the main price in an arch framed by brass studs (Tripoli medina doors), Ghadames triangle dividers, and Ruqaa lettering for the name and titles. Bottom tabs: Prices · Valuation · Zakat · More.
 - **Learn:** short beginner lessons.
-- **Settings:** override the dollar rate.
+- **Settings:** language (العربية / English — also a one-tap button on the home screen), override the dollar rate.
 
 
 ## How prices are calculated

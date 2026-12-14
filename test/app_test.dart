@@ -24,4 +24,26 @@ void main() {
     expect(find.text('700 د.ل'), findsWidgets);
     expect(find.text('التقدير'), findsOneWidget);
   });
+
+  testWidgets('switching to English shows English labels', (tester) async {
+    SharedPreferences.setMockInitialValues({'lang': 'en'});
+    final client = MockClient((req) async {
+      final url = req.url.toString();
+      if (url.contains('XAU')) return http.Response('{"price": 3110.35}', 200);
+      if (url.contains('XAG')) return http.Response('{"price": 31.1035}', 200);
+      return http.Response('{"usd_lyd_black_market": 8.0}', 200);
+    });
+    final state = AppState(client: client);
+    await tester.runAsync(state.init);
+    await tester.pumpWidget(WaznaApp(state: state));
+    await tester.pump();
+
+    expect(find.text('Prices'), findsOneWidget);
+    expect(find.text('700 LYD'), findsWidgets);
+    expect(find.text('الأسعار'), findsNothing);
+
+    await tester.runAsync(() => state.setLang('ar'));
+    await tester.pump();
+    expect(find.text('الأسعار'), findsOneWidget);
+  });
 }

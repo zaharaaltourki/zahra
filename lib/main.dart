@@ -21,14 +21,18 @@ class WaznaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: MaterialApp(
-        title: appName,
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        locale: const Locale('ar', 'LY'),
-        supportedLocales: const [Locale('ar', 'LY'), Locale('ar')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const HomeScreen(),
+      child: ListenableBuilder(
+        listenable: state,
+        builder: (context, _) => MaterialApp(
+          key: ValueKey(state.lang),
+          title: state.isEnglish ? 'Wazna' : appName,
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          locale: state.isEnglish ? Locale('en') : Locale('ar', 'LY'),
+          supportedLocales: [Locale('ar', 'LY'), Locale('ar'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const HomeScreen(),
+        ),
       ),
     );
   }

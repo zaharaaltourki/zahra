@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../l10n.dart';
 
 /// App colours from Libyan culture: the crimson and gold embroidery of the
 /// Libyan bridal dress, the sand and whitewash of Ghadames, olive green.
@@ -141,16 +142,18 @@ final _money2 = NumberFormat('#,##0.00', 'en');
 
 /// Formats a Libyan dinar amount, e.g. "1,234 د.ل".
 String lyd(double v, {bool decimals = false}) =>
-    '${(decimals ? _money2 : _money).format(v)} د.ل';
+    '${(decimals ? _money2 : _money).format(v)} ${tr('د.ل', 'LYD')}';
 
-String grams(double v) => '${_money2.format(v)} غ';
+String grams(double v) => '${_money2.format(v)} ${tr('غ', 'g')}';
 
 String timeAgo(DateTime? t) {
-  if (t == null) return 'لم يتم التحديث بعد';
+  if (t == null) return tr('لم يتم التحديث بعد', 'Not updated yet');
   final d = DateTime.now().difference(t);
-  if (d.inMinutes < 1) return 'محدّث الآن';
-  if (d.inMinutes < 60) return 'قبل ${d.inMinutes} دقيقة';
-  if (d.inHours < 24) return 'قبل ${d.inHours} ساعة';
+  if (d.inMinutes < 1) return tr('محدّث الآن', 'Updated just now');
+  if (d.inMinutes < 60) {
+    return tr('قبل ${d.inMinutes} دقيقة', '${d.inMinutes} min ago');
+  }
+  if (d.inHours < 24) return tr('قبل ${d.inHours} ساعة', '${d.inHours} h ago');
   return DateFormat('yyyy/MM/dd HH:mm').format(t);
 }
 
