@@ -152,12 +152,14 @@ class GhadamesBand extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: height,
     width: double.infinity,
-    child: CustomPaint(painter: kFabric ? _TeethPainter() : _TrianglePainter()),
+    child: CustomPaint(painter: _TrianglePainter()),
   );
 }
 
 class _TrianglePainter extends CustomPainter {
-  static const _colors = [AppColors.accent, AppColors.green, AppColors.saffron];
+  static const _colors = kFabric
+      ? [Color(0xFF8E1F1F), Color(0xFF2F5D4A), Color(0xFFD4A537)]
+      : [AppColors.accent, AppColors.green, AppColors.saffron];
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.height * 1.15;
@@ -518,7 +520,7 @@ class _ArchPainter extends CustomPainter {
           // Woven "teeth": small squares alternating ink and burgundy.
           canvas.drawRect(
             Rect.fromCenter(center: t.position, width: 5, height: 5),
-            Paint()..color = n.isEven ? AppColors.ink : AppColors.accent,
+            Paint()..color = n.isEven ? AppColors.gold : AppColors.ink,
           );
           n++;
         } else {
@@ -637,31 +639,3 @@ class _FabricPainter extends CustomPainter {
 }
 
 /// Thin divider of woven teeth: burgundy, black and white squares.
-class _TeethPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.clipRect(Offset.zero & size);
-    const cols = [
-      Color(0xFF1B1416),
-      Color(0xFFF4EEE6),
-      Color(0xFF7B1E2B),
-      Color(0xFFF4EEE6),
-    ];
-    final sq = size.height / 2;
-    var i = 0;
-    for (double x = 0; x < size.width; x += sq) {
-      canvas.drawRect(
-        Rect.fromLTWH(x, 0, sq, sq),
-        Paint()..color = cols[i % 4],
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(x, sq, sq, sq),
-        Paint()..color = cols[(i + 2) % 4],
-      );
-      i++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
