@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:khlala/core/pricing.dart';
-import 'package:khlala/core/zakat.dart';
+import 'package:wazna/core/pricing.dart';
+import 'package:wazna/core/zakat.dart';
 
 void main() {
   group('pricing', () {

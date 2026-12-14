@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:khlala/data/app_state.dart';
-import 'package:khlala/main.dart';
+import 'package:wazna/data/app_state.dart';
+import 'package:wazna/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -16,7 +16,7 @@ void main() {
     });
     final state = AppState(client: client);
     await tester.runAsync(state.init);
-    await tester.pumpWidget(KhlalaApp(state: state));
+    await tester.pumpWidget(WaznaApp(state: state));
     await tester.pump();
 
     // 3110.35 USD/oz → 100 USD/g → 800 LYD/g pure; 21k = 700.

@@ -4,17 +4,17 @@ import 'data/app_state.dart';
 import 'screens/home_screen.dart';
 import 'widgets/common.dart';
 
-/// Working name. Change it here (and in the platform configs) once chosen.
-const appName = 'خلالة';
+/// App name. Also set in AndroidManifest.xml, Info.plist and web/manifest.json.
+const appName = 'وزنة';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final state = AppState()..init();
-  runApp(KhlalaApp(state: state));
+  runApp(WaznaApp(state: state));
 }
 
-class KhlalaApp extends StatelessWidget {
-  const KhlalaApp({super.key, required this.state});
+class WaznaApp extends StatelessWidget {
+  const WaznaApp({super.key, required this.state});
   final AppState state;
 
   @override

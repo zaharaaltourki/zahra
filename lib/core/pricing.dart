@@ -19,7 +19,11 @@ class GoldKarat {
 }
 
 const List<GoldKarat> goldKarats = [
-  GoldKarat(24, '999', 'ذهب صافٍ تقريباً — سبائك وأونصات، طري ولا يُستعمل كثيراً في الحُلي'),
+  GoldKarat(
+    24,
+    '999',
+    'ذهب صافٍ تقريباً — سبائك وأونصات، طري ولا يُستعمل كثيراً في الحُلي',
+  ),
   GoldKarat(22, '916', 'يُستعمل في الليرات الذهبية وبعض الحُلي'),
   GoldKarat(21, '875', 'الأكثر انتشاراً في حُلي الأعراس والمحلات'),
   GoldKarat(18, '750', 'أقوى وأرخص — منتشر في الحُلي الحديثة والإيطالي'),
@@ -54,10 +58,7 @@ double gramPriceAtPurity(double pureGramPrice, double purity) =>
 
 /// Result of valuing a piece of gold.
 class Valuation {
-  const Valuation({
-    required this.goldValue,
-    required this.workmanship,
-  });
+  const Valuation({required this.goldValue, required this.workmanship});
 
   /// What the metal itself is worth (roughly what a shop pays when you sell).
   final double goldValue;
@@ -76,5 +77,8 @@ Valuation valuePiece({
   double workmanshipPerGram = 0,
 }) {
   final gold = weightGrams * pureGramPrice * karat / 24.0;
-  return Valuation(goldValue: gold, workmanship: weightGrams * workmanshipPerGram);
+  return Valuation(
+    goldValue: gold,
+    workmanship: weightGrams * workmanshipPerGram,
+  );
 }

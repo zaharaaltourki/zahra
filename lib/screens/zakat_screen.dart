@@ -12,8 +12,15 @@ class ZakatScreen extends StatefulWidget {
 }
 
 class _ZakatScreenState extends State<ZakatScreen> {
-  final _gold = {24: TextEditingController(), 21: TextEditingController(), 18: TextEditingController()};
-  final _silver = {0.999: TextEditingController(), 0.925: TextEditingController()};
+  final _gold = {
+    24: TextEditingController(),
+    21: TextEditingController(),
+    18: TextEditingController(),
+  };
+  final _silver = {
+    0.999: TextEditingController(),
+    0.925: TextEditingController(),
+  };
 
   @override
   void dispose() {
@@ -48,61 +55,115 @@ class _ZakatScreenState extends State<ZakatScreen> {
     void upd(_) => setState(() {});
 
     return Scaffold(
-      appBar: AppBar(title: const Text('حاسبة الزكاة')),
+      appBar: libyanAppBar('حاسبة الزكاة'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           const PriceStatusBanner(),
           AppCard(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('النصاب اليوم', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 16)),
-              const SizedBox(height: 8),
-              Text('الذهب: ${goldNisabGrams.toInt()} غرام عيار 24 ≈ ${s.hasPrices ? lyd(goldNisabGrams * s.pureGoldGram) : '—'}'),
-              const SizedBox(height: 4),
-              Text('الفضة: ${silverNisabGrams.toInt()} غرام فضة صافية ≈ ${s.hasPrices ? lyd(silverNisabGrams * s.pureSilverGram) : '—'}'),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'النصاب اليوم',
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'الذهب: ${goldNisabGrams.toInt()} غرام عيار 24 ≈ ${s.hasPrices ? lyd(goldNisabGrams * s.pureGoldGram) : '—'}',
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'الفضة: ${silverNisabGrams.toInt()} غرام فضة صافية ≈ ${s.hasPrices ? lyd(silverNisabGrams * s.pureSilverGram) : '—'}',
+                ),
+              ],
+            ),
           ),
           const SectionTitle('وزن الذهب عندك'),
           for (final e in _gold.entries) ...[
-            NumberField(label: 'ذهب عيار ${e.key}', suffix: 'غرام', controller: e.value, onChanged: upd),
+            NumberField(
+              label: 'ذهب عيار ${e.key}',
+              suffix: 'غرام',
+              controller: e.value,
+              onChanged: upd,
+            ),
             const SizedBox(height: 10),
           ],
           const SectionTitle('وزن الفضة عندك'),
-          NumberField(label: 'فضة 999', suffix: 'غرام', controller: _silver[0.999]!, onChanged: upd),
+          NumberField(
+            label: 'فضة 999',
+            suffix: 'غرام',
+            controller: _silver[0.999]!,
+            onChanged: upd,
+          ),
           const SizedBox(height: 10),
-          NumberField(label: 'فضة 925', suffix: 'غرام', controller: _silver[0.925]!, onChanged: upd),
+          NumberField(
+            label: 'فضة 925',
+            suffix: 'غرام',
+            controller: _silver[0.925]!,
+            onChanged: upd,
+          ),
           const SectionTitle('النتيجة'),
           AppCard(
             highlight: true,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('ذهب صافٍ: ${grams(r.pureGoldGrams)}  ·  فضة صافية: ${grams(r.pureSilverGrams)}',
-                  style: const TextStyle(color: AppColors.muted)),
-              const SizedBox(height: 10),
-              if (!r.isDue)
-                const Text('لم تبلغ النصاب — لا زكاة عليك الآن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))
-              else ...[
-                const Text('الزكاة الواجبة (2.5%)', style: TextStyle(fontSize: 16)),
-                const SizedBox(height: 6),
-                Text(lyd(r.zakatLyd), style: const TextStyle(color: AppColors.accent, fontSize: 30, fontWeight: FontWeight.w800)),
-                if (r.goldZakatGrams > 0) Text('أو ${grams(r.goldZakatGrams)} من الذهب الصافي'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ذهب صافٍ: ${grams(r.pureGoldGrams)}  ·  فضة صافية: ${grams(r.pureSilverGrams)}',
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+                const SizedBox(height: 10),
+                if (!r.isDue)
+                  const Text(
+                    'لم تبلغ النصاب — لا زكاة عليك الآن',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  )
+                else ...[
+                  const Text(
+                    'الزكاة الواجبة (2.5%)',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    lyd(r.zakatLyd),
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (r.goldZakatGrams > 0)
+                    Text('أو ${grams(r.goldZakatGrams)} من الذهب الصافي'),
+                ],
               ],
-            ]),
+            ),
           ),
           const SectionTitle('تذكير الحول'),
           AppCard(
             onTap: _pickHawl,
-            child: Row(children: [
-              const GoldIcon(Icons.event),
-              const SizedBox(width: 14),
-              Expanded(child: _HawlText(start: s.hawlStart)),
-              if (s.hawlStart != null)
-                IconButton(onPressed: () => s.setHawlStart(null), icon: const Icon(Icons.close, color: AppColors.muted)),
-            ]),
+            child: Row(
+              children: [
+                const GoldIcon(Icons.event),
+                const SizedBox(width: 14),
+                Expanded(child: _HawlText(start: s.hawlStart)),
+                if (s.hawlStart != null)
+                  IconButton(
+                    onPressed: () => s.setHawlStart(null),
+                    icon: const Icon(Icons.close, color: AppColors.muted),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           const InfoNote(
-              'ذهب الزينة الذي تلبسه المرأة: جمهور العلماء ومنهم المالكية (المذهب السائد في ليبيا) يرون أنه لا زكاة فيه، '
-              'وأوجبها الحنفية. أدخل هنا ذهب الادخار، واسأل أهل العلم في حالتك.'),
+            'ذهب الزينة الذي تلبسه المرأة: جمهور العلماء ومنهم المالكية (المذهب السائد في ليبيا) يرون أنه لا زكاة فيه، '
+            'وأوجبها الحنفية. أدخل هنا ذهب الادخار، واسأل أهل العلم في حالتك.',
+          ),
         ],
       ),
     );
@@ -116,16 +177,27 @@ class _HawlText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (start == null) {
-      return const Text('اضغط لتحديد تاريخ امتلاكك للنصاب، وسنحسب لك موعد الزكاة (بعد سنة هجرية)',
-          style: TextStyle(height: 1.5));
+      return const Text(
+        'اضغط لتحديد تاريخ امتلاكك للنصاب، وسنحسب لك موعد الزكاة (بعد سنة هجرية)',
+        style: TextStyle(height: 1.5),
+      );
     }
     final due = hawlDueDate(start!);
     final left = due.difference(DateTime.now()).inDays;
     final f = DateFormat('yyyy/MM/dd');
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('موعد الزكاة: ${f.format(due)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 4),
-      Text(left > 0 ? 'باقي $left يوماً' : 'حان موعد الزكاة', style: const TextStyle(color: AppColors.accent)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'موعد الزكاة: ${f.format(due)}',
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          left > 0 ? 'باقي $left يوماً' : 'حان موعد الزكاة',
+          style: const TextStyle(color: AppColors.accent),
+        ),
+      ],
+    );
   }
 }

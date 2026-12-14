@@ -33,7 +33,7 @@ jobs:
           exit 1
       - uses: actions/upload-artifact@v4
         with:
-          name: khlala-android-apk
+          name: wazna-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
   ios:

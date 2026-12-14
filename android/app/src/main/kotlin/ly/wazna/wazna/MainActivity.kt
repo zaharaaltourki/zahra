@@ -1,4 +1,4 @@
-package ly.khlala.khlala
+package ly.wazna.wazna
 
 import io.flutter.embedding.android.FlutterActivity
 
