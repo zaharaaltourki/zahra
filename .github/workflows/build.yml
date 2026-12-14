@@ -8,11 +8,14 @@ jobs:
   test-and-android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      # Caches Gradle downloads so builds don't re-download everything from
+      # Maven Central each time (which can be rate limited: HTTP 429).
+      - uses: gradle/actions/setup-gradle@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -20,7 +23,14 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release
+      - name: Build APK (retries if Maven Central rate-limits)
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Build failed (attempt $i), waiting before retry..."
+            sleep $((i * 60))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: khlala-android-apk
@@ -29,7 +39,7 @@ jobs:
   ios:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
