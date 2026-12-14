@@ -6,9 +6,9 @@ A simple Arabic app (Android and iPhone) that helps people in Libya who don't kn
 - **Valuation (التقدير):** weight + karat + workmanship → fair buy price and approximate sell price.
 - **Zakat calculator:** nisab check, 2.5% amount, and the hawl (lunar year) due date.
 - **Hallmark check (التحقق من الدمغة):** what the stamp numbers mean and how to spot plated gold.
-- **Look, from Libyan culture:** a crimson header with a gold diamond-embroidery border (the Libyan bridal dress), the main price in an arch framed by brass studs (Tripoli medina doors), Ghadames triangle dividers, and Ruqaa lettering for the name and titles. Bottom tabs: Prices · Valuation · Zakat · More.
+- **Look, from Libyan culture:** colours of the burgundy, black, white and gold woven Libyan fabric. A burgundy header with a woven band underneath (checkered teeth, black diamonds with gold eyes, hourglasses), the main gold price in an arch like a Tripoli medina door with gold-and-black square studs, Ghadames triangle dividers, and Ruqaa lettering for the name and titles. **Light and dark mode:** Settings → Appearance (follow the phone, light or dark). Bottom tabs: Prices · Valuation · Zakat · More.
 - **Learn:** short beginner lessons.
-- **Settings:** override the dollar rate.
+- **Settings:** language (العربية / English — also a one-tap button on the home screen), override the dollar rate.
 
 
 ## How prices are calculated

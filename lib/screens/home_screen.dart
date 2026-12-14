@@ -8,6 +8,7 @@ import 'learn_screen.dart';
 import 'settings_screen.dart';
 import 'valuation_screen.dart';
 import 'zakat_screen.dart';
+import '../l10n.dart';
 
 /// App shell: bottom tab bar with four sections.
 class HomeScreen extends StatefulWidget {
@@ -25,36 +26,31 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _tab,
-        children: const [
-          PricesTab(),
-          ValuationScreen(),
-          ZakatScreen(),
-          MoreTab(),
-        ],
+        children: [PricesTab(), ValuationScreen(), ZakatScreen(), MoreTab()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.sell_outlined),
             selectedIcon: Icon(Icons.sell),
-            label: 'الأسعار',
+            label: tr('الأسعار', 'Prices'),
           ),
           NavigationDestination(
             icon: Icon(Icons.calculate_outlined),
             selectedIcon: Icon(Icons.calculate),
-            label: 'التقدير',
+            label: tr('التقدير', 'Value'),
           ),
           NavigationDestination(
             icon: Icon(Icons.volunteer_activism_outlined),
             selectedIcon: Icon(Icons.volunteer_activism),
-            label: 'الزكاة',
+            label: tr('الزكاة', 'Zakat'),
           ),
           NavigationDestination(
             icon: Icon(Icons.grid_view_outlined),
             selectedIcon: Icon(Icons.grid_view),
-            label: 'المزيد',
+            label: tr('المزيد', 'More'),
           ),
         ],
       ),
@@ -87,7 +83,7 @@ class _PricesTabState extends State<PricesTab> {
         children: [
           // Crimson header with gold embroidery, like a Libyan bridal dress.
           Container(
-            color: AppColors.accent,
+            color: AppColors.header,
             padding: EdgeInsets.fromLTRB(
               20,
               MediaQuery.paddingOf(context).top + 10,
@@ -114,7 +110,7 @@ class _PricesTabState extends State<PricesTab> {
                             ),
                           ),
                           Text(
-                            'ميزان الذهب في ليبيا · ${timeAgo(s.updatedAt)}',
+                            '${tr('ميزان الذهب في ليبيا', 'Gold prices in Libya')} · ${timeAgo(s.updatedAt)}',
                             style: TextStyle(
                               color: AppColors.cream.withValues(alpha: 0.8),
                               fontSize: 13,
@@ -123,15 +119,33 @@ class _PricesTabState extends State<PricesTab> {
                         ],
                       ),
                     ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.saffron,
+                        side: BorderSide(color: AppColors.saffron),
+                        shape: const CircleBorder(),
+                        minimumSize: const Size(44, 44),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: () => s.setLang(s.isEnglish ? 'ar' : 'en'),
+                      child: Text(
+                        s.isEnglish ? 'ع' : 'EN',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     IconButton(
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.accentDeep,
                         foregroundColor: AppColors.saffron,
-                        side: const BorderSide(color: AppColors.saffron),
+                        side: BorderSide(color: AppColors.saffron),
                       ),
                       onPressed: s.loading ? null : s.refresh,
                       icon: s.loading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -202,21 +216,21 @@ class _PricesTabState extends State<PricesTab> {
                   child: Column(
                     children: [
                       Text(
-                        'غرام الذهب عيار $_karat',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: AppColors.muted,
+                        tr(
+                          'غرام الذهب عيار $_karat',
+                          '1 gram of ${_karat}k gold',
                         ),
+                        style: TextStyle(fontSize: 16, color: AppColors.muted),
                       ),
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           p(s.goldGram(_karat)),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 52,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.accent,
+                            color: AppColors.price,
                             height: 1.15,
                           ),
                         ),
@@ -227,8 +241,10 @@ class _PricesTabState extends State<PricesTab> {
                         spacing: 8,
                         runSpacing: 6,
                         children: [
-                          _Pill('دمغة ${k.stamp}'),
-                          _Pill('${(k.purity * 100).toStringAsFixed(1)}% ذهب'),
+                          _Pill(tr('دمغة ${k.stamp}', 'Stamp ${k.stamp}')),
+                          _Pill(
+                            '${(k.purity * 100).toStringAsFixed(1)}% ${tr('ذهب', 'gold')}',
+                          ),
                           const _Trend(),
                         ],
                       ),
@@ -236,10 +252,7 @@ class _PricesTabState extends State<PricesTab> {
                       Text(
                         k.note,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          height: 1.6,
-                        ),
+                        style: TextStyle(color: AppColors.muted, height: 1.6),
                       ),
                     ],
                   ),
@@ -248,53 +261,65 @@ class _PricesTabState extends State<PricesTab> {
                 const GhadamesBand(),
 
                 // Full table
-                const SectionTitle('كل العيارات'),
+                SectionTitle(tr('كل العيارات', 'All karats')),
                 _Table(
                   rows: [
                     for (final g in goldKarats)
-                      ('عيار ${g.karat}', g.stamp, p(s.goldGram(g.karat))),
+                      (
+                        tr('عيار ${g.karat}', '${g.karat}k gold'),
+                        g.stamp,
+                        p(s.goldGram(g.karat)),
+                      ),
                     (
-                      'الليرة الإنجليزية',
-                      '${liraWeightGrams.toStringAsFixed(2)} غ · 22',
+                      tr('الليرة الإنجليزية', 'Gold sovereign (lira)'),
+                      '${liraWeightGrams.toStringAsFixed(2)} ${tr('غ', 'g')} · 22k',
                       p(s.goldGram(liraKarat) * liraWeightGrams),
                     ),
                   ],
                 ),
-                const SectionTitle('الفضة'),
+                SectionTitle(tr('الفضة', 'Silver')),
                 _Table(
                   rows: [
                     for (final g in silverGrades)
-                      ('فضة ${g.stamp}', g.note, p(s.silverGram(g.purity))),
+                      (
+                        tr('فضة ${g.stamp}', 'Silver ${g.stamp}'),
+                        g.note,
+                        p(s.silverGram(g.purity)),
+                      ),
                   ],
                 ),
-                const SectionTitle('السعر العالمي'),
+                SectionTitle(tr('السعر العالمي', 'World prices')),
                 _Table(
                   rows: [
                     (
-                      'أونصة الذهب',
+                      tr('أونصة الذهب', 'Gold ounce'),
                       'دولار',
                       s.goldOunceUsd == null
                           ? '—'
                           : '\$${s.goldOunceUsd!.toStringAsFixed(0)}',
                     ),
                     (
-                      'أونصة الفضة',
+                      tr('أونصة الفضة', 'Silver ounce'),
                       'دولار',
                       s.silverOunceUsd == null
                           ? '—'
                           : '\$${s.silverOunceUsd!.toStringAsFixed(2)}',
                     ),
                     (
-                      'الدولار (السوق الموازي)',
-                      'دينار',
-                      '${s.usdToLyd.toStringAsFixed(2)} د.ل',
+                      tr('الدولار (السوق الموازي)', 'US dollar (black market)'),
+                      tr('دينار', 'Libyan dinar'),
+                      '${s.usdToLyd.toStringAsFixed(2)} ${tr('د.ل', 'LYD')}',
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const InfoNote(
-                  'سعر الغرام = السعر العالمي × سعر الدولار في السوق الموازي. '
-                  'سعر المحل يكون أعلى قليلاً بسبب المصنعية — استعمل «التقدير» لحساب السعر الكامل.',
+                InfoNote(
+                  tr(
+                    'سعر الغرام = السعر العالمي × سعر الدولار في السوق الموازي. '
+                        'سعر المحل يكون أعلى قليلاً بسبب المصنعية — استعمل «التقدير» لحساب السعر الكامل.',
+                    'Gram price = world price × black-market dollar rate. '
+                        'Shop prices are a little higher because of the making charge — use "Value" to work out the full price.',
+                  ),
                 ),
               ],
             ),
@@ -306,21 +331,24 @@ class _PricesTabState extends State<PricesTab> {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill(this.text, {this.color = AppColors.green});
+  const _Pill(this.text, {this.color});
   final String text;
-  final Color color;
+  final Color? color;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      border: Border.all(color: color),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.green;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: c),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: c, fontSize: 13, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
 }
 
 /// Today's movement compared with a price saved about a day earlier.
@@ -331,11 +359,11 @@ class _Trend extends StatelessWidget {
     final c = AppScope.of(context).dailyChange;
     if (c == null) return const SizedBox.shrink();
     if (c.abs() < 0.002) {
-      return const _Pill('مستقر اليوم', color: AppColors.muted);
+      return _Pill(tr('مستقر اليوم', 'Steady today'), color: AppColors.muted);
     }
     final up = c > 0;
     return _Pill(
-      '${up ? '▲' : '▼'} ${(c.abs() * 100).toStringAsFixed(1)}% منذ أمس',
+      '${up ? '▲' : '▼'} ${(c.abs() * 100).toStringAsFixed(1)}% ${tr('منذ أمس', 'since yesterday')}',
       color: up ? AppColors.up : AppColors.down,
     );
   }
@@ -361,9 +389,7 @@ class _Table extends StatelessWidget {
               decoration: BoxDecoration(
                 border: i == rows.length - 1
                     ? null
-                    : const Border(
-                        bottom: BorderSide(color: AppColors.cardBorder),
-                      ),
+                    : Border(bottom: BorderSide(color: AppColors.cardBorder)),
               ),
               child: Row(
                 children: [
@@ -381,7 +407,7 @@ class _Table extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           rows[i].$2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12.5,
                           ),
@@ -437,41 +463,38 @@ class MoreTab extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         sub,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+                Icon(Icons.chevron_right, color: AppColors.muted),
               ],
             ),
           ),
         );
 
     return Scaffold(
-      appBar: libyanAppBar('المزيد'),
+      appBar: libyanAppBar(tr('المزيد', 'More')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
         children: [
           item(
             Icons.verified_outlined,
-            'التحقق من الدمغة',
-            'اعرف العيار واكشف المطلي',
+            tr('التحقق من الدمغة', 'Check the hallmark'),
+            tr('اعرف العيار واكشف المطلي', 'Read the karat, spot plated gold'),
             const HallmarkScreen(),
           ),
           item(
             Icons.menu_book_outlined,
-            'تعلّم الذهب',
-            'دروس قصيرة للمبتدئين',
+            tr('تعلّم الذهب', 'Learn about gold'),
+            tr('دروس قصيرة للمبتدئين', 'Short lessons for beginners'),
             const LearnScreen(),
           ),
           item(
             Icons.tune,
-            'الإعدادات',
-            'سعر الدولار وعن التطبيق',
+            tr('الإعدادات', 'Settings'),
+            tr('سعر الدولار وعن التطبيق', 'Language, dollar rate, about'),
             const SettingsScreen(),
           ),
           const SizedBox(height: 10),

@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:wazna/data/app_state.dart';
 import 'package:wazna/main.dart';
+import 'package:wazna/widgets/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -12,7 +13,10 @@ void main() {
       final url = req.url.toString();
       if (url.contains('XAU')) return http.Response('{"price": 3110.35}', 200);
       if (url.contains('XAG')) return http.Response('{"price": 31.1035}', 200);
-      return http.Response('{"usd_lyd_black_market": 8.0, "updated_at": "2026-12-14"}', 200);
+      return http.Response(
+        '{"usd_lyd_black_market": 8.0, "updated_at": "2026-12-14"}',
+        200,
+      );
     });
     final state = AppState(client: client);
     await tester.runAsync(state.init);
@@ -23,5 +27,53 @@ void main() {
     expect(find.text('800 د.ل'), findsWidgets);
     expect(find.text('700 د.ل'), findsWidgets);
     expect(find.text('التقدير'), findsOneWidget);
+  });
+
+  testWidgets('switching to English shows English labels', (tester) async {
+    SharedPreferences.setMockInitialValues({'lang': 'en'});
+    final client = MockClient((req) async {
+      final url = req.url.toString();
+      if (url.contains('XAU')) return http.Response('{"price": 3110.35}', 200);
+      if (url.contains('XAG')) return http.Response('{"price": 31.1035}', 200);
+      return http.Response('{"usd_lyd_black_market": 8.0}', 200);
+    });
+    final state = AppState(client: client);
+    await tester.runAsync(state.init);
+    await tester.pumpWidget(WaznaApp(state: state));
+    await tester.pump();
+
+    expect(find.text('Prices'), findsOneWidget);
+    expect(find.text('700 LYD'), findsWidgets);
+    expect(find.text('الأسعار'), findsNothing);
+
+    await tester.runAsync(() => state.setLang('ar'));
+    await tester.pump();
+    expect(find.text('الأسعار'), findsOneWidget);
+  });
+
+  testWidgets('dark mode setting switches colours and is saved', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final client = MockClient((req) async {
+      final url = req.url.toString();
+      if (url.contains('XAU')) return http.Response('{"price": 3110.35}', 200);
+      if (url.contains('XAG')) return http.Response('{"price": 31.1035}', 200);
+      return http.Response('{"usd_lyd_black_market": 8.0}', 200);
+    });
+    final state = AppState(client: client);
+    await tester.runAsync(state.init);
+    await tester.runAsync(() => state.setThemeMode('light'));
+    await tester.pumpWidget(WaznaApp(state: state));
+    await tester.pump();
+    expect(AppColors.dark, isFalse);
+    final lightBg = AppColors.bg;
+
+    await tester.runAsync(() => state.setThemeMode('dark'));
+    await tester.pump();
+    expect(AppColors.dark, isTrue);
+    expect(AppColors.bg, isNot(lightBg));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('theme'), 'dark');
   });
 }
