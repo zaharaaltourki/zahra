@@ -233,7 +233,7 @@ class _PricesTabState extends State<PricesTab> {
                           style: const TextStyle(
                             fontSize: 52,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.accent,
+                            color: AppColors.price,
                             height: 1.15,
                           ),
                         ),

@@ -79,7 +79,9 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   selected: _karat == k.karat,
                   selectedColor: AppColors.accent,
                   labelStyle: TextStyle(
-                    color: _karat == k.karat ? Colors.white : AppColors.text,
+                    color: _karat == k.karat
+                        ? AppColors.onAccent
+                        : AppColors.text,
                   ),
                   onSelected: (_) => setState(() => _karat = k.karat),
                 ),

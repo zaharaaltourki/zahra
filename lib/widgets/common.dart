@@ -24,19 +24,30 @@ class AppColors {
       ? (kDark ? Color(0xFF5C1520) : Color(0xFF7B1E2B))
       : Color(0xFF8E1F1F);
   static const accent = kFabric
-      ? (kDark ? Color(0xFFD3687A) : Color(0xFF7B1E2B))
+      ? (kDark ? Color(0xFFE0B550) : Color(0xFF7B1E2B))
       : Color(0xFF8E1F1F);
   static const accentDeep = kFabric
       ? (kDark ? Color(0xFF3E0E16) : Color(0xFF55121D))
       : Color(0xFF6B1414);
   static const accentSoft = kFabric
-      ? (kDark ? Color(0xFF3B2128) : Color(0xFFF0DEE0))
+      ? (kDark ? Color(0xFF3A2F1C) : Color(0xFFF0DEE0))
       : Color(0xFFF2DCD3);
   static const green = kFabric
       ? (kDark ? Color(0xFFCFC5C7) : Color(0xFF231A1C))
       : Color(0xFF2F5D4A);
-  static const saffron = kFabric ? Color(0xFFF4EEE6) : Color(0xFFC9962B);
+  static const saffron = kFabric
+      ? (kDark ? Color(0xFFE0B550) : Color(0xFFD4A537))
+      : Color(0xFFC9962B);
   static const cream = Color(0xFFFBF1DE);
+  static const gold = Color(0xFFD4A537);
+
+  /// The big gold price: deep gold on light backgrounds, bright gold on dark.
+  static const price = kFabric
+      ? (kDark ? Color(0xFFE0B550) : Color(0xFF9A7217))
+      : Color(0xFF8E1F1F);
+
+  /// Text on an accent-coloured background.
+  static const onAccent = (kFabric && kDark) ? Color(0xFF1B1416) : Colors.white;
   static const ink = kFabric
       ? (kDark ? Color(0xFFF1EAE3) : Color(0xFF1B1416))
       : Color(0xFFC9962B);
@@ -57,14 +68,14 @@ ThemeData buildTheme() {
   const scheme = kDark
       ? ColorScheme.dark(
           primary: AppColors.accent,
-          onPrimary: Colors.white,
+          onPrimary: AppColors.onAccent,
           secondary: AppColors.green,
           surface: AppColors.bg,
           onSurface: AppColors.text,
         )
       : ColorScheme.light(
           primary: AppColors.accent,
-          onPrimary: Colors.white,
+          onPrimary: AppColors.onAccent,
           secondary: AppColors.green,
           surface: AppColors.bg,
           onSurface: AppColors.text,
@@ -247,7 +258,7 @@ class GoldIcon extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        color: filled ? Colors.white : AppColors.accent,
+        color: filled ? AppColors.onAccent : AppColors.accent,
         size: size * 0.5,
       ),
     );
@@ -377,7 +388,7 @@ class _MiniTriangle extends CustomPainter {
         ..lineTo(size.width / 2, size.height)
         ..lineTo(0, size.height / 2)
         ..close(),
-      Paint()..color = kFabric ? AppColors.accent : AppColors.saffron,
+      Paint()..color = AppColors.saffron,
     );
   }
 
@@ -546,6 +557,19 @@ class _FabricPainter extends CustomPainter {
     // White field with diagonal threads.
     final field = Rect.fromLTWH(0, sq, size.width, h - 2 * sq);
     canvas.drawRect(field, Paint()..color = white);
+    final goldLine = Paint()
+      ..color = AppColors.gold
+      ..strokeWidth = 1.6;
+    canvas.drawLine(
+      Offset(0, field.top + 0.8),
+      Offset(size.width, field.top + 0.8),
+      goldLine,
+    );
+    canvas.drawLine(
+      Offset(0, field.bottom - 0.8),
+      Offset(size.width, field.bottom - 0.8),
+      goldLine,
+    );
     canvas.save();
     canvas.clipRect(field);
     final thread = Paint()
@@ -578,7 +602,11 @@ class _FabricPainter extends CustomPainter {
               ..close(),
             fill,
           );
-          canvas.drawCircle(Offset(cx, cy), mh * 0.1, Paint()..color = white);
+          canvas.drawCircle(
+            Offset(cx, cy),
+            mh * 0.13,
+            Paint()..color = AppColors.gold,
+          );
         }
       } else {
         final cx = x + mh;
