@@ -30,7 +30,9 @@ LYD per gram (21k) = 24k price × 21/24
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
 download **khlala-android-apk**, unzip it, copy the `.apk` to an Android phone and open it (allow "install unknown apps").
 
-**iPhone:** the build checks that the iOS version compiles. Installing it on an iPhone requires an
+**Web (any phone, incl. iPhone):** https://zaharaaltourki.github.io/zahra/ — published from `main` by the "Publish web version" workflow (one-time setup: Settings → Pages → Source: GitHub Actions). On iPhone, open it in Safari → Share → Add to Home Screen.
+
+**iPhone app:** the build checks that the iOS version compiles. Installing it on an iPhone requires an
 Apple Developer account ($99/year) and TestFlight, or a Mac with Xcode.
 
 ## Developing
