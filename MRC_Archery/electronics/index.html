@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archery robot electronics</title>
+<meta name="claude:search" content="Parts list and wiring diagrams for an Arduino Nano archery robot: a stepper motor with a ULN2003 driver, a micro servo trigger, an HC-SR04 ultrasonic sensor, a start button, a home limit switch, 2 LEDs and a buzzer, powered by a 2S LiPo through a 5 V buck converter. Shows a power diagram, a signal diagram, a pin table and a first power-on checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6070,#a3a6b8);--line:light-dark(#dcdde3,#2a2c3e);--ac:light-dark(#1d2bd8,#8c96ff);--red:light-dark(#d62828,#ff6b6b);--soft:light-dark(#f3f4f8,#161827)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,32px);margin-top:1.8em}
+p{max-width:70ch}.lead{font-size:18px;color:var(--mut);margin:0 0 18px}
+figure{margin:18px 0 8px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--soft)}
+figure svg{display:block;width:100%;height:auto;font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px;max-width:none}
+svg .bx{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .nano{fill:var(--ac);fill-opacity:.1;stroke:var(--ac);stroke-width:2}
+svg .w{stroke:var(--ac);stroke-width:2;fill:none}
+svg .p{stroke:var(--red);stroke-width:3;fill:none}
+svg .g{stroke:var(--ink);stroke-width:2.5;fill:none}
+svg .s{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .t{font-weight:700}svg .m{fill:var(--mut);font-size:12px}svg .rt{fill:var(--red);font-weight:700}svg .at{fill:var(--ac);font-weight:600}
+svg .dot{fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}td.n{text-align:right;white-space:nowrap}
+td b{font-weight:600}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.m{color:var(--ac);border-color:var(--ac)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 4px}.sum div{font-size:14px;color:var(--mut)}.sum b{display:block;font-size:28px;color:var(--ink);font-family:Spectral,Georgia,serif}
+ol li,ul li{margin:.35em 0;max-width:75ch}
+.warn{border-left:4px solid var(--red);padding:10px 14px;background:var(--soft);border-radius:0 8px 8px 0;margin:14px 0;max-width:80ch}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:8px 0 14px;font-size:14px}nav a{color:var(--ac)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><main>
+
+<h1>Archery robot electronics</h1>
+<p class="lead">11 kinds of parts, all running on one 5 V supply from the battery. Below are the power diagram, the signal diagram (which Nano pin goes where), the parts list and a checklist for the first power-on.</p>
+<div class="sum"><div><b>2</b>motors (rule max 4)</div><div><b>3</b>sensors (rule max 4)</div><div><b>13</b>Nano pins used</div><div><b>5 V</b>for every part</div></div>
+<nav class="scroll"><a href="#power">Power diagram</a><a href="#signals">Signal diagram</a><a href="#parts">Parts list</a><a href="#pins">Pin table</a><a href="#check">First power-on</a></nav>
+
+<h2 id="power">1. Power: battery → 5 V → everything</h2>
+<figure>
+<svg viewBox="0 0 1030 320" role="img" aria-label="The 2S LiPo feeds a buck converter that makes 5 V. The 5 V line and the ground line go to the Nano, the ULN2003 board, the servo and the HC-SR04, with a 470 microfarad capacitor between 5 V and ground beside the servo.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="20" y="105" width="150" height="100" rx="8"/><text class="t" x="95" y="145" text-anchor="middle">2S LiPo</text><text x="95" y="165" text-anchor="middle">7.4 V, ~1000 mAh</text><text class="m" x="95" y="185" text-anchor="middle">low in the base</text>
+<rect class="bx" x="265" y="105" width="160" height="100" rx="8"/><text class="t" x="345" y="145" text-anchor="middle">Buck converter</text><text x="345" y="165" text-anchor="middle">set to 5.0 V</text><text class="m" x="345" y="185" text-anchor="middle">≥ 2 A</text>
+<text class="m" x="272" y="128">IN+</text><text class="m" x="272" y="197">IN−</text><text class="m" x="418" y="128" text-anchor="end">OUT+</text><text class="m" x="418" y="197" text-anchor="end">OUT−</text>
+<path class="p" d="M170 125H265"/><path class="g" d="M170 185H265"/>
+<rect x="205" y="112" width="24" height="86" rx="4" fill="none" stroke="currentColor" stroke-dasharray="4 3"/><text class="m" x="217" y="228" text-anchor="middle">plug = on/off</text>
+<text class="rt" x="217" y="100" text-anchor="middle">7.4 V</text>
+<path class="p" d="M425 125H445V50H1005"/><text class="rt" x="455" y="42">5 V line (red wires)</text>
+<path class="g" d="M425 185H445V290H1005"/><text class="t" x="455" y="312">GND line: every ground joins here (black wires)</text>
+<g id="loads">
+<rect class="bx" x="465" y="140" width="110" height="80" rx="6"/><text class="t" x="520" y="175" text-anchor="middle">Nano</text><text class="m" x="520" y="195" text-anchor="middle">5V pin, GND</text>
+<rect class="bx" x="595" y="140" width="110" height="80" rx="6"/><text class="t" x="650" y="175" text-anchor="middle">ULN2003</text><text class="m" x="650" y="195" text-anchor="middle">+, − → stepper</text>
+<rect class="bx" x="765" y="140" width="110" height="80" rx="6"/><text class="t" x="820" y="175" text-anchor="middle">Servo</text><text class="m" x="820" y="195" text-anchor="middle">red +, brown −</text>
+<rect class="bx" x="895" y="140" width="110" height="80" rx="6"/><text class="t" x="950" y="175" text-anchor="middle">HC-SR04</text><text class="m" x="950" y="195" text-anchor="middle">VCC, GND</text>
+</g>
+<path class="p" d="M500 50V140M630 50V140M800 50V140M930 50V140"/>
+<path class="g" d="M540 220V290M670 220V290M840 220V290M970 220V290"/>
+<circle class="dot" cx="500" cy="50" r="4"/><circle class="dot" cx="630" cy="50" r="4"/><circle class="dot" cx="735" cy="50" r="4"/><circle class="dot" cx="800" cy="50" r="4"/>
+<circle class="dot" cx="540" cy="290" r="4"/><circle class="dot" cx="670" cy="290" r="4"/><circle class="dot" cx="735" cy="290" r="4"/><circle class="dot" cx="840" cy="290" r="4"/>
+<path class="p" d="M735 50V172"/><path class="s" d="M719 172H751" stroke-width="3"/><path class="s" d="M719 186Q735 178 751 186" stroke-width="3"/><path class="g" d="M735 183V290"/>
+<text class="rt" x="713" y="168" text-anchor="end">+</text><text class="t" x="735" y="262" text-anchor="middle" font-size="12">470 µF</text>
+
+</svg>
+<figcaption>The motors take their current straight from the buck converter, not through the Nano. The 470 µF capacitor sits right next to the servo (long leg / “+” to 5 V) and stops servo current spikes from resetting the Nano.</figcaption>
+</figure>
+
+<h2 id="signals">2. Signals: which Nano pin goes where</h2>
+<figure>
+<svg viewBox="0 0 1000 620" role="img" aria-label="The Nano's left pins go to the start button (D2), the home switch (D3), the buzzer (D12) and the 2 LEDs through 220 ohm resistors (A0, A1). Its right pins go to the ULN2003 inputs IN1 to IN4 (D4 to D7), the servo signal (D9) and the HC-SR04 TRIG and ECHO (D10, D11).">
+<g id="nano"><rect class="nano" x="410" y="60" width="180" height="480" rx="10"/>
+<text class="t" x="500" y="95" text-anchor="middle" font-size="16">Arduino Nano</text><text class="m" x="500" y="114" text-anchor="middle">USB end up</text>
+<text class="at" x="420" y="155">D2</text><text class="at" x="420" y="235">D3</text><text class="at" x="420" y="315">D12</text><text class="at" x="420" y="395">A0</text><text class="at" x="420" y="475">A1</text>
+<text class="at" x="580" y="135" text-anchor="end">D4</text><text class="at" x="580" y="170" text-anchor="end">D5</text><text class="at" x="580" y="205" text-anchor="end">D6</text><text class="at" x="580" y="240" text-anchor="end">D7</text><text class="at" x="580" y="335" text-anchor="end">D9</text><text class="at" x="580" y="435" text-anchor="end">D10</text><text class="at" x="580" y="475" text-anchor="end">D11</text>
+<text class="rt" x="470" y="530" text-anchor="middle">5V</text><text class="t" x="530" y="530" text-anchor="middle">GND</text></g>
+<!-- ground symbol paths -->
+<path class="g" d="M110 150V166M98 166H122M102 171H118M107 176H113"/>
+<path class="g" d="M110 230V246M98 246H122M102 251H118M107 256H113"/>
+<path class="g" d="M110 310V326M98 326H122M102 331H118M107 336H113"/>
+<path class="g" d="M110 390V406M98 406H122M102 411H118M107 416H113"/>
+<path class="g" d="M110 470V486M98 486H122M102 491H118M107 496H113"/>
+<!-- button D2 -->
+<path class="w" d="M410 150H298"/><circle cx="295" cy="150" r="3" class="s"/><circle cx="245" cy="150" r="3" class="s"/><path class="g" d="M242 150H110"/>
+<path class="s" d="M238 136H302M270 136V124" stroke-width="2"/><text class="t" x="270" y="114" text-anchor="middle">Start button</text>
+<!-- home switch D3 -->
+<path class="w" d="M410 230H298"/><circle cx="295" cy="230" r="3" class="s"/><circle cx="245" cy="230" r="3" class="s"/><path class="g" d="M242 230H110"/>
+<path class="s" d="M247 228L290 212" stroke-width="2"/><text class="t" x="270" y="198" text-anchor="middle">Home switch</text><text class="m" x="190" y="222" text-anchor="middle">C</text><text class="m" x="340" y="222" text-anchor="middle">NO</text>
+<!-- buzzer D12 -->
+<path class="w" d="M410 310H288"/><circle cx="270" cy="310" r="18" class="s"/><text x="270" y="315" text-anchor="middle" font-size="12">BZ</text><path class="g" d="M252 310H110"/>
+<text class="t" x="270" y="280" text-anchor="middle">Active buzzer</text><text class="rt" x="296" y="302">+</text>
+<!-- LEDs A0 A1 -->
+<g id="led1"><path class="w" d="M410 390H362"/><rect x="322" y="382" width="40" height="16" class="s"/><text class="m" x="342" y="374" text-anchor="middle">220 Ω</text><path class="w" d="M322 390H262"/>
+<path d="M262 378V402L238 390Z" fill="none" stroke="currentColor" stroke-width="2"/><path class="s" d="M236 378V402" stroke-width="2.5"/><path class="s" d="M246 372l-8-10M256 372l-8-10" stroke-width="1.4"/><path class="g" d="M236 390H110"/>
+<text class="t" x="180" y="372" text-anchor="middle">LED 1</text></g>
+<g transform="translate(0 80)"><path class="w" d="M410 390H362"/><rect x="322" y="382" width="40" height="16" class="s"/><text class="m" x="342" y="374" text-anchor="middle">220 Ω</text><path class="w" d="M322 390H262"/>
+<path d="M262 378V402L238 390Z" fill="none" stroke="currentColor" stroke-width="2"/><path class="s" d="M236 378V402" stroke-width="2.5"/><path class="s" d="M246 372l-8-10M256 372l-8-10" stroke-width="1.4"/><path class="g" d="M236 390H110"/>
+<text class="t" x="180" y="372" text-anchor="middle">LED 2</text></g>
+<text class="m" x="250" y="530" text-anchor="middle">LED: long leg toward the resistor,</text><text class="m" x="250" y="546" text-anchor="middle">short leg (flat side) to GND</text>
+<!-- ULN2003 -->
+<rect class="bx" x="680" y="100" width="130" height="170" rx="6"/><text class="t" x="745" y="285" text-anchor="middle">ULN2003 board</text>
+<text class="m" x="688" y="134">IN1</text><text class="m" x="688" y="169">IN2</text><text class="m" x="688" y="204">IN3</text><text class="m" x="688" y="239">IN4</text>
+<path class="w" d="M590 130H680M590 165H680M590 200H680M590 235H680"/>
+<path class="p" d="M760 100V70M750 70H770"/><text class="rt" x="760" y="62" text-anchor="middle">+5V</text><text class="m" x="772" y="118">+</text>
+<path class="g" d="M795 100V84M783 84H807M787 79H803M792 74H798"/><text class="m" x="790" y="118" text-anchor="end">−</text>
+<path class="s" d="M810 185H860" stroke-width="5"/><text class="m" x="835" y="176" text-anchor="middle">plug</text>
+<circle cx="902" cy="185" r="40" class="s" stroke-width="2"/><text class="t" x="902" y="183" text-anchor="middle" font-size="18">M</text><text class="m" x="902" y="202" text-anchor="middle">28BYJ-48</text><text class="m" x="902" y="242" text-anchor="middle">stepper (lift)</text>
+<!-- servo -->
+<rect class="bx" x="700" y="305" width="130" height="56" rx="6"/><text class="t" x="765" y="330" text-anchor="middle">MG90S servo</text><text class="m" x="765" y="348" text-anchor="middle">trigger</text>
+<path class="w" d="M590 330H700"/><text class="m" x="645" y="322" text-anchor="middle">orange</text>
+<path class="p" d="M830 318H880V304M870 304H890"/><text class="rt" x="880" y="296" text-anchor="middle">+5V</text><text class="m" x="838" y="313">red</text>
+<path class="g" d="M830 348H930V364M918 364H942M922 369H938M927 374H933"/><text class="m" x="838" y="362">brown</text>
+<!-- HC-SR04 -->
+<rect class="bx" x="700" y="400" width="150" height="100" rx="6"/><text class="t" x="775" y="455" text-anchor="middle">HC-SR04</text>
+<text class="m" x="708" y="435">TRIG</text><text class="m" x="708" y="475">ECHO</text><text class="m" x="842" y="420" text-anchor="end">VCC</text><text class="m" x="842" y="490" text-anchor="end">GND</text>
+<path class="w" d="M590 430H700M590 470H700"/>
+<path class="p" d="M850 416H900V402M890 402H910"/><text class="rt" x="900" y="394" text-anchor="middle">+5V</text>
+<path class="g" d="M850 486H930V502M918 502H942M922 507H938M927 512H933"/>
+<!-- Nano power -->
+<path class="p" d="M470 540V570M460 570H480"/><text class="rt" x="470" y="590" text-anchor="middle">+5V</text>
+<path class="g" d="M530 540V560M518 560H542M522 565H538M527 570H533"/>
+<text class="m" x="500" y="612" text-anchor="middle">+5V and ground symbols = the red and black lines in diagram 1</text>
+</svg>
+<figcaption>Blue = signal wires (Nano pin → part). The button and home switch need no resistor: the code turns on the Nano's internal pull-ups, so a pressed button or switch reads LOW.</figcaption>
+</figure>
+
+<h2 id="parts">3. Parts list</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Qty</th><th>Job</th><th>Buying notes</th></tr></thead><tbody id="parts-b"></tbody></table>
+
+<h2 id="pins">4. Pin table (to tick off while wiring)</h2>
+<table class="stack"><thead><tr><th>Nano pin</th><th>Goes to</th><th>Wire</th></tr></thead><tbody id="pins-b"></tbody></table>
+
+<h2 id="check">5. First power-on, in this order</h2>
+<div class="warn"><b>Set the buck converter before anything is connected to it.</b> Many buck boards come set to 12 V or more, and that would burn the Nano, the servo and the sensor at once.</div>
+<ol>
+<li>Plug only the LiPo into the buck converter. Measure OUT+ and OUT− with a multimeter and turn the small brass screw until it reads <b>5.0 V</b> (5.0–5.2 is fine).</li>
+<li>Unplug the LiPo. Wire the red 5 V line and the black GND line as in diagram 1, with the 470 µF capacitor next to the servo (its stripe side, −, to GND).</li>
+<li>Wire the signals as in diagram 2 and tick each row of the pin table.</li>
+<li>Before plugging in, check with the multimeter (beep mode) that 5 V and GND are <b>not</b> connected to each other.</li>
+<li>Upload the code by USB <b>with the LiPo unplugged</b>. Never have both plugged in at once: the two 5 V sources would fight.</li>
+<li>Unplug USB, plug in the LiPo. The robot homes (the carriage goes down to the switch) and LED 1 lights up. If the 2 LEDs blink in turn and it beeps 5 times, it couldn't find the home switch: check the D3 wire.</li>
+</ol>
+<ul>
+<li>Charge the LiPo only with a LiPo balance charger, never leave it charging alone, and stop using it if it gets puffy.</li>
+<li>Use 22 AWG wire (or thicker) from the battery to the buck converter and from the buck to the motors; normal jumper wires are fine for the signals.</li>
+<li>If upload fails on a clone Nano: Tools → Processor → “ATmega328P (Old Bootloader)”, and install the CH340 driver.</li>
+</ul>
+
+</main>
+<script>{
+const parts=[
+['Arduino Nano (ATmega328P)','1','Brain (the 1 allowed controller)','Clone with CH340 USB chip is fine. Buy a spare.'],
+['28BYJ-48 stepper, 5 V version','1','<span class="tag m">Motor 1</span> lifts the bow','Usually sold together with the ULN2003 board. Make sure it says 5 V, not 12 V.'],
+['ULN2003 driver board','1','Drives the stepper','Comes with the motor. 4 LEDs on it blink when the motor steps.'],
+['MG90S servo (metal gears)','1','<span class="tag m">Motor 2</span> trigger latch','Not the plastic SG90: it can strip under the band.'],
+['HC-SR04 ultrasonic sensor','1','<span class="tag">Sensor 3</span> target distance','The 5 V version (HC-SR04, not HC-SR04P 3.3 V-only boards that some shops mix up).'],
+['Micro limit switch','1','<span class="tag">Sensor 2</span> home (bottom)','The small one with a lever, 3 pins: use C and NO.'],
+['Push button, 12 mm, momentary','1','<span class="tag">Sensor 1</span> start / stop','Momentary (springs back), not a latching on/off button.'],
+['LED 5 mm','2','Show which shot is next','Any colour. Plus 2 × 220 Ω resistors (anything 150–470 Ω works).'],
+['Active buzzer, 5 V','1','Beeps (shot, errors)','“Active” = beeps by itself on 5 V. A passive one stays silent with this code.'],
+['2S LiPo 7.4 V, ~1000 mAh','1','Battery','With a plug (XT30 or JST) and a matching plug on the buck wires. Plus a LiPo balance charger.'],
+['Buck converter, adjustable, ≥ 2 A','1','Makes 5 V for everything','LM2596 or MP1584 module. Set to 5.0 V before connecting (see section 5).'],
+['Capacitor 470 µF, ≥ 10 V','1','Stops servo spikes','Electrolytic. Stripe side = −.'],
+['Jumper wires (female–female), about 45 cm','≈ 15','Carriage to base','For the moving wires (stepper board 6, servo 3, sensor 4) plus spares.'],
+['Red/black wire 22 AWG, heat-shrink, cable ties','','Power wiring','Solder or screw-terminal the power joins; don’t rely on jumper pins for the 5 V line.']];
+document.getElementById('parts-b').innerHTML=parts.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+const pins=[['D2','Start button, other leg → GND','2 wires'],['D3','Home switch C; NO → GND','2 wires'],['D4','ULN2003 IN1','jumper'],['D5','ULN2003 IN2','jumper'],['D6','ULN2003 IN3','jumper'],['D7','ULN2003 IN4','jumper'],['D9','Servo signal','orange'],['D10','HC-SR04 TRIG','jumper'],['D11','HC-SR04 ECHO (no divider needed on the Nano)','jumper'],['D12','Buzzer + (buzzer − → GND)','2 wires'],['A0','220 Ω → LED 1 long leg; short leg → GND','2 wires'],['A1','220 Ω → LED 2 long leg; short leg → GND','2 wires'],['5V','Buck OUT+ (same line as ULN +, servo red, HC-SR04 VCC)','red'],['GND','Buck OUT− and every other ground','black']];
+document.getElementById('pins-b').innerHTML=pins.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}</script>
+</body></html>
