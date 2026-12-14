@@ -42,7 +42,7 @@ class HallmarkScreen extends StatelessWidget {
                   child: Row(children: [
                     SizedBox(
                       width: 64,
-                      child: Text(k.stamp, style: const TextStyle(color: AppColors.gold, fontSize: 22, fontWeight: FontWeight.w800)),
+                      child: Text(k.stamp, style: const TextStyle(color: AppColors.accent, fontSize: 22, fontWeight: FontWeight.w800)),
                     ),
                     Expanded(child: Text('عيار ${k.karat}  ·  ${(k.purity * 100).toStringAsFixed(1)}% ذهب', style: const TextStyle(fontSize: 16))),
                   ]),

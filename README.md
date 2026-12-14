@@ -6,6 +6,7 @@ A simple Arabic app (Android and iPhone) that helps people in Libya who don't kn
 - **Valuation (التقدير):** weight + karat + workmanship → fair buy price and approximate sell price.
 - **Zakat calculator:** nisab check, 2.5% amount, and the hawl (lunar year) due date.
 - **Hallmark check (التحقق من الدمغة):** what the stamp numbers mean and how to spot plated gold.
+- **Look:** light theme in sand, terracotta, olive and saffron, inspired by the painted triangles of Ghadames houses. Bottom tabs: Prices · Valuation · Zakat · More.
 - **Learn:** short beginner lessons.
 - **Settings:** override the dollar rate.
 

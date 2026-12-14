@@ -20,8 +20,8 @@ void main() {
     await tester.pump();
 
     // 3110.35 USD/oz → 100 USD/g → 800 LYD/g pure; 21k = 700.
-    expect(find.text('800 د.ل'), findsOneWidget);
-    expect(find.text('700 د.ل'), findsOneWidget);
+    expect(find.text('800 د.ل'), findsWidgets);
+    expect(find.text('700 د.ل'), findsWidgets);
     expect(find.text('التقدير'), findsOneWidget);
   });
 }

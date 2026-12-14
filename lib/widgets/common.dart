@@ -3,46 +3,94 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 
-/// App colours: deep night blue with Libyan gold.
+/// App colours, taken from the painted triangles inside Ghadames houses:
+/// sand walls, terracotta red, olive green and saffron gold.
 class AppColors {
-  static const bg = Color(0xFF0E1A2E);
-  static const card = Color(0xFF17263F);
-  static const cardBorder = Color(0xFF2B3D5C);
-  static const gold = Color(0xFFD9B25F);
-  static const goldSoft = Color(0xFF3A3424);
-  static const text = Color(0xFFF3EEE2);
-  static const muted = Color(0xFF9AA6BA);
-  static const up = Color(0xFF6BC48F);
-  static const down = Color(0xFFE07A6E);
+  static const bg = Color(0xFFF5EEE1); // sand
+  static const card = Color(0xFFFFFBF4); // whitewash
+  static const cardBorder = Color(0xFFE6DAC4);
+  static const accent = Color(0xFFA8432A); // terracotta
+  static const accentSoft = Color(0xFFF3DDD3);
+  static const green = Color(0xFF2F5D4A); // olive
+  static const saffron = Color(0xFFC9962B);
+  static const text = Color(0xFF2A1E17); // dark earth
+  static const muted = Color(0xFF7D6E60);
+  static const up = Color(0xFF2F7D52);
+  static const down = Color(0xFFB23B2A);
 }
 
 ThemeData buildTheme() {
-  const scheme = ColorScheme.dark(
-    primary: AppColors.gold,
-    onPrimary: Color(0xFF1B1405),
+  const scheme = ColorScheme.light(
+    primary: AppColors.accent,
+    onPrimary: Colors.white,
+    secondary: AppColors.green,
     surface: AppColors.bg,
     onSurface: AppColors.text,
-    secondary: AppColors.gold,
   );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: 'Tajawal');
+  final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: 'Almarai');
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.bg,
       foregroundColor: AppColors.text,
-      centerTitle: true,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: false,
       elevation: 0,
-      titleTextStyle: TextStyle(fontFamily: 'Tajawal', fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text),
+      titleTextStyle: TextStyle(fontFamily: 'Almarai', fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.text),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.card,
+      indicatorColor: AppColors.accentSoft,
+      surfaceTintColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
+            fontFamily: 'Almarai',
+            fontSize: 12.5,
+            fontWeight: st.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w400,
+            color: st.contains(WidgetState.selected) ? AppColors.accent : AppColors.muted,
+          )),
+      iconTheme: WidgetStateProperty.resolveWith((st) =>
+          IconThemeData(color: st.contains(WidgetState.selected) ? AppColors.accent : AppColors.muted)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.card,
       labelStyle: const TextStyle(color: AppColors.muted),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.cardBorder)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.cardBorder)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.gold)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.cardBorder)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.cardBorder)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.accent, width: 1.6)),
     ),
   );
+}
+
+/// A strip of Ghadames-style triangles used as a decorative border.
+class GhadamesBand extends StatelessWidget {
+  const GhadamesBand({super.key, this.height = 14});
+  final double height;
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _TrianglePainter()));
+}
+
+class _TrianglePainter extends CustomPainter {
+  static const _colors = [AppColors.accent, AppColors.green, AppColors.saffron];
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.height * 1.15;
+    var i = 0;
+    canvas.clipRect(Offset.zero & size);
+    for (double x = 0; x < size.width; x += w) {
+      final path = Path()
+        ..moveTo(x, size.height)
+        ..lineTo(x + w / 2, 0)
+        ..lineTo(x + w, size.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = _colors[i % 3]);
+      i++;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Gives every screen access to [AppState] and rebuilds on change.
@@ -85,8 +133,8 @@ class AppCard extends StatelessWidget {
     return Material(
       color: AppColors.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: highlight ? AppColors.gold.withValues(alpha: 0.55) : AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: highlight ? AppColors.accent : AppColors.cardBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
@@ -105,8 +153,8 @@ class GoldIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: filled ? AppColors.gold : AppColors.goldSoft, shape: BoxShape.circle),
-      child: Icon(icon, color: filled ? AppColors.bg : AppColors.gold, size: size * 0.5),
+      decoration: BoxDecoration(color: filled ? AppColors.accent : AppColors.accentSoft, borderRadius: BorderRadius.circular(size * 0.28)),
+      child: Icon(icon, color: filled ? Colors.white : AppColors.accent, size: size * 0.5),
     );
   }
 }
@@ -117,7 +165,11 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
-        child: Text(text, style: const TextStyle(color: AppColors.gold, fontSize: 16, fontWeight: FontWeight.w700)),
+        child: Row(children: [
+          CustomPaint(size: const Size(12, 10), painter: _MiniTriangle()),
+          const SizedBox(width: 8),
+          Text(text, style: const TextStyle(color: AppColors.green, fontSize: 16, fontWeight: FontWeight.w800)),
+        ]),
       );
 }
 
@@ -129,9 +181,9 @@ class InfoNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.goldSoft.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(16)),
+        decoration: const BoxDecoration(color: Color(0xFFEDE3D0), border: BorderDirectional(start: BorderSide(color: AppColors.green, width: 3))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: AppColors.gold, size: 20),
+          Icon(icon, color: AppColors.green, size: 20),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: const TextStyle(color: AppColors.text, height: 1.6, fontSize: 14))),
         ]),
@@ -185,4 +237,21 @@ double parseNum(String s) {
     }
   }
   return double.tryParse(b.toString()) ?? 0;
+}
+
+class _MiniTriangle extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, size.height)
+        ..lineTo(size.width / 2, 0)
+        ..lineTo(size.width, size.height)
+        ..close(),
+      Paint()..color = AppColors.accent,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

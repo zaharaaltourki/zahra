@@ -55,7 +55,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const PriceStatusBanner(),
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('النصاب اليوم', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700, fontSize: 16)),
+              const Text('النصاب اليوم', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               Text('الذهب: ${goldNisabGrams.toInt()} غرام عيار 24 ≈ ${s.hasPrices ? lyd(goldNisabGrams * s.pureGoldGram) : '—'}'),
               const SizedBox(height: 4),
@@ -83,7 +83,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               else ...[
                 const Text('الزكاة الواجبة (2.5%)', style: TextStyle(fontSize: 16)),
                 const SizedBox(height: 6),
-                Text(lyd(r.zakatLyd), style: const TextStyle(color: AppColors.gold, fontSize: 30, fontWeight: FontWeight.w800)),
+                Text(lyd(r.zakatLyd), style: const TextStyle(color: AppColors.accent, fontSize: 30, fontWeight: FontWeight.w800)),
                 if (r.goldZakatGrams > 0) Text('أو ${grams(r.goldZakatGrams)} من الذهب الصافي'),
               ],
             ]),
@@ -125,7 +125,7 @@ class _HawlText extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('موعد الزكاة: ${f.format(due)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
-      Text(left > 0 ? 'باقي $left يوماً' : 'حان موعد الزكاة', style: const TextStyle(color: AppColors.gold)),
+      Text(left > 0 ? 'باقي $left يوماً' : 'حان موعد الزكاة', style: const TextStyle(color: AppColors.accent)),
     ]);
   }
 }

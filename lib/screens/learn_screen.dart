@@ -48,7 +48,7 @@ class LearnScreen extends StatelessWidget {
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 leading: GoldIcon(l.icon, size: 40),
-                iconColor: AppColors.gold,
+                iconColor: AppColors.accent,
                 collapsedIconColor: AppColors.muted,
                 title: Text(l.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),

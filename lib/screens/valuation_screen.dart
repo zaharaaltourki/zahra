@@ -37,7 +37,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
             Expanded(child: Text(label, style: TextStyle(color: big ? AppColors.text : AppColors.muted, fontSize: big ? 17 : 15))),
-            Text(value, style: TextStyle(fontSize: big ? 24 : 17, fontWeight: FontWeight.w800, color: big ? AppColors.gold : AppColors.text)),
+            Text(value, style: TextStyle(fontSize: big ? 24 : 17, fontWeight: FontWeight.w800, color: big ? AppColors.accent : AppColors.text)),
           ]),
         );
 
@@ -56,8 +56,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 ChoiceChip(
                   label: Text('عيار ${k.karat}', style: const TextStyle(fontSize: 15)),
                   selected: _karat == k.karat,
-                  selectedColor: AppColors.gold,
-                  labelStyle: TextStyle(color: _karat == k.karat ? AppColors.bg : AppColors.text),
+                  selectedColor: AppColors.accent,
+                  labelStyle: TextStyle(color: _karat == k.karat ? Colors.white : AppColors.text),
                   onSelected: (_) => setState(() => _karat = k.karat),
                 ),
             ],
