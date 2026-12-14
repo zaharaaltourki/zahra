@@ -32,6 +32,13 @@ LYD per gram (21k) = 24k price × 21/24
   - **In the app:** if the rate is more than 2 days old, a note warns that it may be out of date. Settings shows when
     the rate was last posted and when it was last checked.
 
+## Today's prices image
+
+Prices tab → share button (or More → صورة أسعار اليوم للنشر). It makes a 1080×1350 image (the 4:5 size Facebook and
+Instagram show largest) with today's 24/22/21/18k gram prices, the gold lira, silver, the dollar rate and the website
+link, in the app's language. On phones it opens the share sheet (Facebook, WhatsApp, save to photos); on a computer
+it downloads the PNG.
+
 ## Testing the app
 
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
