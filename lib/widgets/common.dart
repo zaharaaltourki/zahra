@@ -4,32 +4,71 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../l10n.dart';
 
-/// App colours from Libyan culture: the crimson and gold embroidery of the
-/// Libyan bridal dress, the sand and whitewash of Ghadames, olive green.
+/// PREVIEW FLAGS (build with --dart-define=FABRIC=true / DARK=true).
+/// FABRIC: the burgundy, black and white woven Libyan fabric theme.
+const bool kFabric = bool.fromEnvironment('FABRIC');
+const bool kDark = bool.fromEnvironment('DARK');
+
+/// Picks a colour for: current theme / fabric light / fabric dark.
 class AppColors {
-  static const bg = Color(0xFFF4ECDD); // sand
-  static const card = Color(0xFFFFFAF1); // whitewash
-  static const cardBorder = Color(0xFFE4D6BE);
-  static const accent = Color(0xFF8E1F1F); // bridal crimson
-  static const accentDeep = Color(0xFF6B1414);
-  static const accentSoft = Color(0xFFF2DCD3);
-  static const green = Color(0xFF2F5D4A); // olive
-  static const saffron = Color(0xFFC9962B); // embroidery gold
+  static const bg = kFabric
+      ? (kDark ? Color(0xFF151012) : Color(0xFFF3EEE6))
+      : Color(0xFFF4ECDD);
+  static const card = kFabric
+      ? (kDark ? Color(0xFF211A1C) : Color(0xFFFCFAF6))
+      : Color(0xFFFFFAF1);
+  static const cardBorder = kFabric
+      ? (kDark ? Color(0xFF3A2E31) : Color(0xFFE2D9D2))
+      : Color(0xFFE4D6BE);
+  static const header = kFabric
+      ? (kDark ? Color(0xFF5C1520) : Color(0xFF7B1E2B))
+      : Color(0xFF8E1F1F);
+  static const accent = kFabric
+      ? (kDark ? Color(0xFFD3687A) : Color(0xFF7B1E2B))
+      : Color(0xFF8E1F1F);
+  static const accentDeep = kFabric
+      ? (kDark ? Color(0xFF3E0E16) : Color(0xFF55121D))
+      : Color(0xFF6B1414);
+  static const accentSoft = kFabric
+      ? (kDark ? Color(0xFF3B2128) : Color(0xFFF0DEE0))
+      : Color(0xFFF2DCD3);
+  static const green = kFabric
+      ? (kDark ? Color(0xFFCFC5C7) : Color(0xFF231A1C))
+      : Color(0xFF2F5D4A);
+  static const saffron = kFabric ? Color(0xFFF4EEE6) : Color(0xFFC9962B);
   static const cream = Color(0xFFFBF1DE);
-  static const text = Color(0xFF2A1A14); // dark earth
-  static const muted = Color(0xFF7D6E60);
-  static const up = Color(0xFF2F7D52);
-  static const down = Color(0xFFB23B2A);
+  static const ink = kFabric
+      ? (kDark ? Color(0xFFF1EAE3) : Color(0xFF1B1416))
+      : Color(0xFFC9962B);
+  static const note = kFabric
+      ? (kDark ? Color(0xFF2A2124) : Color(0xFFECE5DD))
+      : Color(0xFFEDE3D0);
+  static const text = kFabric
+      ? (kDark ? Color(0xFFF1EAE3) : Color(0xFF1F1517))
+      : Color(0xFF2A1A14);
+  static const muted = kFabric
+      ? (kDark ? Color(0xFFA99CA0) : Color(0xFF6E6265))
+      : Color(0xFF7D6E60);
+  static const up = kDark ? Color(0xFF6BC48F) : Color(0xFF2F7D52);
+  static const down = kDark ? Color(0xFFE07A6E) : Color(0xFFB23B2A);
 }
 
 ThemeData buildTheme() {
-  const scheme = ColorScheme.light(
-    primary: AppColors.accent,
-    onPrimary: Colors.white,
-    secondary: AppColors.green,
-    surface: AppColors.bg,
-    onSurface: AppColors.text,
-  );
+  const scheme = kDark
+      ? ColorScheme.dark(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          secondary: AppColors.green,
+          surface: AppColors.bg,
+          onSurface: AppColors.text,
+        )
+      : ColorScheme.light(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          secondary: AppColors.green,
+          surface: AppColors.bg,
+          onSurface: AppColors.text,
+        );
   final base = ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
@@ -38,7 +77,7 @@ ThemeData buildTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.accent,
+      backgroundColor: AppColors.header,
       foregroundColor: AppColors.cream,
       surfaceTintColor: Colors.transparent,
       centerTitle: true,
@@ -102,7 +141,7 @@ class GhadamesBand extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: height,
     width: double.infinity,
-    child: CustomPaint(painter: _TrianglePainter()),
+    child: CustomPaint(painter: kFabric ? _TeethPainter() : _TrianglePainter()),
   );
 }
 
@@ -248,7 +287,7 @@ class InfoNote extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: const BoxDecoration(
-      color: Color(0xFFEDE3D0),
+      color: AppColors.note,
       border: BorderDirectional(
         start: BorderSide(color: AppColors.green, width: 3),
       ),
@@ -338,7 +377,7 @@ class _MiniTriangle extends CustomPainter {
         ..lineTo(size.width / 2, size.height)
         ..lineTo(0, size.height / 2)
         ..close(),
-      Paint()..color = AppColors.saffron,
+      Paint()..color = kFabric ? AppColors.accent : AppColors.saffron,
     );
   }
 
@@ -351,7 +390,7 @@ class EmbroideryBand extends StatelessWidget {
   const EmbroideryBand({
     super.key,
     this.height = 18,
-    this.background = AppColors.accent,
+    this.background = AppColors.header,
   });
   final double height;
   final Color background;
@@ -360,7 +399,9 @@ class EmbroideryBand extends StatelessWidget {
     height: height,
     width: double.infinity,
     color: background,
-    child: CustomPaint(painter: _EmbroideryPainter()),
+    child: CustomPaint(
+      painter: kFabric ? _FabricPainter() : _EmbroideryPainter(),
+    ),
   );
 }
 
@@ -457,11 +498,139 @@ class _ArchPainter extends CustomPainter {
     );
     final inner = shape(outer.deflate(9));
     final studs = Paint()..color = AppColors.saffron;
+    var n = 0;
     for (final m in inner.computeMetrics()) {
       for (double d = 0; d < m.length; d += 16) {
         final t = m.getTangentForOffset(d);
-        if (t != null) canvas.drawCircle(t.position, 2.4, studs);
+        if (t == null) continue;
+        if (kFabric) {
+          // Woven "teeth": small squares alternating ink and burgundy.
+          canvas.drawRect(
+            Rect.fromCenter(center: t.position, width: 5, height: 5),
+            Paint()..color = n.isEven ? AppColors.ink : AppColors.accent,
+          );
+          n++;
+        } else {
+          canvas.drawCircle(t.position, 2.4, studs);
+        }
       }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Woven band from the Libyan fabric: checkered "teeth" borders, a white
+/// field with fine diagonal threads, and black diamonds and hourglasses.
+class _FabricPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    const black = Color(0xFF1B1416);
+    const white = Color(0xFFF4EEE6);
+    final h = size.height;
+    final sq = (h / 6).clamp(3.0, 6.0);
+    // Teeth rows.
+    for (var row = 0; row < 2; row++) {
+      final y = row == 0 ? 0.0 : h - sq;
+      var i = row;
+      for (double x = 0; x < size.width; x += sq) {
+        canvas.drawRect(
+          Rect.fromLTWH(x, y, sq, sq),
+          Paint()..color = i.isEven ? black : white,
+        );
+        i++;
+      }
+    }
+    // White field with diagonal threads.
+    final field = Rect.fromLTWH(0, sq, size.width, h - 2 * sq);
+    canvas.drawRect(field, Paint()..color = white);
+    canvas.save();
+    canvas.clipRect(field);
+    final thread = Paint()
+      ..color = black.withValues(alpha: 0.28)
+      ..strokeWidth = 0.8;
+    for (double x = -field.height; x < size.width; x += 4) {
+      canvas.drawLine(
+        Offset(x, field.bottom),
+        Offset(x + field.height, field.top),
+        thread,
+      );
+    }
+    // Motifs: double diamond, then hourglass.
+    final fill = Paint()..color = black;
+    final mh = field.height * 0.78;
+    final top = field.top + (field.height - mh) / 2;
+    final w = mh * 2.4;
+    var k = 0;
+    for (double x = 4; x < size.width; x += w) {
+      final cy = top + mh / 2;
+      if (k.isEven) {
+        for (final dx in [mh * 0.55, mh * 1.45]) {
+          final cx = x + dx;
+          canvas.drawPath(
+            Path()
+              ..moveTo(cx, top)
+              ..lineTo(cx + mh * 0.42, cy)
+              ..lineTo(cx, top + mh)
+              ..lineTo(cx - mh * 0.42, cy)
+              ..close(),
+            fill,
+          );
+          canvas.drawCircle(Offset(cx, cy), mh * 0.1, Paint()..color = white);
+        }
+      } else {
+        final cx = x + mh;
+        canvas.drawPath(
+          Path()
+            ..moveTo(cx - mh * 0.55, top)
+            ..lineTo(cx + mh * 0.55, top)
+            ..lineTo(cx, cy)
+            ..close(),
+          fill,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(cx - mh * 0.55, top + mh)
+            ..lineTo(cx + mh * 0.55, top + mh)
+            ..lineTo(cx, cy)
+            ..close(),
+          fill,
+        );
+      }
+      k++;
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Thin divider of woven teeth: burgundy, black and white squares.
+class _TeethPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    const cols = [
+      Color(0xFF1B1416),
+      Color(0xFFF4EEE6),
+      Color(0xFF7B1E2B),
+      Color(0xFFF4EEE6),
+    ];
+    final sq = size.height / 2;
+    var i = 0;
+    for (double x = 0; x < size.width; x += sq) {
+      canvas.drawRect(
+        Rect.fromLTWH(x, 0, sq, sq),
+        Paint()..color = cols[i % 4],
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(x, sq, sq, sq),
+        Paint()..color = cols[(i + 2) % 4],
+      );
+      i++;
     }
   }
 

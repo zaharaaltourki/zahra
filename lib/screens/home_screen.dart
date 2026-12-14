@@ -83,7 +83,7 @@ class _PricesTabState extends State<PricesTab> {
         children: [
           // Crimson header with gold embroidery, like a Libyan bridal dress.
           Container(
-            color: AppColors.accent,
+            color: AppColors.header,
             padding: EdgeInsets.fromLTRB(
               20,
               MediaQuery.paddingOf(context).top + 10,
@@ -130,7 +130,10 @@ class _PricesTabState extends State<PricesTab> {
                       onPressed: () => s.setLang(s.isEnglish ? 'ar' : 'en'),
                       child: Text(
                         s.isEnglish ? 'ع' : 'EN',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
