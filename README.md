@@ -44,7 +44,7 @@ it downloads the PNG.
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
 download **wazna-android-apk**, unzip it, copy the `.apk` to an Android phone and open it (allow "install unknown apps").
 
-**Web (any phone, incl. iPhone):** https://zaharaaltourki.github.io/zahra/ — published from `main` by the "Publish web version" workflow (one-time setup: Settings → Pages → Source: GitHub Actions). On iPhone, open it in Safari → Share → Add to Home Screen.
+**Web (any phone, incl. iPhone):** https://wazna.ly (before the domain is connected: https://zaharaaltourki.github.io/zahra/) — published from `main` by the "Publish web version" workflow (one-time setup: Settings → Pages → Source: GitHub Actions; custom domain: Settings → Pages → Custom domain `wazna.ly`). The build reads the Pages settings and uses base path `/` with the custom domain, `/zahra/` without it. The page has a loading screen, Google/Facebook link-preview tags and `og.png`, `robots.txt` and `sitemap.xml`. On iPhone, open it in Safari → Share → Add to Home Screen.
 
 **iPhone app:** the build checks that the iOS version compiles. Installing it on an iPhone requires an
 Apple Developer account ($99/year) and TestFlight, or a Mac with Xcode.

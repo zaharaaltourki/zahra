@@ -9,7 +9,7 @@ import '../l10n.dart';
 import '../widgets/common.dart';
 
 /// Public link printed on the image.
-const shareLink = 'zaharaaltourki.github.io/zahra';
+const shareLink = 'wazna.ly';
 
 /// Size of the post in logical pixels; captured at ×3 → 1080×1350,
 /// the 4:5 portrait size Facebook and Instagram show largest in the feed.
