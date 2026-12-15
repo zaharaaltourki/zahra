@@ -1,59 +1,129 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- Replaced by `flutter build web --base-href`. "/" on wazna.ly. -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="أسعار الذهب والفضة بالدينار الليبي، حاسبة التقدير والزكاة، ودليل الدمغة.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
+  <title>وزنة — أسعار الذهب اليوم في ليبيا</title>
+  <meta name="description" content="أسعار الذهب والفضة اليوم في ليبيا بالدينار الليبي لكل عيار (24، 22، 21، 18) بسعر الدولار في السوق الموازي، مع حاسبة تقدير الذهب والزكاة ودليل الدمغة. مجاني.">
+  <meta name="keywords" content="سعر الذهب في ليبيا, سعر الذهب اليوم, عيار 21, سعر الدولار في ليبيا, السوق الموازي, الدينار الليبي, زكاة الذهب, وزنة, gold price Libya">
+  <link rel="canonical" href="https://wazna.ly/">
 
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- Link previews (Facebook, WhatsApp, Telegram, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="وزنة">
+  <meta property="og:locale" content="ar_LY">
+  <meta property="og:url" content="https://wazna.ly/">
+  <meta property="og:title" content="وزنة — أسعار الذهب اليوم في ليبيا">
+  <meta property="og:description" content="سعر غرام الذهب لكل عيار بالدينار الليبي، الفضة، وسعر الدولار في السوق الموازي. حاسبة الزكاة ودليل الدمغة.">
+  <meta property="og:image" content="https://wazna.ly/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="وزنة — أسعار الذهب والفضة اليوم في ليبيا">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="وزنة — أسعار الذهب اليوم في ليبيا">
+  <meta name="twitter:description" content="سعر غرام الذهب لكل عيار بالدينار الليبي وسعر الدولار في السوق الموازي.">
+  <meta name="twitter:image" content="https://wazna.ly/og.png">
 
-  <!-- iOS meta tags & icons -->
+  <!-- Installable on phones -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="وزنة">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
   <meta name="theme-color" content="#7B1E2B">
-  <title>وزنة</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #7B1E2B; }
+    /* Shown while the app loads; removed on its first frame. */
+    #splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      background: #7B1E2B; color: #FBF1DE; overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      transition: opacity .35s ease;
+    }
+    #splash .band {
+      height: 42px; flex: none;
+      background: url(band.png) center / auto 100% no-repeat;
+    }
+    #splash .middle {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 20px; padding: 24px;
+      background: radial-gradient(circle at 50% 42%, #93303D 0%, #7B1E2B 55%, #5C1520 100%);
+    }
+    #splash .logo {
+      width: 150px; height: 150px; border-radius: 34px;
+      box-shadow: 0 0 0 3px #D4A537, 0 12px 40px rgba(0,0,0,.35);
+      animation: rise .7s ease-out both, glow 2.4s ease-in-out .7s infinite;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 3px #D4A537, 0 12px 40px rgba(0,0,0,.35); }
+      50% { box-shadow: 0 0 0 3px #E0B550, 0 0 34px rgba(224,181,80,.55); }
+    }
+    #splash h1 { margin: 6px 0 0; font-size: 22px; font-weight: 800; letter-spacing: .2px; }
+    #splash p { margin: 0; font-size: 15px; color: #E9D9C4; }
+    #splash .dots { margin-top: 6px; }
+    #splash .dots span {
+      display: inline-block; width: 11px; height: 11px; margin: 0 6px;
+      background: #D4A537; transform: rotate(45deg);
+      animation: blink 1.2s infinite ease-in-out;
+    }
+    #splash .dots span:nth-child(2) { animation-delay: .2s; background: #FBF1DE; }
+    #splash .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: .3; transform: rotate(45deg) scale(.8); }
+      40% { opacity: 1; transform: rotate(45deg) scale(1.15); }
+    }
+    #splash .triangles {
+      height: 18px; flex: none; background: url(triangles.png) left bottom / auto 100% repeat-x;
+    }
+    #splash .foot {
+      flex: none; background: #5C1520; color: #D4A537; text-align: center;
+      font-weight: 800; font-size: 15px; letter-spacing: .5px;
+      padding: 12px 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #splash * { animation: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="splash" aria-label="وزنة">
+    <div class="band"></div>
+    <div class="middle">
+      <img class="logo" src="icons/Icon-512.png" alt="وزنة">
+      <h1>أسعار الذهب اليوم في ليبيا</h1>
+      <p>الذهب • الفضة • الدولار</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+    <div class="triangles"></div>
+    <div class="foot">wazna.ly</div>
+  </div>
+  <noscript>
+    <div style="padding:24px;color:#FBF1DE;font-family:sans-serif;text-align:center">
+      وزنة تحتاج تفعيل JavaScript في المتصفح لعرض أسعار الذهب في ليبيا.
+    </div>
+  </noscript>
+  <script>
+    // Show the address the site is really on (wazna.ly, or the GitHub one).
+    (function () {
+      var f = document.querySelector('#splash .foot');
+      if (f && location.hostname.endsWith('github.io')) f.textContent = location.hostname + '/zahra';
+    })();
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (!s) return;
+      s.style.opacity = '0';
+      setTimeout(function () { s.remove(); }, 350);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

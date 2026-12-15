@@ -5,20 +5,30 @@ name: Update dollar rate
 # config/rates.json. The app reads that file. Once a day it also refreshes
 # "checked_at", which keeps the repository active so GitHub never pauses this
 # schedule. A big jump (>25%) opens an issue, which emails the owner.
-# Scheduled workflows run from the default branch; this job always reads
-# and writes the main branch, which is where the app reads rates.json.
+#
+# How it keeps running: GitHub's own schedule never started for this repo, so
+# each run waits about 2 hours and then starts the next run itself
+# (workflow_dispatch is allowed with the built-in token). The chain also
+# restarts whenever "Build app" finishes, and the schedule stays as a backup.
+# Only one run is kept: a newer run cancels an older one that is waiting.
+# This job always reads and writes the main branch, where the app reads
+# rates.json.
 on:
   schedule:
-    - cron: '17 */2 * * *' # every 2 hours
+    - cron: '17 */2 * * *' # backup, every 2 hours
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Build app']
+    types: [completed]
 
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: update-rate
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   update:
@@ -55,3 +65,12 @@ jobs:
             --body "$JUMP
 
           If this is wrong, open Settings in the app and enter the rate by hand, or ask for the updater to be checked."
+      - name: Wait about 2 hours, then start the next check
+        # Not on cancel: a newer run has taken over the chain.
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 7080
+          gh workflow run update-rate.yml --repo "$GITHUB_REPOSITORY" \
+            --ref "${{ github.event.repository.default_branch }}"

@@ -1,7 +1,10 @@
 name: Publish web version
 
-# Builds the web version and publishes it on GitHub Pages at
-# https://zaharaaltourki.github.io/zahra/
+# Builds the web version and publishes it on GitHub Pages: at https://wazna.ly
+# once that custom domain is set in Settings -> Pages, otherwise at
+# https://zaharaaltourki.github.io/zahra/ . The build reads the Pages settings
+# and picks the matching base path, so nothing here changes when the domain
+# is connected; just publish again.
 #
 # It runs after each "Build app" run on main. A workflow_run job always runs
 # in the context of the repository's default branch, which GitHub Pages is
@@ -35,7 +38,21 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release --base-href /zahra/
+      - id: site
+        name: Custom domain or project page?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cname=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""' 2>/dev/null || true)
+          echo "Custom domain: ${cname:-none}"
+          if [ -n "$cname" ]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"; echo "site=$cname" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/zahra/" >> "$GITHUB_OUTPUT"; echo "site=zaharaaltourki.github.io/zahra" >> "$GITHUB_OUTPUT"
+          fi
+      - run: >-
+          flutter build web --release --base-href ${{ steps.site.outputs.base }}
+          --dart-define=SITE=${{ steps.site.outputs.site }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
