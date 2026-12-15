@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -114,5 +116,45 @@ void main() {
 
     final fresh = await load(DateTime.now().subtract(const Duration(hours: 3)));
     expect(fresh.rateStale, isFalse);
+  });
+
+  testWidgets('owner announcement and hand-set rate from the admin page', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'lang': 'en'});
+    final client = MockClient((req) async {
+      final url = req.url.toString();
+      if (url.contains('XAU')) return http.Response('{"price": 3110.35}', 200);
+      if (url.contains('XAG')) return http.Response('{"price": 31.1035}', 200);
+      if (url.contains('site.json')) {
+        return http.Response.bytes(
+          utf8.encode(
+            '{"announcement": {"enabled": true, "ar": "مرحبا", '
+            '"en": "Gold souq closed Friday"}}',
+          ),
+          200,
+        );
+      }
+      return http.Response(
+        '{"usd_lyd_black_market": 8.0, "manual": true, '
+        '"updated_at": "2026-01-01T00:00:00Z"}',
+        200,
+      );
+    });
+    final state = AppState(client: client);
+    await tester.runAsync(state.init);
+    expect(state.announcement?.text, "Gold souq closed Friday");
+    expect(state.rateSetByOwner, isTrue);
+    expect(state.rateStale, isFalse); // old date, but set by the owner
+    await tester.pumpWidget(WaznaApp(state: state));
+    await tester.pump();
+    expect(find.text('Gold souq closed Friday'), findsOneWidget);
+
+    expect(
+      Announcement.fromJson({
+        'announcement': {'enabled': false, 'ar': 'x'},
+      }),
+      isNull,
+    );
   });
 }

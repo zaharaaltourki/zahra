@@ -99,6 +99,15 @@ class DecideTest(unittest.TestCase):
         self.assertNotIn("pending", back)
         self.assertIsNone(msg)
 
+    def test_manual_rate_from_admin_is_kept(self):
+        old = {**rate(12.5), "manual": True, "checked_at": "2026-12-14"}
+        saved, msg = u.decide(old, rate(11.8), NOW)
+        self.assertEqual(saved["usd_lyd_black_market"], 12.5)
+        self.assertTrue(saved["manual"])
+        self.assertEqual(saved["channel_rate"], 11.8)
+        self.assertEqual(saved["checked_at"], "2026-12-15")
+        self.assertIsNone(msg)
+
 
 if __name__ == "__main__":
     unittest.main()

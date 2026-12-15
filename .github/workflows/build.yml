@@ -2,6 +2,10 @@ name: Build app
 
 on:
   push:
+    # Rate and announcement changes (updater, admin page) need no rebuild:
+    # the app reads those files live.
+    paths-ignore:
+      - 'config/**'
   workflow_dispatch:
 
 jobs:

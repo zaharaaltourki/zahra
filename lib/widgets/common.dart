@@ -316,6 +316,8 @@ class PriceStatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final notes = <Widget>[
+      if (s.announcement != null)
+        InfoNote(s.announcement!.text, icon: Icons.campaign_outlined),
       if (s.error != null) InfoNote(s.error!, icon: Icons.wifi_off),
       if (s.rateStale)
         InfoNote(

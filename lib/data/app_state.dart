@@ -16,6 +16,31 @@ class PriceSources {
   static const silverUrl = 'https://api.gold-api.com/price/XAG';
   static const rateUrl =
       'https://raw.githubusercontent.com/zaharaaltourki/zahra/main/config/rates.json';
+
+  /// Announcement set by the owner in the admin page (wazna.ly/admin).
+  static const siteUrl =
+      'https://raw.githubusercontent.com/zaharaaltourki/zahra/main/config/site.json';
+}
+
+/// A short message from the owner shown at the top of the prices page.
+class Announcement {
+  const Announcement({required this.ar, required this.en});
+  final String ar;
+  final String en;
+
+  /// Text in the current language (falls back to the other one).
+  String get text =>
+      Lang.en ? (en.isNotEmpty ? en : ar) : (ar.isNotEmpty ? ar : en);
+
+  /// Reads config/site.json; null when there is nothing to show.
+  static Announcement? fromJson(Map<String, dynamic> body) {
+    final a = body['announcement'];
+    if (a is! Map || a['enabled'] != true) return null;
+    final ar = '${a['ar'] ?? ''}'.trim();
+    final en = '${a['en'] ?? ''}'.trim();
+    if (ar.isEmpty && en.isEmpty) return null;
+    return Announcement(ar: ar, en: en);
+  }
 }
 
 /// Used when the app has never fetched a rate and the rate file is unreachable.
@@ -40,9 +65,16 @@ class AppState extends ChangeNotifier {
   /// Day the updater last checked the channels (even if the rate was the same).
   DateTime? rateCheckedAt;
 
+  /// The owner set the rate by hand in the admin page.
+  bool rateSetByOwner = false;
+
+  /// Owner's announcement, if any.
+  Announcement? announcement;
+
   /// The automatic rate is more than 2 days old: warn that it may be out of date.
   bool get rateStale =>
       manualRate == null &&
+      !rateSetByOwner &&
       remoteRateDate != null &&
       DateTime.now().difference(remoteRateDate!) > const Duration(days: 2);
   double? manualRate; // user override
@@ -145,6 +177,11 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       // Keep the last saved rate.
     }
+    try {
+      await _fetchSite();
+    } catch (_) {
+      // No announcement this time.
+    }
     loading = false;
     notifyListeners();
   }
@@ -182,6 +219,7 @@ class AppState extends ChangeNotifier {
     final rate = (body['usd_lyd_black_market'] as num?)?.toDouble();
     if (rate == null || rate <= 0) return;
     remoteRate = rate;
+    rateSetByOwner = body['manual'] == true;
     remoteRateDate = DateTime.tryParse('${body['updated_at']}');
     rateCheckedAt = DateTime.tryParse('${body['checked_at']}');
     await _prefs?.setDouble('remoteRate', rate);
@@ -197,6 +235,16 @@ class AppState extends ChangeNotifier {
         remoteRateDate!.toIso8601String(),
       );
     }
+  }
+
+  Future<void> _fetchSite() async {
+    final res = await _client
+        .get(Uri.parse(PriceSources.siteUrl))
+        .timeout(const Duration(seconds: 12));
+    if (res.statusCode != 200) return;
+    announcement = Announcement.fromJson(
+      jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+    );
   }
 
   Future<void> setManualRate(double? rate) async {
