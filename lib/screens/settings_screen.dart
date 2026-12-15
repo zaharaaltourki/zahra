@@ -48,11 +48,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SegmentedButton<String>(
             segments: [
               ButtonSegment(
-                value: 'system',
-                icon: const Icon(Icons.brightness_auto_outlined),
-                label: Text(tr('تلقائي', 'Auto')),
-              ),
-              ButtonSegment(
                 value: 'light',
                 icon: const Icon(Icons.light_mode_outlined),
                 label: Text(tr('فاتح', 'Light')),
