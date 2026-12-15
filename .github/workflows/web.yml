@@ -45,8 +45,14 @@ jobs:
         run: |
           cname=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""' 2>/dev/null || true)
           echo "Custom domain: ${cname:-none}"
-          if [ -n "$cname" ]; then echo "base=/" >> "$GITHUB_OUTPUT"; else echo "base=/zahra/" >> "$GITHUB_OUTPUT"; fi
-      - run: flutter build web --release --base-href ${{ steps.site.outputs.base }}
+          if [ -n "$cname" ]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"; echo "site=$cname" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/zahra/" >> "$GITHUB_OUTPUT"; echo "site=zaharaaltourki.github.io/zahra" >> "$GITHUB_OUTPUT"
+          fi
+      - run: >-
+          flutter build web --release --base-href ${{ steps.site.outputs.base }}
+          --dart-define=SITE=${{ steps.site.outputs.site }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
