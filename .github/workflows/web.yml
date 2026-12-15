@@ -53,6 +53,8 @@ jobs:
       - run: >-
           flutter build web --release --base-href ${{ steps.site.outputs.base }}
           --dart-define=SITE=${{ steps.site.outputs.site }}
+      # New file names for every version, so no browser keeps an old copy.
+      - run: bash scripts/version_web.sh build/web
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
