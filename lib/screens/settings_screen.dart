@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
+import '../site_texts.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -84,10 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   s.manualRate != null
                       ? tr('أدخلته أنت يدوياً', 'Entered by you')
                       : [
-                          tr(
-                            'يُحدَّث تلقائياً كل ساعتين من قنوات أسعار الدولار في ليبيا على تيليجرام.',
-                            'Updated automatically every 2 hours from Libyan dollar-rate channels on Telegram.',
-                          ),
+                          siteText('rate_info'),
                           if (s.remoteRateDate != null)
                             '${tr('آخر نشر للسعر', 'Rate last posted')}: ${dayDate(s.remoteRateDate!)}',
                           if (s.rateCheckedAt != null)
@@ -135,19 +133,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          InfoNote(
-            tr(
-              'إذا كان سعر الدولار في سوقك مختلفاً عن السعر هنا، أدخل السعر الذي تعرفه وستتغير كل الأسعار في التطبيق.',
-              'If the dollar rate in your market differs from this one, enter the rate you know and every price in the app will change.',
-            ),
-          ),
+          InfoNote(siteText('rate_hint')),
           SectionTitle(tr('عن التطبيق', 'About')),
           AppCard(
             child: Text(
-              tr(
-                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي.\n\nموقع وزنة: wazna.ly',
-                'World gold and silver prices from gold-api.com, and the black-market dollar rate.\n\nWebsite: wazna.ly',
-              ),
+              siteText('about'),
               style: TextStyle(height: 1.7, color: AppColors.muted),
             ),
           ),

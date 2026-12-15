@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/pricing.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 import '../widgets/common.dart';
 
 /// Public link printed on the image.
@@ -207,12 +208,7 @@ class _ShareScreenState extends State<ShareScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            InfoNote(
-              tr(
-                'الأسعار في الصورة هي أسعار هذه اللحظة. حدّث الأسعار قبل النشر لتكون دقيقة.',
-                'The image shows the prices right now. Refresh before posting so they are current.',
-              ),
-            ),
+            InfoNote(siteText('share_note')),
           ],
         ],
       ),

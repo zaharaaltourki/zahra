@@ -10,6 +10,7 @@ import 'share_screen.dart';
 import 'valuation_screen.dart';
 import 'zakat_screen.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 
 /// App shell: bottom tab bar with four sections.
 class HomeScreen extends StatefulWidget {
@@ -326,14 +327,7 @@ class _PricesTabState extends State<PricesTab> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                InfoNote(
-                  tr(
-                    'سعر الغرام = السعر العالمي × سعر الدولار في السوق الموازي. '
-                        'سعر المحل يكون أعلى قليلاً بسبب المصنعية — استعمل «التقدير» لحساب السعر الكامل.',
-                    'Gram price = world price × black-market dollar rate. '
-                        'Shop prices are a little higher because of the making charge — use "Value" to work out the full price.',
-                  ),
-                ),
+                InfoNote(siteText('prices_note')),
               ],
             ),
           ),
