@@ -21,32 +21,8 @@ class WaznaApp extends StatefulWidget {
   State<WaznaApp> createState() => _WaznaAppState();
 }
 
-class _WaznaAppState extends State<WaznaApp> with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// Rebuild when the phone switches between light and dark.
-  @override
-  void didChangePlatformBrightness() {
-    if (widget.state.themeMode == 'system') setState(() {});
-  }
-
-  bool _isDark() => switch (widget.state.themeMode) {
-    'dark' => true,
-    'light' => false,
-    _ =>
-      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-          Brightness.dark,
-  };
+class _WaznaAppState extends State<WaznaApp> {
+  bool _isDark() => widget.state.themeMode == 'dark';
 
   @override
   Widget build(BuildContext context) {

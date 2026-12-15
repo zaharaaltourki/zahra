@@ -79,6 +79,15 @@ void main() {
     expect(prefs.getString('theme'), 'dark');
   });
 
+  test('old "auto" theme setting opens in light', () async {
+    SharedPreferences.setMockInitialValues({'theme': 'system'});
+    final state = AppState(
+      client: MockClient((_) async => http.Response('', 500)),
+    );
+    await state.init();
+    expect(state.themeMode, 'light');
+  });
+
   testWidgets('old dollar rate shows a warning; fresh or manual does not', (
     tester,
   ) async {
