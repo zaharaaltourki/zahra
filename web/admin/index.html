@@ -76,7 +76,6 @@
         <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
       </div>
       <div class="row"><button id="unlockBtn">Open</button></div>
-      <p class="muted">Forgot it? <a href="#" id="forget">Set up this device again</a> with your GitHub key.</p>
     </div>
   </main>
 
@@ -307,11 +306,6 @@
         });
     };
     $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('unlockBtn').click(); });
-    $('forget').onclick = function (e) {
-      e.preventDefault();
-      if (!confirm('Remove the saved key from this device? You will need your GitHub key again.')) return;
-      localStorage.removeItem(VAULT); lock();
-    };
     $('logout').onclick = function () { lock(); };
 
     // Lock again after 15 minutes without use.
