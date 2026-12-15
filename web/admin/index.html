@@ -60,6 +60,12 @@
     #toast.error { background:var(--red); }
     label.check { display:flex; gap:8px; align-items:center; font-weight:600; margin-bottom:8px; }
     .grid2 { display:grid; gap:8px; }
+    .text-item { border-top:1px solid var(--line); padding:12px 0; }
+    .text-item:first-child { border-top:0; padding-top:0; }
+    .text-item .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+    .text-item .head b { font-size:14px; }
+    .text-item button { padding:4px 10px; font-size:13px; }
+    .text-item .edited { color:#8A6410; font-size:12px; font-weight:700; }
   </style>
 </head>
 <body>
@@ -132,6 +138,13 @@
         <textarea id="annEn" placeholder="English text (optional)"></textarea>
       </div>
       <div class="row"><button id="saveAnn">Save announcement</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Texts in the app</h2>
+      <p class="muted">Change any of these texts. Leave a box empty, or press “Original”, to use the built-in text.</p>
+      <div id="texts"></div>
+      <div class="row"><button id="saveTexts">Save texts</button></div>
     </div>
 
     <div class="card">
@@ -338,11 +351,45 @@
       }).catch(function (e) { toast('Could not read the rate: ' + e.message, true); });
     }
 
+    var defaults = {};
     function loadSite() {
-      return readJson('config/site.json').then(function (f) {
-        var a = f.data.announcement || {};
+      var defs = fetch('texts.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
+      var site = readJson('config/site.json').then(function (f) { return f.data; }, function (e) {
+        if (e.status !== 404) toast(e.message, true); return {};
+      });
+      return Promise.all([defs, site]).then(function (both) {
+        defaults = both[0]; var data = both[1];
+        var a = data.announcement || {};
         $('annOn').checked = a.enabled === true; $('annAr').value = a.ar || ''; $('annEn').value = a.en || '';
-      }).catch(function (e) { if (e.status !== 404) toast(e.message, true); });
+        renderTexts(data.texts || {});
+      }).catch(function (e) { toast('Could not load the texts: ' + e.message, true); });
+    }
+
+    function renderTexts(saved) {
+      var box = $('texts'); box.innerHTML = '';
+      Object.keys(defaults).forEach(function (key) {
+        var d = defaults[key], o = saved[key] || {};
+        var item = document.createElement('div'); item.className = 'text-item'; item.dataset.key = key;
+        var head = document.createElement('div'); head.className = 'head';
+        var title = document.createElement('b'); title.textContent = d.label;
+        var mark = document.createElement('span'); mark.className = 'edited';
+        var reset = document.createElement('button'); reset.className = 'ghost'; reset.textContent = 'Original';
+        head.appendChild(title); head.appendChild(mark); head.appendChild(reset);
+        var ar = document.createElement('textarea'); ar.dir = 'rtl'; ar.className = 'ar';
+        var en = document.createElement('textarea'); en.className = 'en';
+        ar.value = o.ar || d.ar; en.value = o.en || d.en;
+        var grid = document.createElement('div'); grid.className = 'grid2';
+        grid.appendChild(ar); grid.appendChild(en);
+        item.appendChild(head); item.appendChild(grid); box.appendChild(item);
+        function fit(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+        function update() {
+          fit(ar); fit(en);
+          mark.textContent = (ar.value.trim() !== d.ar.trim() || en.value.trim() !== d.en.trim()) ? 'Changed' : '';
+        }
+        ar.oninput = en.oninput = update;
+        reset.onclick = function () { ar.value = d.ar; en.value = d.en; update(); };
+        update();
+      });
     }
 
     function loadRuns() {
@@ -425,6 +472,25 @@
         return s;
       }, on ? 'Announcement updated' : 'Announcement hidden')).then(function () {
         toast(on ? 'Announcement saved. It appears within ~5 minutes.' : 'Announcement hidden.');
+      }).catch(function () {});
+    };
+
+    $('saveTexts').onclick = function () {
+      var texts = {};
+      document.querySelectorAll('#texts .text-item').forEach(function (item) {
+        var key = item.dataset.key, d = defaults[key];
+        var ar = item.querySelector('.ar').value.trim(), en = item.querySelector('.en').value.trim();
+        var t = {};
+        if (ar && ar !== d.ar.trim()) t.ar = ar;
+        if (en && en !== d.en.trim()) t.en = en;
+        if (t.ar || t.en) texts[key] = t;
+      });
+      busy($('saveTexts'), updateJson('config/site.json', function (site) {
+        site.texts = texts;
+        site.note = 'Edited from the admin page (wazna.ly/admin).';
+        return site;
+      }, 'App texts updated')).then(function () {
+        toast('Texts saved. They appear in the app within ~5 minutes.');
       }).catch(function () {});
     };
 

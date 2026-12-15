@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/zakat.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 import '../widgets/common.dart';
 
 class ZakatScreen extends StatefulWidget {
@@ -172,14 +173,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          InfoNote(
-            tr(
-              'ذهب الزينة الذي تلبسه المرأة: جمهور العلماء ومنهم المالكية (المذهب السائد في ليبيا) يرون أنه لا زكاة فيه، '
-                  'وأوجبها الحنفية. أدخل هنا ذهب الادخار، واسأل أهل العلم في حالتك.',
-              'Jewellery a woman wears: most scholars, including the Maliki school followed in Libya, say no zakat is due on it, '
-                  'while the Hanafi school says it is. Enter your savings gold here, and ask a scholar about your own case.',
-            ),
-          ),
+          InfoNote(siteText('zakat_note')),
         ],
       ),
     );

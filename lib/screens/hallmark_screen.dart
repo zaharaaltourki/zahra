@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/pricing.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 import '../widgets/common.dart';
 
 class HallmarkScreen extends StatelessWidget {
@@ -50,14 +51,7 @@ class HallmarkScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          InfoNote(
-            tr(
-              'الدمغة رقم صغير محفور على القطعة (غالباً عند القفل أو داخل الخاتم) يدل على العيار. '
-                  'استعمل عدسة مكبرة أو كاميرا الهاتف لقراءته.',
-              'The hallmark is a small number stamped on the piece (often by the clasp or inside a ring) that shows the karat. '
-                  'Use a magnifying glass or your phone camera to read it.',
-            ),
-          ),
+          InfoNote(siteText('hallmark_intro')),
           SectionTitle(tr('ماذا يعني الرقم؟', 'What does the number mean?')),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
@@ -179,13 +173,7 @@ class HallmarkScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          InfoNote(
-            tr(
-              'هذه النصائح للتوعية فقط. الفحص الأكيد يكون عند صائغ موثوق أو بجهاز فحص الذهب.',
-              'These tips are for awareness only. A sure test is done by a trusted goldsmith or a gold testing machine.',
-            ),
-            icon: Icons.shield_outlined,
-          ),
+          InfoNote(siteText('hallmark_note'), icon: Icons.shield_outlined),
         ],
       ),
     );

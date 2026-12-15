@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/pricing.dart';
 import '../widgets/common.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 
 class ValuationScreen extends StatefulWidget {
   const ValuationScreen({super.key});
@@ -131,15 +132,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          InfoNote(
-            tr(
-              'عند الشراء تدفع قيمة الذهب + المصنعية. عند البيع، المحل غالباً يدفع لك قيمة الذهب فقط '
-                  '(وأحياناً أقل قليلاً)، لأن المصنعية لا تُسترجع. لذلك الذهب الثقيل قليل النقش أفضل للادخار.',
-              'When buying you pay the gold value + the making charge. When selling, a shop usually pays only '
-                  'the gold value (sometimes a little less), because the making charge is not refunded. '
-                  'So heavy, plain pieces are better for saving.',
-            ),
-          ),
+          InfoNote(siteText('valuation_note')),
         ],
       ),
     );

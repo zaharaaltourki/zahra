@@ -49,6 +49,11 @@ it downloads the PNG.
 - start the Telegram check now and see the updater's recent runs;
 - show or hide an announcement at the top of the prices page
   (`config/site.json`, read live by the app);
+- change the app's main explanation texts (About, notes on the prices,
+  valuation, zakat, hallmarks and share pages). Their built-in Arabic and
+  English versions live in `lib/site_texts.dart`; the owner's versions are
+  saved under `"texts"` in `config/site.json`. `web/admin/texts.json` is the
+  admin page's copy of the built-in texts, and a test keeps it in step;
 - close alert issues and republish the website.
 
 There is no server. The page uses the GitHub API with the owner's own

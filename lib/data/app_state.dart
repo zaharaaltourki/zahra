@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/pricing.dart';
 import '../l10n.dart';
+import '../site_texts.dart';
 
 /// Where prices come from.
 ///  - Gold and silver ounce prices in USD: gold-api.com (free, no key).
@@ -243,9 +244,9 @@ class AppState extends ChangeNotifier {
         .get(Uri.parse(PriceSources.siteUrl))
         .timeout(const Duration(seconds: 12));
     if (res.statusCode != 200) return;
-    announcement = Announcement.fromJson(
-      jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
-    );
+    final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    announcement = Announcement.fromJson(body);
+    SiteTexts.overrides = SiteTexts.parse(body['texts']);
   }
 
   Future<void> setManualRate(double? rate) async {
