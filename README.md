@@ -39,6 +39,24 @@ Instagram show largest) with today's 24/22/21/18k gram prices, the gold lira, si
 link, in the app's language. On phones it opens the share sheet (Facebook, WhatsApp, save to photos); on a computer
 it downloads the PNG.
 
+## Admin page (owner only)
+
+`wazna.ly/admin/` (source: `web/admin/index.html`) lets the owner:
+
+- set the dollar rate by hand (`"manual": true` in `config/rates.json`; the
+  updater then leaves the rate alone and only records what Telegram says in
+  `channel_rate`), or go back to automatic;
+- start the Telegram check now and see the updater's recent runs;
+- show or hide an announcement at the top of the prices page
+  (`config/site.json`, read live by the app);
+- close alert issues and republish the website.
+
+There is no server. The page uses the GitHub API with the owner's own
+fine-grained token (this repo only; Contents, Actions and Issues: read and
+write), kept only in that browser. It refuses any GitHub account other than
+the owner's, and GitHub refuses changes from anyone without write access.
+Changes to `config/` don't rebuild the app (`paths-ignore` in `build.yml`).
+
 ## Testing the app
 
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →

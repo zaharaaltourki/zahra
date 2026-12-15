@@ -17,6 +17,9 @@ Safety:
     Either way the workflow opens a GitHub issue so the owner gets an email.
   - "checked_at" is refreshed once a day even when the rate is unchanged, so
     the repository stays active and GitHub keeps the schedule running.
+  - "manual": true means the owner set the rate by hand in the admin page
+    (wazna.ly/admin). The rate is then left alone; only "checked_at" and
+    "channel_rate" (what the channels say now, for the owner) are refreshed.
 
 Writes "jump=<text>" to $GITHUB_OUTPUT when a big jump is seen.
 Uses only the Python standard library. Exits 1 only when no source works.
@@ -99,6 +102,12 @@ def choose(main: dict | None, backup: dict | None) -> dict | None:
 def decide(old: dict, new: dict, now: datetime) -> tuple[dict, str | None]:
     """Return (contents to save, jump message or None)."""
     today = now.date().isoformat()
+    if old.get("manual"):
+        saved = dict(old)
+        saved["checked_at"] = today
+        saved["channel_rate"] = new["usd_lyd_black_market"]
+        return saved, None
+
     old_rate = old.get("usd_lyd_black_market")
     rate = new["usd_lyd_black_market"]
     jump = None
