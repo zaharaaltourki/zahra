@@ -145,10 +145,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           AppCard(
             child: Text(
               tr(
-                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي من قناة «سعر الدولار في ليبيا» على تيليجرام (t.me/dollar_ly)، واحتياطياً من قناة t.me/libya_dollar. '
-                    'الأسعار تقريبية للتوعية، وقد يختلف سعر المحل بسبب المصنعية وربح التاجر.\n\nموقع وزنة: wazna.ly',
-                'World gold and silver prices from gold-api.com; the black-market dollar rate from the Telegram channel "سعر الدولار في ليبيا" (t.me/dollar_ly), with t.me/libya_dollar as a backup. '
-                    'Prices are approximate, for guidance; shop prices can differ because of the making charge and the shop\'s profit.\n\nWebsite: wazna.ly',
+                'أسعار الذهب والفضة العالمية من gold-api.com، وسعر الدولار في السوق الموازي.\n\nموقع وزنة: wazna.ly',
+                'World gold and silver prices from gold-api.com, and the black-market dollar rate.\n\nWebsite: wazna.ly',
               ),
               style: TextStyle(height: 1.7, color: AppColors.muted),
             ),
