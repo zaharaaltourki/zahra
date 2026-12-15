@@ -53,7 +53,10 @@ it downloads the PNG.
 
 There is no server. The page uses the GitHub API with the owner's own
 fine-grained token (this repo only; Contents, Actions and Issues: read and
-write), kept only in that browser. It refuses any GitHub account other than
+write). On each device the token is set up once and saved encrypted with the
+owner's admin password (PBKDF2-SHA256, 600,000 rounds, AES-GCM); afterwards
+only the password is needed. The password is never stored, the page locks
+after 15 minutes without use, and nothing secret is ever in the repository. It refuses any GitHub account other than
 the owner's, and GitHub refuses changes from anyone without write access.
 Changes to `config/` don't rebuild the app (`paths-ignore` in `build.yml`).
 

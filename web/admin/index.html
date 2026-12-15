@@ -66,29 +66,44 @@
   <header>
     <img src="../icons/Icon-192.png" alt="">
     <h1>Wazna admin</h1>
-    <button id="logout" hidden>Sign out</button>
+    <button id="logout" hidden>Lock</button>
   </header>
+
+  <main id="unlock" hidden>
+    <div class="card">
+      <h2>Enter your admin password</h2>
+      <div class="row">
+        <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+      </div>
+      <div class="row"><button id="unlockBtn">Open</button></div>
+      <p class="muted">Forgot it? <a href="#" id="forget">Set up this device again</a> with your GitHub key.</p>
+    </div>
+  </main>
 
   <main id="login" hidden>
     <div class="card">
-      <h2>Sign in with your GitHub key</h2>
-      <p class="muted">Only the owner of the GitHub account <b id="ownerName"></b> can use this page.
-        The key stays in this browser only.</p>
+      <h2>Set up this device</h2>
+      <p class="muted">Once per phone or computer: paste your GitHub key and choose a password.
+        After that you only need the password on this device.
+        Only the GitHub account <b id="ownerName"></b> is accepted.</p>
       <details>
-        <summary>How to make the key (once, 2 minutes)</summary>
+        <summary>How to make the GitHub key (once, 2 minutes)</summary>
         <ol>
           <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
           <li>Name: <b>wazna admin</b>. Expiration: 1 year.</li>
           <li>Repository access: <b>Only select repositories</b> → <b>zahra</b>.</li>
           <li>Permissions → Repository permissions:
             <b>Contents: Read and write</b>, <b>Actions: Read and write</b>, <b>Issues: Read and write</b>.</li>
-          <li>Generate token, copy it, and paste it below. Never send it to anyone.</li>
+          <li>Generate token, copy it, and paste it below. Never send it to anyone.
+            You can use the same key on your other devices.</li>
         </ol>
       </details>
-      <div class="row">
-        <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+      <div class="grid2" style="margin-top:10px">
+        <input id="token" type="password" placeholder="GitHub key: github_pat_…" autocomplete="off">
+        <input id="newPw" type="password" placeholder="Choose a password (at least 10 characters)" autocomplete="new-password">
+        <input id="newPw2" type="password" placeholder="Type the password again" autocomplete="new-password">
       </div>
-      <div class="row"><button id="signin">Sign in</button></div>
+      <div class="row"><button id="signin">Save and open</button></div>
     </div>
   </main>
 
@@ -150,10 +165,11 @@
   (function () {
     var OWNER = 'zaharaaltourki', REPO = 'zahra', DATA_BRANCH = 'main';
     var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
-    var KEY = 'wazna_admin_token';
+    var VAULT = 'wazna_admin_vault';
+    localStorage.removeItem('wazna_admin_token'); // older version kept the key unencrypted
     var NOTE_AUTO = 'Updated automatically from Telegram. Do not edit by hand unless the updater is broken.';
     var NOTE_MANUAL = 'Set by the owner in wazna.ly/admin. The updater leaves it until "Back to automatic".';
-    var token = localStorage.getItem(KEY) || '';
+    var token = '';
     var defaultBranch = DATA_BRANCH;
     var $ = function (id) { return document.getElementById(id); };
     $('ownerName').textContent = OWNER;
@@ -221,12 +237,44 @@
                     function (e) { btn.disabled = false; toast(e.message, true); throw e; });
     }
 
-    // ---- sign in ----
-    function showLogin(msg) {
-      $('login').hidden = false; $('app').hidden = true; $('logout').hidden = true;
+    // ---- password lock ----
+    // The GitHub key is saved only on this device, encrypted with the password
+    // (PBKDF2-SHA256, 600,000 rounds -> AES-GCM). The password is never saved.
+    var b64 = function (u8) { var s = ''; u8.forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s); };
+    var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+    function deriveKey(pw, salt) {
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
+        .then(function (base) {
+          return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 600000, hash: 'SHA-256' },
+            base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        });
+    }
+    function saveVault(tok, pw) {
+      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      return deriveKey(pw, salt).then(function (k) {
+        return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(tok));
+      }).then(function (data) {
+        localStorage.setItem(VAULT, JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(data)) }));
+      });
+    }
+    function openVault(pw) {
+      var v = JSON.parse(localStorage.getItem(VAULT));
+      return deriveKey(pw, unb64(v.salt)).then(function (k) {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, k, unb64(v.data));
+      }).then(function (plain) { return new TextDecoder().decode(plain); },
+              function () { throw new Error('Wrong password'); });
+    }
+
+    function show(which) {
+      ['unlock', 'login', 'app'].forEach(function (id) { $(id).hidden = id !== which; });
+      $('logout').hidden = which !== 'app';
+    }
+    function lock(msg) {
+      token = '';
+      show(localStorage.getItem(VAULT) ? 'unlock' : 'login');
       if (msg) toast(msg, true);
     }
-    function signIn() {
+    function checkOwner() {
       return gh('https://api.github.com/user').then(function (u) {
         if (!u.login || u.login.toLowerCase() !== OWNER.toLowerCase())
           throw new Error('This key belongs to "' + u.login + '", not the owner.');
@@ -234,18 +282,45 @@
       }).then(function (repo) {
         if (!repo.permissions || !repo.permissions.push) throw new Error('This key cannot change the zahra repository.');
         defaultBranch = repo.default_branch || DATA_BRANCH;
-        $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
-        loadAll();
       });
     }
+    function openApp() { show('app'); loadAll(); idle(); }
+
     $('signin').onclick = function () {
-      token = $('token').value.trim();
-      if (!token) return;
-      busy($('signin'), signIn().then(function () {
-        localStorage.setItem(KEY, token); $('token').value = '';
-      }, function (e) { token = ''; throw e; })).catch(function () {});
+      var tok = $('token').value.trim(), pw = $('newPw').value;
+      if (!tok) { toast('Paste your GitHub key', true); return; }
+      if (pw.length < 10) { toast('The password needs at least 10 characters', true); return; }
+      if (pw !== $('newPw2').value) { toast('The two passwords are different', true); return; }
+      token = tok;
+      busy($('signin'), checkOwner().then(function () { return saveVault(tok, pw); }))
+        .then(function () {
+          $('token').value = $('newPw').value = $('newPw2').value = '';
+          toast('Saved. Next time you only need the password.'); openApp();
+        }, function () { token = ''; });
     };
-    $('logout').onclick = function () { localStorage.removeItem(KEY); token = ''; showLogin(); };
+    $('unlockBtn').onclick = function () {
+      var pw = $('pw').value; if (!pw) return;
+      busy($('unlockBtn'), openVault(pw).then(function (tok) { token = tok; return checkOwner(); }))
+        .then(function () { $('pw').value = ''; openApp(); }, function (e) {
+          token = '';
+          if (e.status === 401) toast('Your GitHub key has expired or was deleted. Set up this device again.', true);
+        });
+    };
+    $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('unlockBtn').click(); });
+    $('forget').onclick = function (e) {
+      e.preventDefault();
+      if (!confirm('Remove the saved key from this device? You will need your GitHub key again.')) return;
+      localStorage.removeItem(VAULT); lock();
+    };
+    $('logout').onclick = function () { lock(); };
+
+    // Lock again after 15 minutes without use.
+    var idleTimer;
+    function idle() {
+      clearTimeout(idleTimer);
+      if (token) idleTimer = setTimeout(function () { lock('Locked after 15 minutes without use.'); }, 15 * 60 * 1000);
+    }
+    ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, idle, true); });
 
     // ---- load ----
     function loadAll() { loadRate(); loadSite(); loadRuns(); loadIssues(); }
@@ -365,8 +440,7 @@
       }).catch(function () {});
     };
 
-    if (token) signIn().catch(function (e) { showLogin(e.message); });
-    else showLogin();
+    lock();
   })();
   </script>
 </body>
