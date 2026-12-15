@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
 import '../site_texts.dart';
+import '../widgets/contact.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -141,6 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: TextStyle(height: 1.7, color: AppColors.muted),
             ),
           ),
+          const ContactSection(),
         ],
       ),
     );
