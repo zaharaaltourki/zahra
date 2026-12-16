@@ -153,6 +153,7 @@
     function loadShop() {
       if (!code) return Promise.resolve();
       return fetch('../api/board?s=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) {
+        W.setServerTime(Date.parse(r.headers.get('Date') || ''));
         if (r.status === 404) { shop = null; localStorage.removeItem(SAVED); return message('رابط غير صالح', 'هذا الرابط لم يعد يعمل. اطلب رابط شاشتك الجديد من وزنة.', true); }
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json().then(function (d) { shop = d; try { localStorage.setItem(SAVED, JSON.stringify(d)); } catch (e) {} });
