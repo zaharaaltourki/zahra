@@ -1,6 +1,6 @@
 {
   "announcement": {
-    "enabled": false,
+    "enabled": true,
     "ar": "prices are gettting high",
     "en": ""
   },
