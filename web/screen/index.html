@@ -103,6 +103,7 @@
 
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
 
+    var invalid = false;
     function message(title, text, contact) {
       stage.innerHTML = '<div class="msg"><img src="../icons/Icon-512.png" alt="وزنة"><h1>' + title + '</h1>' +
         (text ? '<p>' + text + '</p>' : '') + (contact ? '<div class="contact">info@wazna.ly · wazna.ly</div>' : '') + '</div>';
@@ -110,6 +111,7 @@
 
     function render() {
       if (!code) return message('شاشة أسعار وزنة', 'هذا الرابط ناقص. افتح الرابط الخاص بمحلك كما وصلك من وزنة.', true);
+      if (invalid) return message('رابط غير صالح', 'هذا الرابط لم يعد يعمل. اطلب رابط شاشتك الجديد من وزنة.', true);
       if (!shop) return message('جاري التحميل…', 'تأكد من اتصال الشاشة بالإنترنت.');
       if (shop.status === 'expired' || shop.status === 'paused' || !shop.settings) {
         return message(esc(shop.name), 'انتهى اشتراك شاشة الأسعار. للتجديد تواصل مع وزنة.', true);
@@ -154,9 +156,9 @@
       if (!code) return Promise.resolve();
       return fetch('../api/board?s=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) {
         W.setServerTime(Date.parse(r.headers.get('Date') || ''));
-        if (r.status === 404) { shop = null; localStorage.removeItem(SAVED); return message('رابط غير صالح', 'هذا الرابط لم يعد يعمل. اطلب رابط شاشتك الجديد من وزنة.', true); }
+        if (r.status === 404) { shop = null; invalid = true; localStorage.removeItem(SAVED); return message('رابط غير صالح', 'هذا الرابط لم يعد يعمل. اطلب رابط شاشتك الجديد من وزنة.', true); }
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json().then(function (d) { shop = d; try { localStorage.setItem(SAVED, JSON.stringify(d)); } catch (e) {} });
+        return r.json().then(function (d) { invalid = false; shop = d; try { localStorage.setItem(SAVED, JSON.stringify(d)); } catch (e) {} });
       }).catch(function () { /* keep showing the last saved board */ });
     }
     function loadPrices() {
