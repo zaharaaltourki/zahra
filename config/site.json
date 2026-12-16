@@ -1,7 +1,7 @@
 {
   "announcement": {
-    "enabled": true,
-    "ar": "prices are gettting high",
+    "enabled": false,
+    "ar": "",
     "en": ""
   },
   "note": "Edited from the admin page (wazna.ly/admin)."
