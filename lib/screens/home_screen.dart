@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/pricing.dart';
 import '../main.dart' show appName;
 import '../widgets/common.dart';
+import '../widgets/contact.dart';
 import 'hallmark_screen.dart';
 import 'learn_screen.dart';
 import 'settings_screen.dart';
@@ -513,7 +514,8 @@ class MoreTab extends StatelessWidget {
             tr('سعر الدولار وعن التطبيق', 'Language, dollar rate, about'),
             const SettingsScreen(),
           ),
-          const SizedBox(height: 10),
+          const ContactSection(),
+          const SizedBox(height: 20),
           const GhadamesBand(height: 10),
         ],
       ),
