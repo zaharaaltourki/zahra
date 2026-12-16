@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#7B1E2B">
+  <title>وزنة — شاشة الأسعار</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <!--
+    Price board for a shop's TV: wazna.ly/screen/?s=<private screen code>.
+    The shop's name, settings and subscription come from wazna.ly/api/board.
+    World prices come from the same sources as the Wazna app.
+    Drawn at 1920x1080 and scaled to fit any screen.
+  -->
+  <style>
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-Regular.ttf); font-weight: 400; }
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-Bold.ttf); font-weight: 700; }
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-ExtraBold.ttf); font-weight: 800; }
+    @font-face { font-family: Ruqaa; src: url(../assets/assets/fonts/ArefRuqaa-Bold.ttf); }
+    :root { --burg:#7B1E2B; --burg2:#5C1520; --gold:#D4A537; --cream:#FBF1DE; --ink:#2A1A14;
+            --card:#FFFDF8; --line:#E8DCCB; --muted:#7A675C; --bg:#F4EDE2; --green:#2E6B4F; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; overflow:hidden; background:var(--burg2); cursor:none; }
+    #stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center;
+             background:var(--bg); font-family: Almarai, Tahoma, sans-serif; color:var(--ink);
+             display:flex; flex-direction:column; overflow:hidden; }
+    header { background:var(--burg); color:var(--cream); height:150px; display:flex; align-items:center;
+             padding:0 56px; gap:28px; flex:none; }
+    .shoplogo { width:96px; height:96px; border-radius:50%; background:var(--cream); color:var(--burg);
+                display:flex; align-items:center; justify-content:center; font:62px Ruqaa; flex:none;
+                box-shadow:0 0 0 4px var(--gold); }
+    .shopname { font:66px/1.1 Ruqaa; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .shopname small { display:block; font:400 24px Almarai; color:#E9D9C4; margin-top:8px; }
+    .clock { text-align:left; flex:none; }
+    .clock b { display:block; font-size:56px; font-weight:800; letter-spacing:1px; direction:ltr; }
+    .clock span { font-size:24px; color:#E9D9C4; }
+    .band { height:46px; background:url(band.png) center / auto 100% repeat-x; flex:none; }
+    main { flex:1; display:grid; grid-template-columns: 1fr 470px; gap:36px; padding:34px 56px 20px; min-height:0; }
+    main.noside { grid-template-columns: 1fr; }
+    .karats { display:grid; gap:18px; min-height:0; }
+    .k { background:var(--card); border:2px solid var(--line); border-radius:22px; display:flex;
+         align-items:center; padding:0 40px; gap:30px; min-height:0; }
+    .k.hot { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,165,55,.25); background:#FFF8E8; }
+    .badge { width:120px; height:120px; flex:none; border-radius:22px; background:var(--burg); color:var(--cream);
+             display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .badge b { font-size:54px; font-weight:800; line-height:1; }
+    .badge span { font-size:20px; margin-top:6px; color:#E9D9C4; }
+    .kname { flex:1; font-size:34px; font-weight:700; }
+    .kname small { display:block; font-size:22px; font-weight:400; color:var(--muted); margin-top:6px; }
+    .prices { display:flex; gap:44px; }
+    .p { text-align:center; min-width:260px; }
+    .p label { display:block; font-size:24px; color:var(--muted); margin-bottom:6px; }
+    .p b { font-size:76px; font-weight:800; line-height:1; letter-spacing:-1px; direction:ltr; display:inline-block; }
+    .p b small { font-size:28px; font-weight:700; margin-left:8px; color:var(--muted); }
+    .p.buy b { color:var(--green); font-size:62px; }
+    .side { display:flex; flex-direction:column; gap:18px; min-height:0; }
+    .tile { background:var(--card); border:2px solid var(--line); border-radius:22px; padding:20px 30px;
+            flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0; }
+    .tile label { font-size:26px; color:var(--muted); }
+    .tile b { font-size:58px; font-weight:800; margin-top:6px; direction:ltr; text-align:right; }
+    .tile b small { font-size:24px; color:var(--muted); margin-left:6px; }
+    .source { background:var(--burg2); color:var(--cream); border-radius:22px; padding:22px 28px; font-size:23px; line-height:1.6; flex:none; }
+    .source .tag { display:inline-block; background:var(--gold); color:var(--burg2); font-weight:800;
+                   padding:4px 16px; border-radius:30px; font-size:22px; margin-bottom:8px; }
+    .tri { height:22px; background:url(triangles.png) left bottom / auto 100% repeat-x; flex:none; }
+    footer { height:64px; background:var(--burg2); color:var(--gold); display:flex; align-items:center;
+             justify-content:space-between; padding:0 56px; font-size:24px; flex:none; }
+    footer .w { font-weight:800; letter-spacing:1px; }
+    footer .upd { color:#E9D9C4; }
+    .notice { position:absolute; left:56px; top:212px; background:var(--gold); color:var(--burg2); font-size:26px;
+              font-weight:800; padding:12px 26px; border-radius:40px; box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .notice.strong { background:#B3261E; color:#fff; }
+    /* full-screen messages: subscription ended, no link, loading */
+    .msg { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+           background:radial-gradient(circle at 50% 42%, #93303D 0%, #7B1E2B 55%, #5C1520 100%); color:var(--cream);
+           text-align:center; padding:60px; }
+    .msg img { width:190px; height:190px; border-radius:44px; }
+    .msg h1 { font:80px/1.2 Ruqaa; margin:0; }
+    .msg p { font-size:36px; margin:0; color:#E9D9C4; line-height:1.6; }
+    .msg .contact { margin-top:10px; font-size:40px; font-weight:800; color:var(--gold); direction:ltr; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="prices.js"></script>
+  <script>
+  (function () {
+    var W = window.Wazna;
+    var stage = document.getElementById('stage');
+    var code = new URLSearchParams(location.search).get('s') || '';
+    var SAVED = 'wazna_board_' + code;
+    var NAMES = { 24: 'ذهب صافي', 22: 'ليرة وسبائك', 21: 'الأكثر طلباً في ليبيا', 18: 'المصاغ الإيطالي' };
+    var shop = null, world = null;
+    try { shop = JSON.parse(localStorage.getItem(SAVED)); } catch (e) {}
+
+    // Draw at 1920x1080 and scale to the screen.
+    function fit() {
+      var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+      stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    }
+    addEventListener('resize', fit); fit();
+
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+
+    function message(title, text, contact) {
+      stage.innerHTML = '<div class="msg"><img src="../icons/Icon-512.png" alt="وزنة"><h1>' + title + '</h1>' +
+        (text ? '<p>' + text + '</p>' : '') + (contact ? '<div class="contact">info@wazna.ly · wazna.ly</div>' : '') + '</div>';
+    }
+
+    function render() {
+      if (!code) return message('شاشة أسعار وزنة', 'هذا الرابط ناقص. افتح الرابط الخاص بمحلك كما وصلك من وزنة.', true);
+      if (!shop) return message('جاري التحميل…', 'تأكد من اتصال الشاشة بالإنترنت.');
+      if (shop.status === 'expired' || shop.status === 'paused' || !shop.settings) {
+        return message(esc(shop.name), 'انتهى اشتراك شاشة الأسعار. للتجديد تواصل مع وزنة.', true);
+      }
+      var s = shop.settings, b = W.board(s, world), now = W.libya();
+      var side = (s.show.silver && world) || (s.show.lira && b.lira) || (s.show.dollar && world);
+      var sellLabel = b.mode === 'own' ? 'نبيع' : (b.mode === 'margin' ? 'سعر البيع' : 'سعر الغرام');
+      var html = '<header><div class="shoplogo">' + esc((shop.name || 'و').trim().charAt(0)) + '</div>' +
+        '<div class="shopname">' + esc(shop.name) + (shop.address ? '<small>' + esc(shop.address) + '</small>' : '') + '</div>' +
+        '<div class="clock"><b>' + now.time + '</b><span>' + now.date + '</span></div></header><div class="band"></div>' +
+        '<main class="' + (side ? '' : 'noside') + '"><div class="karats" style="grid-template-rows:repeat(' + Math.max(b.rows.length, 1) + ',1fr)">';
+      if (!b.rows.length) {
+        html += '<div class="k"><div class="kname">جاري تحميل الأسعار…</div></div>';
+      }
+      b.rows.forEach(function (r) {
+        html += '<div class="k' + (r.k === 21 ? ' hot' : '') + '"><div class="badge"><b>' + r.k + '</b><span>عيار</span></div>' +
+          '<div class="kname">عيار ' + r.k + '<small>' + NAMES[r.k] + '</small></div><div class="prices">' +
+          '<div class="p"><label>' + sellLabel + '</label><b><small>د.ل</small>' + W.money(r.sell) + '</b></div>' +
+          (b.hasBuy ? '<div class="p buy"><label>نشتري</label><b>' + (r.buy ? '<small>د.ل</small>' + W.money(r.buy) : '—') + '</b></div>' : '') +
+          '</div></div>';
+      });
+      html += '</div>';
+      if (side) {
+        html += '<div class="side">';
+        if (s.show.silver && world) html += '<div class="tile"><label>الفضة 999 — الغرام</label><b><small>د.ل</small>' + world.silver.toFixed(1) + '</b></div>';
+        if (s.show.lira && b.lira) html += '<div class="tile"><label>الليرة الذهبية (8 غ)</label><b><small>د.ل</small>' + W.money(b.lira) + '</b></div>';
+        if (s.show.dollar && world) html += '<div class="tile"><label>الدولار — السوق الموازي</label><b><small>د.ل</small>' + world.usd.toFixed(2) + '</b></div>';
+        html += '<div class="source">' + ({
+          world: '<span class="tag">السعر العالمي</span><br>حسب سعر الذهب العالمي وسعر الدولار اليوم، ويتحدث تلقائياً.',
+          margin: '<span class="tag">سعر المحل</span><br>السعر العالمي مع مصنعية المحل، ويتغير تلقائياً مع السعر العالمي.',
+          own: '<span class="tag">أسعار المحل</span><br>أسعار يحددها المحل.' + (shop.updatedAt ? ' آخر تعديل: ' + W.libya(shop.updatedAt).time + '، ' + W.libya(shop.updatedAt).date + '.' : '')
+        })[b.mode] + '</div></div>';
+      }
+      html += '</main><div class="tri"></div><footer><span class="upd">' +
+        (world ? 'آخر تحديث للأسعار: ' + W.libya(world.at).time : '') + '</span><span class="w">wazna.ly · أسعار الذهب في ليبيا</span></footer>';
+      if (shop.status === 'grace') html += '<div class="notice strong">انتهى الاشتراك — يرجى التجديد مع وزنة</div>';
+      else if (shop.daysLeft <= 5) html += '<div class="notice">ينتهي الاشتراك خلال ' + (shop.daysLeft === 0 ? 'اليوم' : shop.daysLeft + ' أيام') + '</div>';
+      stage.innerHTML = html;
+    }
+
+    function loadShop() {
+      if (!code) return Promise.resolve();
+      return fetch('../api/board?s=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) {
+        if (r.status === 404) { shop = null; localStorage.removeItem(SAVED); return message('رابط غير صالح', 'هذا الرابط لم يعد يعمل. اطلب رابط شاشتك الجديد من وزنة.', true); }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json().then(function (d) { shop = d; try { localStorage.setItem(SAVED, JSON.stringify(d)); } catch (e) {} });
+      }).catch(function () { /* keep showing the last saved board */ });
+    }
+    function loadPrices() {
+      return W.loadWorld().then(function (w) { world = w; }).catch(function () {});
+    }
+    function refresh() { Promise.all([loadShop(), loadPrices()]).then(render); }
+
+    render();
+    refresh();
+    setInterval(refresh, 2 * 60 * 1000);           // shop settings and prices every 2 minutes
+    setInterval(function () { if (shop && shop.settings) render(); }, 20 * 1000); // clock
+
+    // Keep the TV awake and go full screen on the first tap or click.
+    function awake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); }
+    awake();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) awake(); });
+    document.addEventListener('click', function () {
+      var d = document.documentElement;
+      if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(function () {});
+      awake();
+    });
+  })();
+  </script>
+</body>
+</html>

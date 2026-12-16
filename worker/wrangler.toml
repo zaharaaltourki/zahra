@@ -1,0 +1,15 @@
+# Cloudflare Worker for the shop price screens: wazna.ly/api/*
+# Deployed by .github/workflows/worker.yml, which fills in the KV id.
+name = "wazna-shops"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "wazna.ly/api/*", zone_name = "wazna.ly" }]
+
+[vars]
+OWNER = "zaharaaltourki"
+REPO = "zahra"
+
+[[kv_namespaces]]
+binding = "SHOPS"
+id = "KV_NAMESPACE_ID"

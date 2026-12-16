@@ -65,6 +65,48 @@ after 15 minutes without use, and nothing secret is ever in the repository. It r
 the owner's, and GitHub refuses changes from anyone without write access.
 Changes to `config/` don't rebuild the app (`paths-ignore` in `build.yml`).
 
+## Shop price screens (paid)
+
+Gold shops can rent a price board for a TV in the shop:
+
+- `wazna.ly/screen/?s=CODE.SECRET` (source: `web/screen/`): the TV board,
+  1920×1080 scaled to any screen. It refreshes every 2 minutes, keeps the
+  screen awake and goes full screen on a click.
+- `wazna.ly/shop/` (source: `web/shop/`): the shop owner's phone page. They
+  sign in with the shop code and PIN, and choose what the board shows:
+  the world price (as on wazna.ly), the world price plus their margin per
+  gram, or their own sell and buy prices. They also pick the karats and
+  whether silver, the gold lira and the dollar are shown.
+- The **Shop screens** card in `wazna.ly/admin/`: add a shop (with free
+  trial days), extend by 1, 6 or 12 months after a payment, pause or resume,
+  give a new PIN or a new TV link, delete, and copy the details and an Arabic
+  message to send to the shop.
+
+Payments are taken by hand (cash, bank transfer, wallets) and recorded with
+"+1 month". After the paid date the board shows a red notice for 3 grace
+days, then "subscription ended". In the last 5 days it shows a reminder.
+
+The data lives in a Cloudflare Worker at `wazna.ly/api/*` (source: `worker/`,
+tests: `node --test worker/test/*.test.mjs`) with one KV namespace. The admin
+calls are checked against GitHub with the owner's token (it must be the
+owner's account with write access to this repo); the token is never stored.
+Shop PINs are stored hashed, and 8 wrong PINs lock a shop's sign-in for 15
+minutes. On the Cloudflare free plan this serves about 130 screens.
+
+**One-time setup:**
+
+1. Cloudflare → My Profile → API Tokens → Create Token → template
+   **Edit Cloudflare Workers**. Account: your account; Zone: `wazna.ly`.
+   Create it and copy the token.
+2. Copy your **Account ID** (Cloudflare → `wazna.ly` → Overview, right side).
+3. GitHub → this repo → Settings → Secrets and variables → Actions → New
+   repository secret: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Actions → **Deploy shops service** → Run workflow (branch `main`).
+   Check https://wazna.ly/api/health shows `"ok":true`.
+
+The `wazna.ly` DNS records must stay proxied (orange cloud) for `/api/*` to
+reach the Worker.
+
 ## Testing the app
 
 **Android:** every push builds an APK. Open the repo's **Actions** tab → latest "Build app" run →
