@@ -1,7 +1,7 @@
 {
   "announcement": {
-    "enabled": true,
-    "ar": "اسعار الذهب ليوم الخميس",
+    "enabled": false,
+    "ar": "",
     "en": ""
   },
   "note": "Edited from the admin page (wazna.ly/admin)."
