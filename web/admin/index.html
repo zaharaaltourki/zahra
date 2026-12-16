@@ -60,6 +60,17 @@
     #toast.error { background:var(--red); }
     label.check { display:flex; gap:8px; align-items:center; font-weight:600; margin-bottom:8px; }
     .grid2 { display:grid; gap:8px; }
+    .shop { border-top:1px solid var(--line); padding:12px 0; }
+    .shop:first-child { border-top:0; padding-top:0; }
+    .shop .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .shop .top b { font-size:16px; }
+    .shop .btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .shop .btns button { padding:5px 10px; font-size:13px; }
+    .shop .code { font-family: ui-monospace, Menlo, monospace; background:var(--bg); padding:1px 6px; border-radius:6px; }
+    .copyline { display:flex; gap:6px; align-items:center; margin-top:6px; }
+    .copyline { flex-wrap:wrap; }
+    .copyline code.msg { flex-basis:100%; direction:rtl; white-space:pre-wrap; font-family:inherit; font-size:13px; }
+    .copyline code { flex:1; min-width:0; direction:ltr; font-size:12px; background:#fff; padding:6px; border-radius:6px; word-break:break-all; }
     .text-item { border-top:1px solid var(--line); padding:12px 0; }
     .text-item:first-child { border-top:0; padding-top:0; }
     .text-item .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
@@ -145,6 +156,23 @@
       <p class="muted">Change any of these texts. Leave a box empty, or press “Original”, to use the built-in text.</p>
       <div id="texts"></div>
       <div class="row"><button id="saveTexts">Save texts</button></div>
+    </div>
+
+    <div class="card" id="shopsCard">
+      <h2>Shop screens</h2>
+      <p class="muted" id="shopsNote">Shops that rent a price screen. Sorted by the nearest end date.</p>
+      <div id="shops"></div>
+      <details id="addShopBox" style="margin-top:12px">
+        <summary><b>Add a shop</b></summary>
+        <div class="grid2" style="margin-top:8px">
+          <input type="text" id="shopName" placeholder="Shop name (Arabic), e.g. مجوهرات النور" dir="auto">
+          <input type="text" id="shopAddress" placeholder="Address (optional), e.g. شارع الرشيد — طرابلس" dir="auto">
+          <input type="text" id="shopPhone" placeholder="Owner's phone (optional, only you see it)" dir="ltr">
+          <label class="muted">Free trial days <input type="number" id="shopTrial" value="30" min="0" max="365" style="width:90px"></label>
+        </div>
+        <div class="row"><button id="addShop">Add shop</button></div>
+      </details>
+      <div id="newShopInfo" class="warn" hidden></div>
     </div>
 
     <div class="card">
@@ -330,7 +358,134 @@
     ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, idle, true); });
 
     // ---- load ----
-    function loadAll() { loadRate(); loadSite(); loadRuns(); loadIssues(); }
+    function loadAll() { loadRate(); loadSite(); loadRuns(); loadIssues(); loadShops(); }
+
+    // ---- shop screens (wazna.ly/api, checked with the same GitHub key) ----
+    function shopsApi(path, body) {
+      return fetch('../api/admin/' + path, {
+        method: body ? 'POST' : 'GET', cache: 'no-store',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      }).then(function (r) {
+        var isJson = (r.headers.get('content-type') || '').indexOf('json') >= 0;
+        if (!isJson) { var e = new Error('The shop service is not set up yet'); e.notSetUp = true; throw e; }
+        return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
+      });
+    }
+    function siteUrl(path) { return location.origin + path; }
+    function copy(text) {
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        function () { toast('Copied'); }, function () { prompt('Copy this:', text); });
+    }
+    function copyLine(label, text) {
+      var d = document.createElement('div'); d.className = 'copyline';
+      var c = document.createElement('code'); c.textContent = text; if (text.indexOf('\n') >= 0) c.className = 'msg';
+      var b = document.createElement('button'); b.className = 'ghost'; b.textContent = 'Copy ' + label;
+      b.style.padding = '5px 10px'; b.style.fontSize = '13px'; b.onclick = function () { copy(text); };
+      d.appendChild(c); d.appendChild(b); return d;
+    }
+    function shopStatusTag(sh) {
+      var t = document.createElement('span');
+      var map = { active: ['Active', 'auto'], grace: ['Ended — grace days', 'bad'], expired: ['Ended', 'bad'], paused: ['Paused', 'bad'] };
+      var m = map[sh.status] || ['?', 'manual'];
+      if (sh.status === 'active' && sh.daysLeft <= 5) m = ['Ends in ' + sh.daysLeft + ' days', 'manual'];
+      t.className = 'tag ' + m[1]; t.textContent = m[0]; return t;
+    }
+    function showNewShopInfo(title, sh, pin) {
+      var box = $('newShopInfo'); box.hidden = false; box.innerHTML = '';
+      var h = document.createElement('b'); h.textContent = title; box.appendChild(h);
+      var p = document.createElement('div'); p.style.margin = '6px 0';
+      p.textContent = 'Give these to the shop owner. The PIN is shown only now.';
+      box.appendChild(p);
+      box.appendChild(copyLine('code', sh.id));
+      if (pin) box.appendChild(copyLine('PIN', pin));
+      box.appendChild(copyLine('owner page', siteUrl('/shop/')));
+      box.appendChild(copyLine('TV link', siteUrl('/screen/?s=' + sh.screen)));
+      var msg = 'شاشة أسعار وزنة — ' + sh.name + '\n' +
+        'رابط الشاشة (افتحه على التلفاز): ' + siteUrl('/screen/?s=' + sh.screen) + '\n' +
+        'تعديل الأسعار من الهاتف: ' + siteUrl('/shop/') + '\n' +
+        'رمز المحل: ' + sh.id + (pin ? '\nالرقم السري: ' + pin : '');
+      box.appendChild(copyLine('message for the shop (Arabic)', msg));
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function loadShops() {
+      return shopsApi('shops').then(function (j) {
+        var box = $('shops'); box.innerHTML = '';
+        $('addShopBox').hidden = false;
+        if (!j.shops.length) { box.innerHTML = '<p class="muted">No shops yet.</p>'; return; }
+        j.shops.forEach(function (sh) { box.appendChild(shopRow(sh)); });
+      }).catch(function (e) {
+        $('shops').innerHTML = '';
+        if (e.notSetUp) {
+          $('shopsNote').textContent = 'The shop service is not set up yet: add the Cloudflare secrets in GitHub (see the guide in README.md), then refresh.';
+          $('addShopBox').hidden = true;
+        } else toast('Shops: ' + e.message, true);
+      });
+    }
+
+    function shopRow(sh) {
+      var d = document.createElement('div'); d.className = 'shop';
+      var top = document.createElement('div'); top.className = 'top';
+      var name = document.createElement('b'); name.textContent = sh.name; name.dir = 'auto';
+      top.appendChild(name); top.appendChild(shopStatusTag(sh)); d.appendChild(top);
+      var info = document.createElement('div'); info.className = 'muted';
+      var mode = { world: 'world price', margin: 'world + margin', own: 'own prices' }[sh.settings.mode];
+      info.innerHTML = 'Code <span class="code"></span> · paid until <b></b> · ' + mode +
+        (sh.phone ? ' · <span dir="ltr"></span>' : '');
+      info.querySelector('.code').textContent = sh.id;
+      info.querySelector('b').textContent = sh.paidUntil;
+      if (sh.phone) info.querySelector('[dir=ltr]').textContent = sh.phone;
+      d.appendChild(info);
+      var last = (sh.payments || []).slice(-1)[0];
+      if (last) {
+        var pay = document.createElement('div'); pay.className = 'muted';
+        pay.textContent = 'Last payment: +' + last.months + ' month(s) on ' + when(last.at) + (last.note ? ' — ' + last.note : '');
+        d.appendChild(pay);
+      }
+      var btns = document.createElement('div'); btns.className = 'btns';
+      function act(label, body, confirmText, ghost) {
+        var b = document.createElement('button'); b.textContent = label; if (ghost !== false) b.className = 'ghost';
+        b.onclick = function () {
+          if (confirmText && !confirm(confirmText)) return;
+          var extra = {};
+          if (body.action === 'extend') {
+            var note = prompt('Payment note (optional), e.g. cash 100 LYD', '');
+            if (note === null) return; extra.note = note;
+          }
+          busy(b, shopsApi('shop', Object.assign({ id: sh.id }, body, extra))).then(function (j) {
+            if (j.pin || body.action === 'newScreenLink') showNewShopInfo(j.pin ? 'New PIN for ' + sh.name : 'New TV link for ' + sh.name, j.shop, j.pin);
+            else toast(body.action === 'delete' ? 'Shop deleted' : 'Saved');
+            loadShops();
+          }).catch(function () {});
+        };
+        btns.appendChild(b);
+      }
+      act('+1 month', { action: 'extend', months: 1 }, null, false);
+      act('+6 months', { action: 'extend', months: 6 });
+      act('+12 months', { action: 'extend', months: 12 });
+      act(sh.paused ? 'Resume' : 'Pause', { action: sh.paused ? 'resume' : 'pause' });
+      var links = document.createElement('button'); links.className = 'ghost'; links.textContent = 'Links';
+      links.onclick = function () { showNewShopInfo('Links for ' + sh.name, sh, null); };
+      btns.appendChild(links);
+      act('New PIN', { action: 'resetPin' }, 'Make a new PIN for ' + sh.name + '? The old PIN stops working.');
+      act('New TV link', { action: 'newScreenLink' }, 'Make a new TV link for ' + sh.name + '? The old link stops working on every screen.');
+      act('Delete', { action: 'delete' }, 'Delete ' + sh.name + ' for good?');
+      d.appendChild(btns);
+      return d;
+    }
+
+    $('addShop').onclick = function () {
+      var name = $('shopName').value.trim();
+      if (!name) { toast('Enter the shop name', true); return; }
+      busy($('addShop'), shopsApi('shops', { name: name, address: $('shopAddress').value.trim(),
+        phone: $('shopPhone').value.trim(), trialDays: Number($('shopTrial').value || 30) }))
+        .then(function (j) {
+          $('shopName').value = $('shopAddress').value = $('shopPhone').value = '';
+          showNewShopInfo('Shop added: ' + j.shop.name, j.shop, j.pin);
+          loadShops();
+        }).catch(function () {});
+    };
 
     function loadRate() {
       return readJson('config/rates.json').then(function (f) {

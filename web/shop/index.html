@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#7B1E2B">
+  <title>وزنة — إعدادات شاشة المحل</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../icons/Icon-192.png">
+  <!-- Shop owners change what their price screen shows: wazna.ly/shop -->
+  <style>
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-Regular.ttf); font-weight: 400; }
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-Bold.ttf); font-weight: 700; }
+    @font-face { font-family: Almarai; src: url(../assets/assets/fonts/Almarai-ExtraBold.ttf); font-weight: 800; }
+    @font-face { font-family: Ruqaa; src: url(../assets/assets/fonts/ArefRuqaa-Bold.ttf); }
+    :root { --burg:#7B1E2B; --burg2:#5C1520; --gold:#D4A537; --cream:#FBF1DE; --ink:#2A1A14;
+            --card:#FFFDF8; --line:#E8DCCB; --muted:#7A675C; --bg:#F4EDE2; --green:#2E6B4F; --red:#B3261E; }
+    * { box-sizing: border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.5 Almarai, Tahoma, sans-serif; }
+    header { background:var(--burg); color:var(--cream); padding:14px 18px; display:flex; align-items:center; gap:12px; }
+    header img { width:40px; height:40px; border-radius:10px; }
+    header h1 { font:26px Ruqaa; margin:0; flex:1; }
+    header button { background:transparent; border:1px solid rgba(251,241,222,.5); color:var(--cream); }
+    .band { height:16px; background:url(../screen/band.png) center / auto 100% repeat-x; }
+    main { max-width:640px; margin:0 auto; padding:16px 14px 40px; display:grid; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    h2 { font:24px Ruqaa; color:var(--burg); margin:0 0 8px; }
+    .muted { color:var(--muted); font-size:14px; }
+    label.f { display:block; font-weight:700; margin:10px 0 4px; }
+    input[type=text], input[type=password], input[type=number], input[inputmode] {
+      font:inherit; font-size:18px; width:100%; padding:10px 12px; border:1px solid var(--line);
+      border-radius:10px; background:#fff; color:var(--ink); }
+    input.num { direction:ltr; text-align:center; font-weight:700; padding:9px 6px; }
+    button { font:inherit; font-weight:700; padding:11px 18px; border-radius:10px; cursor:pointer;
+             border:1px solid var(--burg); background:var(--burg); color:#fff; }
+    button.ghost { background:#fff; color:var(--burg); }
+    button:disabled { opacity:.5; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+    .opts { display:grid; gap:10px; }
+    .opt { display:flex; gap:12px; border:2px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; background:#fff; }
+    .opt.on { border-color:var(--burg); background:#FBF2F3; }
+    .opt input { margin-top:5px; accent-color:var(--burg); width:18px; height:18px; flex:none; }
+    .opt b { display:block; font-size:17px; }
+    .opt span { font-size:14px; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th { font-size:13px; color:var(--muted); font-weight:400; text-align:center; padding:4px; }
+    th:first-child { text-align:right; }
+    td { padding:6px 4px; border-top:1px solid var(--line); text-align:center; }
+    td:first-child { text-align:right; font-weight:700; white-space:nowrap; }
+    td.world { color:var(--muted); direction:ltr; font-size:15px; }
+    td.result { font-weight:800; direction:ltr; }
+    .chk { display:flex; gap:10px; align-items:center; padding:6px 0; }
+    .chk input { width:20px; height:20px; accent-color:var(--burg); }
+    .status { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .tag { font-size:13px; font-weight:800; padding:3px 10px; border-radius:20px; }
+    .tag.ok { background:#E3F0E8; color:var(--green); }
+    .tag.warn { background:#FBEFD2; color:#8A6410; }
+    .tag.bad { background:#FBE3E1; color:var(--red); }
+    .link { direction:ltr; font-size:13px; background:var(--bg); border-radius:8px; padding:8px; word-break:break-all; }
+    #toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); max-width:92%; background:var(--ink);
+             color:#fff; padding:11px 18px; border-radius:10px; display:none; z-index:9; }
+    #toast.err { background:var(--red); }
+    .save { position:sticky; bottom:10px; }
+    .save button { width:100%; font-size:18px; padding:14px; box-shadow:0 8px 20px rgba(0,0,0,.18); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../icons/Icon-192.png" alt="">
+    <h1>شاشة أسعار المحل</h1>
+    <button id="logout" hidden>خروج</button>
+  </header>
+  <div class="band"></div>
+
+  <main id="login">
+    <div class="card">
+      <h2>الدخول</h2>
+      <p class="muted">أدخل رمز المحل والرقم السري (PIN) كما وصلتك من وزنة.</p>
+      <label class="f" for="code">رمز المحل</label>
+      <input id="code" type="text" autocomplete="username" autocapitalize="characters" dir="ltr" placeholder="مثال: K7Q2MA">
+      <label class="f" for="pin">الرقم السري</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr">
+      <label class="chk"><input type="checkbox" id="remember" checked> تذكرني على هذا الهاتف</label>
+      <div class="row"><button id="signin">دخول</button></div>
+    </div>
+  </main>
+
+  <main id="app" hidden>
+    <div class="card">
+      <div class="status"><h2 id="shopName"></h2><span id="subTag" class="tag"></span></div>
+      <div class="muted" id="subInfo"></div>
+      <div class="row"><button class="ghost" id="openScreen">فتح شاشة الأسعار</button></div>
+      <p class="muted">افتح هذا الرابط على تلفاز المحل مرة واحدة:</p>
+      <div class="link" id="screenLink"></div>
+    </div>
+
+    <div class="card">
+      <h2>ماذا تعرض الشاشة؟</h2>
+      <div class="opts" id="modes">
+        <label class="opt" data-mode="world"><input type="radio" name="mode" value="world">
+          <div><b>السعر العالمي</b><span>نفس أسعار موقع وزنة، وتتحدث تلقائياً.</span></div></label>
+        <label class="opt" data-mode="margin"><input type="radio" name="mode" value="margin">
+          <div><b>السعر العالمي + مصنعيتي</b><span>تضيف مبلغاً على كل غرام، والسعر يتبع العالمي تلقائياً.</span></div></label>
+        <label class="opt" data-mode="own"><input type="radio" name="mode" value="own">
+          <div><b>أسعاري الخاصة</b><span>تكتب سعر البيع والشراء بنفسك لكل عيار.</span></div></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الأسعار لكل غرام</h2>
+      <p class="muted" id="tableHint"></p>
+      <table id="table"></table>
+      <p class="muted" id="worldNote"></p>
+    </div>
+
+    <div class="card">
+      <h2>إظهار على الشاشة</h2>
+      <label class="chk"><input type="checkbox" id="showSilver"> الفضة</label>
+      <label class="chk"><input type="checkbox" id="showLira"> الليرة الذهبية</label>
+      <label class="chk"><input type="checkbox" id="showDollar"> سعر الدولار</label>
+    </div>
+
+    <div class="save"><button id="save">حفظ وعرض على الشاشة</button></div>
+
+    <div class="card">
+      <h2>تغيير الرقم السري</h2>
+      <label class="f" for="newPin">الرقم السري الجديد (6 أرقام أو أكثر)</label>
+      <input id="newPin" type="password" inputmode="numeric" autocomplete="new-password" dir="ltr">
+      <div class="row"><button class="ghost" id="changePin">تغيير</button></div>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+  <script src="../screen/prices.js"></script>
+  <script>
+    function arDate(iso) { var p = String(iso).split('-'); var m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; return p.length === 3 ? (+p[2]) + ' ' + m[+p[1]-1] + ' ' + p[0] : iso; }
+  (function () {
+    var W = window.Wazna, $ = function (id) { return document.getElementById(id); };
+    var KEY = 'wazna_shop_login';
+    var cred = null, shop = null, world = null, draft = null;
+
+    function toast(msg, err) {
+      var t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+      clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, err ? 6000 : 3500);
+    }
+    var ERR = {
+      'Wrong shop code or PIN': 'رمز المحل أو الرقم السري غير صحيح',
+      'Too many wrong PINs. Try again in 15 minutes.': 'محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.',
+      'Enter a selling price for at least one karat': 'اكتب سعر البيع لعيار واحد على الأقل',
+      'The new PIN must be 6 to 12 digits': 'الرقم السري يجب أن يكون من 6 إلى 12 رقماً'
+    };
+    function api(path, body) {
+      return fetch('../api/shop/' + path, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body), cache: 'no-store' }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(ERR[j.error] || j.error || 'تعذر الاتصال. حاول مجدداً.');
+          return j;
+        });
+      }, function () { throw new Error('تعذر الاتصال بالإنترنت'); });
+    }
+    function busy(btn, p) {
+      btn.disabled = true;
+      return p.then(function (x) { btn.disabled = false; return x; }, function (e) { btn.disabled = false; toast(e.message, true); throw e; });
+    }
+
+    // ---- sign in ----
+    function signIn(id, pin, remember) {
+      return api('login', { id: id, pin: pin }).then(function (s) {
+        cred = { id: s.id, pin: pin };
+        if (remember) localStorage.setItem(KEY, JSON.stringify(cred)); else localStorage.removeItem(KEY);
+        shop = s; draft = JSON.parse(JSON.stringify(s.settings));
+        $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+        showShop(); renderAll();
+      });
+    }
+    $('signin').onclick = function () {
+      var id = $('code').value.trim().toUpperCase(), pin = $('pin').value.trim();
+      if (!id || !pin) return toast('أدخل رمز المحل والرقم السري', true);
+      busy($('signin'), signIn(id, pin, $('remember').checked)).then(function () { $('pin').value = ''; }, function () {});
+    };
+    $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('signin').click(); });
+    $('logout').onclick = function () {
+      localStorage.removeItem(KEY); cred = shop = null;
+      $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true;
+    };
+
+    // ---- shop and subscription ----
+    function showShop() {
+      $('shopName').textContent = shop.name;
+      var t = $('subTag'), map = { active: ['الاشتراك فعّال', 'ok'], grace: ['انتهى الاشتراك', 'bad'], expired: ['انتهى الاشتراك', 'bad'], paused: ['الاشتراك موقوف', 'bad'] };
+      var m = map[shop.status] || map.active;
+      if (shop.status === 'active' && shop.daysLeft <= 5) m = ['ينتهي قريباً', 'warn'];
+      t.textContent = m[0]; t.className = 'tag ' + m[1];
+      $('subInfo').textContent = 'الاشتراك حتى ' + arDate(shop.paidUntil) + '. للتجديد: info@wazna.ly';
+      var link = location.origin + '/screen/?s=' + shop.screen;
+      $('screenLink').textContent = link;
+      $('openScreen').onclick = function () { window.open(link, '_blank'); };
+    }
+
+    // ---- editing ----
+    function renderAll() {
+      document.querySelectorAll('#modes .opt').forEach(function (o) {
+        var on = o.dataset.mode === draft.mode;
+        o.classList.toggle('on', on); o.querySelector('input').checked = on;
+      });
+      $('showSilver').checked = draft.show.silver; $('showLira').checked = draft.show.lira; $('showDollar').checked = draft.show.dollar;
+      renderTable();
+    }
+    function wp(k) { return world ? world.gold24 * k / 24 : null; }
+    function renderTable() {
+      var mode = draft.mode, head = '<tr><th>العيار</th><th>العالمي</th>';
+      if (mode === 'margin') head += '<th>زيادة/غرام</th><th>على الشاشة</th>';
+      if (mode === 'own') head += '<th>نبيع</th><th>نشتري</th>';
+      if (mode === 'world') head += '<th>على الشاشة</th>';
+      head += '<th>عرض</th></tr>';
+      var rows = W.KARATS.map(function (k) {
+        var shown = draft.karats.indexOf(k) >= 0, w = wp(k);
+        var cells = '<td>عيار ' + k + '</td><td class="world">' + (w ? W.money(w) : '…') + '</td>';
+        if (mode === 'margin') {
+          cells += '<td><input class="num" inputmode="decimal" data-k="' + k + '" data-f="margin" value="' + (draft.margin[k] || '') + '" placeholder="0"></td>' +
+                   '<td class="result" data-res="' + k + '">' + (w ? W.money(w + Number(draft.margin[k] || 0)) : '…') + '</td>';
+        } else if (mode === 'own') {
+          var o = draft.own[k] || {};
+          cells += '<td><input class="num" inputmode="decimal" data-k="' + k + '" data-f="sell" value="' + (o.sell || '') + '"></td>' +
+                   '<td><input class="num" inputmode="decimal" data-k="' + k + '" data-f="buy" value="' + (o.buy || '') + '" placeholder="—"></td>';
+        } else {
+          cells += '<td class="result">' + (w ? W.money(w) : '…') + '</td>';
+        }
+        cells += '<td><input type="checkbox" data-show="' + k + '"' + (shown ? ' checked' : '') + '></td>';
+        return '<tr>' + cells + '</tr>';
+      }).join('');
+      $('table').innerHTML = head + rows;
+      $('tableHint').textContent = {
+        world: 'الأسعار تُحسب تلقائياً من السعر العالمي وسعر الدولار.',
+        margin: 'اكتب المبلغ الذي تضيفه على كل غرام (مثلاً 35). السعر على الشاشة يتغير تلقائياً مع السعر العالمي.',
+        own: 'اكتب سعر البيع لكل عيار. سعر الشراء اختياري. السعر العالمي للمقارنة فقط.'
+      }[mode];
+      $('worldNote').textContent = world ? 'السعر العالمي الآن، بالدينار لكل غرام. الدولار: ' + world.usd.toFixed(2) + ' د.ل' : '';
+      $('table').querySelectorAll('input.num').forEach(function (inp) {
+        inp.oninput = function () {
+          var k = inp.dataset.k, f = inp.dataset.f, v = inp.value.trim() === '' ? null : Number(inp.value);
+          if (f === 'margin') {
+            draft.margin[k] = v || 0;
+            var cell = $('table').querySelector('[data-res="' + k + '"]');
+            if (cell && wp(k)) cell.textContent = W.money(wp(k) + (v || 0));
+          } else {
+            draft.own[k] = draft.own[k] || {};
+            if (v) draft.own[k][f] = v; else delete draft.own[k][f];
+          }
+        };
+      });
+      $('table').querySelectorAll('[data-show]').forEach(function (c) {
+        c.onchange = function () {
+          var k = Number(c.dataset.show);
+          draft.karats = W.KARATS.filter(function (x) { return x === k ? c.checked : draft.karats.indexOf(x) >= 0; });
+        };
+      });
+    }
+    document.querySelectorAll('#modes input').forEach(function (r) {
+      r.onchange = function () { draft.mode = r.value; renderAll(); };
+    });
+    ['Silver', 'Lira', 'Dollar'].forEach(function (n) {
+      $('show' + n).onchange = function () { draft.show[n.toLowerCase()] = $('show' + n).checked; };
+    });
+
+    $('save').onclick = function () {
+      if (!draft.karats.length) return toast('اختر عياراً واحداً على الأقل للعرض', true);
+      busy($('save'), api('save', { id: cred.id, pin: cred.pin, settings: draft })).then(function (s) {
+        shop = s; draft = JSON.parse(JSON.stringify(s.settings)); renderAll();
+        toast('تم الحفظ. تظهر التغييرات على الشاشة خلال دقيقتين.');
+      }, function () {});
+    };
+
+    $('changePin').onclick = function () {
+      var np = $('newPin').value.trim();
+      if (!/^[0-9]{6,12}$/.test(np)) return toast('الرقم السري يجب أن يكون من 6 إلى 12 رقماً', true);
+      busy($('changePin'), api('pin', { id: cred.id, pin: cred.pin, newPin: np })).then(function () {
+        cred.pin = np; if (localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(cred));
+        $('newPin').value = ''; toast('تم تغيير الرقم السري');
+      }, function () {});
+    };
+
+    W.loadWorld().then(function (w) { world = w; if (draft) renderTable(); }).catch(function () {});
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (saved && saved.id) {
+      $('code').value = saved.id;
+      signIn(saved.id, saved.pin, true).catch(function () { localStorage.removeItem(KEY); });
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /screen/
+Disallow: /shop/
+Disallow: /api/
 
 Sitemap: https://wazna.ly/sitemap.xml

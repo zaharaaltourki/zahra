@@ -4,8 +4,11 @@ on:
   push:
     # Rate and announcement changes (updater, admin page) need no rebuild:
     # the app reads those files live.
+    # The shops service (worker/) has its own workflow.
     paths-ignore:
       - 'config/**'
+      - 'worker/**'
+      - '.github/workflows/worker.yml'
   workflow_dispatch:
 
 jobs:
