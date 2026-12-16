@@ -166,6 +166,22 @@
     render();
     refresh();
     setInterval(refresh, 2 * 60 * 1000);           // shop settings and prices every 2 minutes
+    // When a new version of this page (or its prices code) is published,
+    // reload by itself, so shops never need to refresh the TV by hand.
+    var pageVersion = null;
+    function pageFiles() {
+      return Promise.all([location.pathname, 'prices.js'].map(function (u) {
+        return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.text(); });
+      })).then(function (t) { return t.join('\n'); });
+    }
+    function checkVersion() {
+      pageFiles().then(function (v) {
+        if (pageVersion === null) pageVersion = v;
+        else if (v !== pageVersion) location.reload();
+      }).catch(function () {}); // offline: keep showing the board
+    }
+    checkVersion();
+    setInterval(checkVersion, 5 * 60 * 1000);       // new page version: every 5 minutes
     setInterval(function () { if (shop && shop.settings) render(); }, 20 * 1000); // clock
 
     // Keep the TV awake and go full screen on the first tap or click.
