@@ -66,8 +66,14 @@
   var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   /** Libya time (UTC+2) parts for a date. */
+  // The TV's own clock can be wrong, so "now" follows the Wazna server's time
+  // once it is known (see setServerTime); until then, the TV's clock.
+  var clockOffset = 0;
+  function setServerTime(serverMs) {
+    if (!isNaN(serverMs) && serverMs > 0) clockOffset = serverMs - Date.now();
+  }
   function libya(d) {
-    var t = new Date((d ? new Date(d) : new Date()).getTime() + 2 * 3600 * 1000);
+    var t = new Date((d ? new Date(d).getTime() : Date.now() + clockOffset) + 2 * 3600 * 1000);
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     return {
       time: two(t.getUTCHours()) + ':' + two(t.getUTCMinutes()),
@@ -77,5 +83,5 @@
 
   function money(n) { return Math.round(n).toLocaleString('en-US'); }
 
-  window.Wazna = { KARATS: KARATS, loadWorld: loadWorld, board: board, libya: libya, money: money };
+  window.Wazna = { KARATS: KARATS, loadWorld: loadWorld, board: board, libya: libya, setServerTime: setServerTime, money: money };
 })();
