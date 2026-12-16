@@ -339,9 +339,12 @@ class _PricesTabState extends State<PricesTab> {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill(this.text, {this.color});
+  const _Pill(this.text, {this.color, this.icon});
   final String text;
   final Color? color;
+  // An icon, not a ▲/▼ character: Almarai has no arrows, and drawing one
+  // made the web version download an extra 150 KB fallback font at start.
+  final IconData? icon;
   @override
   Widget build(BuildContext context) {
     final c = color ?? AppColors.green;
@@ -351,9 +354,15 @@ class _Pill extends StatelessWidget {
         border: Border.all(color: c),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        text,
-        style: TextStyle(color: c, fontSize: 13, fontWeight: FontWeight.w700),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) Icon(icon, size: 18, color: c),
+          Text(
+            text,
+            style: TextStyle(color: c, fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ],
       ),
     );
   }
@@ -371,7 +380,8 @@ class _Trend extends StatelessWidget {
     }
     final up = c > 0;
     return _Pill(
-      '${up ? '▲' : '▼'} ${(c.abs() * 100).toStringAsFixed(1)}% ${tr('منذ أمس', 'since yesterday')}',
+      '${(c.abs() * 100).toStringAsFixed(1)}% ${tr('منذ أمس', 'since yesterday')}',
+      icon: up ? Icons.arrow_drop_up : Icons.arrow_drop_down,
       color: up ? AppColors.up : AppColors.down,
     );
   }
