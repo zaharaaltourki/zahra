@@ -9,8 +9,11 @@
   var KARATS = [24, 22, 21, 18];
   var CACHE = 'wazna_world_prices';
 
+  // gold-api.com answers "Symbol not found" to any extra ?t=..., so only the
+  // GitHub file (cached there for minutes) gets a cache-busting parameter.
   function getJson(url) {
-    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' })
+    var bust = url.indexOf('githubusercontent.com') >= 0 ? (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now() : '';
+    return fetch(url + bust, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
 
