@@ -39,6 +39,15 @@
   <meta name="theme-color" content="#7B1E2B">
   <link rel="manifest" href="manifest.json">
 
+  <!-- Faster start: open the connections to Google's servers (the app's
+       drawing engine and a default font come from there) while this page
+       loads. scripts/version_web.sh adds preloads for the app's code and
+       fonts below, so they download at once instead of one after another. -->
+  <link rel="preconnect" href="https://www.gstatic.com">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="icons/splash.webp" as="image" fetchpriority="high">
+
   <!-- Tells search engines who runs the site and where to find it. -->
   <script type="application/ld+json">
   {
@@ -85,7 +94,7 @@
 </head>
 <body>
   <div id="splash" aria-label="وزنة">
-    <img src="icons/Icon-512.png" alt="وزنة">
+    <img src="icons/splash.webp" alt="وزنة" width="120" height="120">
     <div class="bar"></div>
   </div>
   <noscript>

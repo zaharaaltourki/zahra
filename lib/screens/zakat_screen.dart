@@ -76,11 +76,11 @@ class _ZakatScreenState extends State<ZakatScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${tr('الذهب: ${goldNisabGrams.toInt()} غرام عيار 24', 'Gold: ${goldNisabGrams.toInt()} g of 24k')} ≈ ${s.hasPrices ? lyd(goldNisabGrams * s.pureGoldGram) : '—'}',
+                  '${tr('الذهب: ${goldNisabGrams.toInt()} غرام عيار 24', 'Gold: ${goldNisabGrams.toInt()} g of 24k')}${tr('، أي حوالي ', ', about ')}${s.hasPrices ? lyd(goldNisabGrams * s.pureGoldGram) : '—'}',
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${tr('الفضة: ${silverNisabGrams.toInt()} غرام فضة صافية', 'Silver: ${silverNisabGrams.toInt()} g of pure silver')} ≈ ${s.hasPrices ? lyd(silverNisabGrams * s.pureSilverGram) : '—'}',
+                  '${tr('الفضة: ${silverNisabGrams.toInt()} غرام فضة صافية', 'Silver: ${silverNisabGrams.toInt()} g of pure silver')}${tr('، أي حوالي ', ', about ')}${s.hasPrices ? lyd(silverNisabGrams * s.pureSilverGram) : '—'}',
                 ),
               ],
             ),
