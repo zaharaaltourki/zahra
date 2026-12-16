@@ -218,7 +218,7 @@
     function toast(msg, isError) {
       var t = $('toast'); t.textContent = msg; t.className = isError ? 'error' : '';
       t.style.display = 'block'; clearTimeout(toast.t);
-      toast.t = setTimeout(function () { t.style.display = 'none'; }, isError ? 7000 : 3500);
+      toast.t = setTimeout(function () { t.style.display = 'none'; }, isError ? Math.max(7000, msg.length * 70) : 3500);
     }
 
     function gh(path, opts) {
@@ -231,12 +231,26 @@
       }).then(function (r) {
         if (r.status === 204) return null;
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+          if (!r.ok) {
+            var msg = j.message || ('HTTP ' + r.status);
+            if (r.status === 403 && /not accessible by (personal access|integration)/i.test(msg)) msg = missingPermission(path);
+            var e = new Error(msg); e.status = r.status; throw e;
+          }
           return j;
         });
       });
     }
 
+    // GitHub says "Resource not accessible by personal access token" when the
+    // key was made without a permission. Say which one, and how to add it.
+    function missingPermission(path) {
+      var perm = path.indexOf('/actions') >= 0 ? 'Actions' : path.indexOf('/issues') >= 0 ? 'Issues' : 'Contents';
+      return 'Your GitHub key is not allowed to do this. On GitHub: Settings → Developer settings → ' +
+        'Personal access tokens → Fine-grained tokens → your Wazna key → Edit. Check "Repository access" is ' +
+        '"Only select repositories" with zahra, and under Repository permissions set Contents, Actions and Issues to "Read and write" ("' + perm +
+        '" is the one missing now). Press Update, then try again here. ' +
+        'The key stays the same, so you do not need to set it up again.';
+    }
     function decode(b64) {
       var bin = atob(b64.replace(/\n/g, ''));
       return new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); }));
