@@ -132,7 +132,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
 | `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. Clips onto the boom's dovetail rail with a snap tongue. |
 | `control_panel.stl` | 1 | PLA | 34 × 42 × 30 | 14.2 | Top face on the bed. Push button + 2 LEDs, 2 × M3 × 12 from under the base. |
-| `switch_adapter.stl` | 1 | PLA | 17 × 11 × 12 | 1.2 | Plate face on the bed. Holds the small home switch on the switch post (2 × M2 × 12 into its pilot holes). |
+| `switch_adapter.stl` | 1 | PLA | 17 × 11 × 12 | 1.2 | Plate face on the bed. Holds the small home switch (10 mm tall with its pins) on the switch post. 2 × M2 × 12 + nut, heads in the adapter, nuts on the web side. |
 | `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
 | `base_cable_clip.stl` | 4 | PLA | 24 × 16 × 22 | 2.2 | Upside down (lips on the bed). Clicks into any open square of the base; wires press in between the lips. |

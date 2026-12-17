@@ -122,27 +122,32 @@ module tower_foot() {
 }
 
 // =========================================================
-// 2b. SWITCH ADAPTER: holds a SUBMINIATURE lever switch (12.8 x 5.8 x 6.5 mm body, the small
-//     white/black kind) on the tower foot's switch post, whose 2 slots are 9.5 mm apart for the
-//     bigger 20 mm switch. Screws: the same 2 x M2 x 12, pushed through the post from its web side
-//     and screwed into the adapter's pilot holes (they cut their own thread; add the nuts on the tips
-//     if the thread strips). The switch drops into the pocket, pins down, LEVER HINGE AT THE BACK
-//     (-X) so the lever's free end sits under the carriage (it only reaches over x -70..-65 here).
-//     Measure your switch: change SW_L / SW_T / SW_H if it differs.
-SW_L = 12.8;  SW_T = 5.8;  SW_H = 6.5;  SW_CL = 0.15;  SW_Z0 = 124;   // body size, clearance, body bottom
+// 2b. SWITCH ADAPTER: holds a SUBMINIATURE lever switch (body 12.8 x 5.8 x 6.5 mm, pins 3.5 mm
+//     below it = 10 mm in all) on the tower foot's switch post, whose 2 slots are 9.5 mm apart.
+//     Screws: 2 x M2 x 12 pushed in from the ADAPTER side (heads sink into the plate, so nothing
+//     sticks out next to the pins), nuts on the post's web side. Fit the adapter first, then the
+//     switch. The switch drops into the pocket, pins down (they hang free between the 2 ledges,
+//     with room for the solder joints), LEVER HINGE AT THE BACK (-X): the lever's free end must be
+//     under the carriage, which only reaches over x -70..-65 here.
+//     Measure your switch: change SW_L / SW_T / SW_H / SW_PIN if it differs.
+SW_L = 12.8;  SW_T = 5.8;  SW_H = 6.5;  SW_PIN = 3.5;  SW_CL = 0.15;  SW_Z0 = 125;   // SW_Z0 = body bottom
 module switch_adapter() {
   x0 = -72 - SW_L/2 - SW_CL;  x1 = -72 + SW_L/2 + SW_CL;  yb = -9.5 + 3;  yf = yb + SW_T + 2*SW_CL;
+  top = SW_Z0 + SW_H - 1.5;
   difference() {
     union() {
-      box([x0-2, x1+2], [-9.5, yb], [117, SW_Z0+SW_H-1.5]);            // plate against the post's +Y face
-      box([x0-2, x1+2], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0]);            // floor
-      box([x0-2, x0], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-1.5]);     // side walls
-      box([x1, x1+2], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-1.5]);
-      box([x0-2, x1+2], [yf, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-2.5]);   // front wall
+      box([x0-2, x1+2], [-9.5, yb], [117, top]);                       // plate against the post's +Y face
+      box([x0-2, x1+2], [yb, yb+1.1], [SW_Z0-1.4, SW_Z0]);             // back ledge (switch sits on it)
+      box([x0-2, x1+2], [yf-1.1, yf+1.6], [SW_Z0-1.4, SW_Z0]);         // front ledge
+      box([x0-2, x0], [yb, yf+1.6], [SW_Z0-1.4, top]);                  // side walls
+      box([x1, x1+2], [yb, yf+1.6], [SW_Z0-1.4, top]);
+      box([x0-2, x1+2], [yf, yf+1.6], [SW_Z0-1.4, top-1]);              // front wall
     }
-    box([x0, x1], [yb-0.01, yf], [SW_Z0, SW_Z0+SW_H+5]);               // pocket for the switch body
-    box([x0+0.5, x1-0.5], [yb+1.2, yf-1.2], [SW_Z0-3, SW_Z0+0.1]);    // slot for the 3 pins
-    for (x=[-76.75,-67.25]) cyly(0.8, -10, yb+3, x, 121.5);           // M2 pilot holes (match the post slots)
+    box([x0, x1], [yb-0.01, yf], [SW_Z0, top+5]);                       // pocket for the switch body
+    for (x=[-76.75,-67.25]) {
+      cyly(1.25, -10, yb+0.1, x, 121.5);                                // M2 clearance hole
+      cyly(2.2, yb-1.8, yb+0.1, x, 121.5);                              // sink for the screw head
+    }
   }
 }
 
