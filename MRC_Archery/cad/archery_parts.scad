@@ -122,6 +122,31 @@ module tower_foot() {
 }
 
 // =========================================================
+// 2b. SWITCH ADAPTER: holds a SUBMINIATURE lever switch (12.8 x 5.8 x 6.5 mm body, the small
+//     white/black kind) on the tower foot's switch post, whose 2 slots are 9.5 mm apart for the
+//     bigger 20 mm switch. Screws: the same 2 x M2 x 12, pushed through the post from its web side
+//     and screwed into the adapter's pilot holes (they cut their own thread; add the nuts on the tips
+//     if the thread strips). The switch drops into the pocket, pins down, LEVER HINGE AT THE BACK
+//     (-X) so the lever's free end sits under the carriage (it only reaches over x -70..-65 here).
+//     Measure your switch: change SW_L / SW_T / SW_H if it differs.
+SW_L = 12.8;  SW_T = 5.8;  SW_H = 6.5;  SW_CL = 0.15;  SW_Z0 = 124;   // body size, clearance, body bottom
+module switch_adapter() {
+  x0 = -72 - SW_L/2 - SW_CL;  x1 = -72 + SW_L/2 + SW_CL;  yb = -9.5 + 3;  yf = yb + SW_T + 2*SW_CL;
+  difference() {
+    union() {
+      box([x0-2, x1+2], [-9.5, yb], [117, SW_Z0+SW_H-1.5]);            // plate against the post's +Y face
+      box([x0-2, x1+2], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0]);            // floor
+      box([x0-2, x0], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-1.5]);     // side walls
+      box([x1, x1+2], [yb, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-1.5]);
+      box([x0-2, x1+2], [yf, yf+1.6], [SW_Z0-1.4, SW_Z0+SW_H-2.5]);   // front wall
+    }
+    box([x0, x1], [yb-0.01, yf], [SW_Z0, SW_Z0+SW_H+5]);               // pocket for the switch body
+    box([x0+0.5, x1-0.5], [yb+1.2, yf-1.2], [SW_Z0-3, SW_Z0+0.1]);    // slot for the 3 pins
+    for (x=[-76.75,-67.25]) cyly(0.8, -10, yb+3, x, 121.5);           // M2 pilot holes (match the post slots)
+  }
+}
+
+// =========================================================
 // 3. TOWER TOP: ties the rod tops together, holds the rack down.
 module tower_top() {
   difference() {
@@ -577,6 +602,7 @@ module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_ti
 // ---------------- select ----------------
 if (PART=="base_quarter")      base_quarter();
 if (PART=="tower_foot")        tower_foot();
+if (PART=="switch_adapter")    switch_adapter();
 if (PART=="tower_top")         tower_top();
 if (PART=="rack_bottom")       rack_segment(0);
 if (PART=="rack_top")          rack_segment(1);
@@ -599,7 +625,7 @@ if (PART=="base_cable_clip")   base_cable_clip(-60, 80);     // example spot; fi
 if (PART=="tube_cable_clip")   tube_cable_clip(R1, 110, -90); // right tube (away from the rack), channel outward (-Y)
 if (PART=="all") {
   for (r=[0:90:270]) rotate(r) base_quarter();
-  tower_foot(); tower_top(); rack_segment(0); rack_segment(1); rack_splice();
+  tower_foot(); switch_adapter(); tower_top(); rack_segment(0); rack_segment(1); rack_splice();
   pinion(); carriage(); boom(); latch_arm(); bow();
   sensor_holder(); control_panel(); battery_cradle(); nano_cradle();
 }

@@ -31,6 +31,21 @@
    "note": "Flange on the bed."
   },
   {
+   "part": "switch_adapter",
+   "qty": 1,
+   "material": "PLA",
+   "size_mm": [
+    17.1,
+    12.0,
+    10.7
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 1.0,
+   "est_g_each": 1.2,
+   "note": "Plate face on the bed. Holds the small (12.8 mm) home switch on the switch post."
+  },
+  {
    "part": "tower_top",
    "qty": 1,
    "material": "PETG",
@@ -316,5 +331,5 @@
    "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
   }
  ],
- "total_g": 520
+ "total_g": 521
 }

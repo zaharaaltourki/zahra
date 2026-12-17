@@ -104,7 +104,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 </tbody></table></div>
 <p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · micro limit switch with lever (KW11 type, 9.5 mm hole spacing) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · small micro switch with lever (12.8 × 5.8 × 6.5 mm body; it sits in the printed switch adapter) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 10 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -136,14 +136,15 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-3" data-step="3">
 <h2><span class="num">3</span>Mount the home switch</h2>
-<ul class="need"><li>Micro limit switch with lever</li><li>2 × M2 × 12 + nut</li><li>2 wires, about 30 cm</li></ul>
+<ul class="need"><li class="p">switch_adapter</li><li>Small micro switch with lever (body 12.8 × 5.8 × 6.5 mm)</li><li>2 × M2 × 12 (+ nut)</li><li>2 wires, about 30 cm</li></ul>
 <p>Do this now: once the carriage is on, this spot is hard to reach.</p>
 <ol>
 <li>Solder a wire to the switch's <b>COM</b> and <b>NO</b> tabs.</li>
-<li>Bolt the switch to the right-hand face of the switch post with 2 × M2 × 12, lever on top pointing up. The slots let it slide a little front to back.</li>
+<li>Push 2 × M2 × 12 through the post's 2 slots <b>from the side with the thin web</b> (the right side) and screw them into the 2 small holes of the printed <b>switch adapter</b> on the left side of the post. They cut their own thread; if it ever strips, put the nuts on the screw tips.</li>
+<li>Drop the switch into the adapter's pocket, pins down through the slot, <b>lever on top with its hinge at the back</b> (away from the target): the lever's free end must point toward the target, because only that end is under the carriage. Add a drop of super glue if it sits loose.</li>
 <li>Run the wires down the post and under the base.</li>
 </ol>
-<p class="check"><b>Check:</b> with a multimeter on continuity, COM and NO beep only while the lever is pressed. The lever should stick up about 5 mm above the post; you fine-tune where it clicks in step 8.</p>
+<p class="check"><b>Check:</b> with a multimeter on continuity, COM and NO beep only while the lever is pressed. The lever should stick up 2–4 mm above the switch; you fine-tune where it clicks in step 8.</p>
 </article>
 
 <article class="step" id="step-4" data-step="4">
@@ -352,8 +353,9 @@ const IT=[
  {s:1,g:'s',off:[0,0,70],b:p=>{for(const q of[30,90]){bolt(p,[-6,q,-5],[6,q,-5]);bolt(p,[q,6,-5],[q,-6,-5]);bolt(p,[6,-q,-5],[-6,-q,-5]);bolt(p,[-q,-6,-5],[-q,6,-5])}},t:'8 × M3 × 12 under the joints',at:[0,-90,-5]},
  {s:2,g:'s',mesh:'tower_foot',m:'petg',off:[0,0,90],t:'Tower foot',at:[-90,-22,30]},
  {s:2,g:'s',off:[0,0,-40],b:p=>[[-110,-30],[-110,10],[-70,-30],[-70,50]].forEach(([x,y])=>bolt(p,[x,y,-3.5],[x,y,7])),t:'4 × M3 × 10 from below',at:[-70,50,0]},
- {s:3,g:'s',off:[0,-50,0],b:p=>{box(p,[-82,-62],[-18.4,-12],[118,128.2],mat.black);seg(p,[-80,-15,128],[-70,-15,133.5],.6,mat.steel,8);
-   [-76.75,-67.25].forEach(x=>bolt(p,[x,-20.5,121.5],[x,-6.5,121.5],1));},t:'Home switch, 2 × M2',at:[-72,-18,124]},
+ {s:3,g:'s',mesh:'switch_adapter',m:'pla',off:[0,40,0],t:'Switch adapter',at:[-72,0,118]},
+ {s:3,g:'s',off:[0,40,0],b:p=>{box(p,[-78.4,-65.6],[-6.35,-0.55],[124,130.5],mat.black);seg(p,[-77.5,-3.45,130.5],[-65.5,-3.45,133],.5,mat.steel,8);
+   [-76.75,-67.25].forEach(x=>bolt(p,[x,-15,121.5],[x,-3,121.5],1));},t:'Small switch + 2 × M2 (hinge at the back)',at:[-72,-3,132]},
  {s:4,g:'s',off:[0,0,260],b:p=>[[-90,-22],[-90,22]].forEach(([x,y])=>seg(p,[x,y,5],[x,y,415],5,mat.alu,20)),t:'2 × 10 mm tubes',at:[-90,-22,300]},
  {s:5,g:'s',mesh:'rack_bottom',m:'petg',off:[0,0,200],t:'Rack, bottom piece',at:[-100,41,200]},
  {s:5,g:'s',mesh:'rack_top',m:'petg',off:[0,0,240],t:'Rack, top piece',at:[-100,41,320]},
@@ -423,7 +425,7 @@ meshItems.forEach(it=>loadMesh(it.mesh).then(geo=>{
 }).catch(()=>{$('loading').textContent='A part file could not load. The steps below still work.'}));
 
 // ---------- cameras per step: [target, camera] in robot mm ----------
-const CAMS=[[[0,0,190],[560,-520,430]],[[0,0,0],[300,-330,300]],[[-90,0,40],[180,-260,230]],[[-75,-15,110],[110,-250,230]],[[-90,0,210],[430,-560,430]],
+const CAMS=[[[0,0,190],[560,-520,430]],[[0,0,0],[300,-330,300]],[[-90,0,40],[180,-260,230]],[[-72,-5,118],[60,200,200]],[[-90,0,210],[430,-560,430]],
  [[-100,40,250],[230,360,430]],[[-20,0,10],[290,-300,290]],[[-80,10,360],[300,-330,560]],[[-80,0,260],[340,-460,440]],[[-20,0,190],[190,-270,290]],
  [[-14,0,a+12],[95,-200,a+95]],[[55,0,215],[280,-270,320]],[[70,55,207],[250,240,290]],[[10,0,200],[470,-470,400]]];
 const pose={from:null,to:null,t:1};

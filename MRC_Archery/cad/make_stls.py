@@ -22,6 +22,7 @@ BED = 180.0
 PARTS = {
     "base_quarter":      (4, "PLA",  [("x", 180)], "Plate on the bed, ribs up. 4 identical pieces."),
     "tower_foot":        (1, "PETG", [],           "Flange on the bed."),
+    "switch_adapter":    (1, "PLA",  [("x", 90)],  "Plate face on the bed. Holds the small (12.8 mm) home switch on the switch post."),
     "tower_top":         (1, "PETG", [("x", 180)], "Top face on the bed."),
     "rack_bottom":       (1, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),
     "rack_top":          (1, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),

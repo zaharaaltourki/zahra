@@ -116,7 +116,7 @@ const LEVEL=25;                       // lift at which the arrow is level with t
 
 // ---------- part list + weights ----------
 const NOT_ON_ROBOT=['rack_test','arrow_tail','arrow_tip','arrow_jig'];
-const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel (button + 2 LEDs)',base_cable_clip:'Base cable clip',tube_cable_clip:'Tube cable clip',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',arrow_tail:'Arrow tail: nock + keel + 3 vanes (not counted)',arrow_tip:'Arrow tip (not counted)',arrow_jig:'Arrow jig (not on robot)'};
+const PRETTY={base_quarter:'Base quarter',tower_foot:'Tower foot + switch post',switch_adapter:'Home switch adapter',tower_top:'Tower top',rack_bottom:'Rack, bottom piece (32 teeth)',rack_top:'Rack, top piece (32 teeth)',rack_splice:'Rack splice plate',rack_test:'Rack test piece (not on robot)',pinion:'Pinion, 14 teeth',carriage:'Carriage',boom:'Boom + servo cradle',latch_arm:'Latch arm (trigger)',bow:'Bow (riser + limbs)',sensor_holder:'HC-SR04 holder + horns',control_panel:'Control panel (button + 2 LEDs)',base_cable_clip:'Base cable clip',tube_cable_clip:'Tube cable clip',battery_cradle:'Battery cradle',nano_cradle:'Nano cradle',arrow_tail:'Arrow tail: nock + keel + 3 vanes (not counted)',arrow_tip:'Arrow tip (not counted)',arrow_jig:'Arrow jig (not on robot)'};
 const bought=[['2 × 10 mm aluminium tube, 410 mm (worst case, weigh yours)',130],['2S LiPo 7.4 V 1000 mAh',60],['Screws, nuts, wires',50],['28BYJ-48 stepper',37],['Button, 2 LEDs, buzzer, buck',18],['MG90S servo',14],['ULN2003 board',10],['HC-SR04 sensor',9],['Arduino Nano',7],['Home limit switch',3]];
 function renderWeights(printed){
  const b=bought.reduce((s,p)=>s+p[1],0),tot=Math.round(printed+b);
@@ -242,6 +242,7 @@ const spin=new THREE.Group();spin.position.set(PX,0,CB+35);lift.add(spin);
 const STL=[
  ['base_quarter',Rf,mat.pla,'Base: 4 printed quarters',[0,60,0]],
  ['tower_foot',Rf,mat.petg,'Tower foot + switch post',[0,0,0]],
+ ['switch_adapter',Rf,mat.pla,'Switch adapter',[0,0,0]],
  ['tower_top',Rf,mat.petg,'Tower top',[0,0,0]],
  ['rack_bottom',Rf,mat.petg,'Printed rack (2 × 32 teeth)',[0,0,0]],
  ['rack_top',Rf,mat.petg,'',null],

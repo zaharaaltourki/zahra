@@ -88,7 +88,7 @@ Precision from printed parts comes from three tricks:
 | 28BYJ-48 stepper (5 V) + ULN2003 board | 1 | 47 | Motor 1, lift |
 | MG90S metal-gear micro servo | 1 | 14 | Motor 2, trigger |
 | HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. Plugs straight into the Nano. |
-| Micro limit switch | 1 | 3 | Sensor 2, home (bottom) |
+| Small micro limit switch with lever (12.8 × 5.8 × 6.5 mm) | 1 | 1 | Sensor 2, home (bottom). Sits in the printed switch adapter. |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
 | 10 mm **aluminium tube**, cut from 520 to **410 mm** | 2 | 35–130 | The 2 guide rods. Must be straight! Weigh one: the weight depends on the wall (0.5 mm wall ≈ 17 g, 5 mm hole ≈ 65 g per 410 mm). |
 | 2S LiPo 7.4 V ~1000 mAh with a plug (unplug = off; or a slim 5 V power bank) | 1 | 60 | LOW in the base |
@@ -132,6 +132,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
 | `sensor_holder.stl` | 1 | PLA | 25 × 80 × 29 | 14.9 | Open back on the bed, horns pointing up. No supports. The HC-SR04 pushes in from the back and 4 printed clips hold it. Clips onto the boom's dovetail rail with a snap tongue. |
 | `control_panel.stl` | 1 | PLA | 34 × 42 × 30 | 14.2 | Top face on the bed. Push button + 2 LEDs, 2 × M3 × 12 from under the base. |
+| `switch_adapter.stl` | 1 | PLA | 17 × 11 × 12 | 1.2 | Plate face on the bed. Holds the small home switch on the switch post (2 × M2 × 12 into its pilot holes). |
 | `battery_cradle.stl` | 1 | PLA | 80 × 57 × 15 | 13.6 | Upside down, hooks up. Clips into the base (no screws). |
 | `nano_cradle.stl` | 1 | PLA | 52 × 36 × 15 | 6.3 | Upside down, hooks up. Clips into the base (no screws). |
 | `base_cable_clip.stl` | 4 | PLA | 24 × 16 × 22 | 2.2 | Upside down (lips on the bed). Clicks into any open square of the base; wires press in between the lips. |
