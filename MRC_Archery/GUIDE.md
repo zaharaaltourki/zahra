@@ -252,9 +252,13 @@ Power notes:
 
 **Moving wires:** the ULN2003 board rides on the carriage's right-hand side plate (2 cable ties), next to its motor, so the motor's own 24 cm lead reaches at every height. Only jumper wires go down to the base: ULN IN1–IN4 + power (6), servo (3) and HC-SR04 (4), each about 45 cm. Tie them into one bundle on the carriage's right side, press it into the 2 **tube cable clips** on the right tube (about 40 and 110 mm high) and leave a loose loop between the carriage and the top clip. From the bottom clip, run the bundle to the Nano through **base cable clips**. Run the carriage from 0 to 180 mm and check nothing pulls or touches the rack.
 
-**Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, or if the slow approach misses it, the motor stops, the 2 LEDs blink in turn, it beeps 5 times and the robot refuses to move or shoot until it homes correctly.
+**Home switch:** the stepper has no position sensor, so the switch is the robot's zero. At every power-up (and on a 2 s START press) it drives down until the switch clicks, backs off 3 mm, and comes back at 1 mm/s; every height in the code is measured from that point. The switch only counts after it reads "pressed" for 5 ms in a row, so a spike of noise from the motor wires is ignored (check it with the noise test in `tests/step5_home_switch`). Safety limits: if the switch isn't reached within 220 mm, if it stays pressed after backing off, if the slow approach misses it, or if you press START during homing, the motor stops, the 2 LEDs blink in turn, it beeps 5 times and the robot refuses to move or shoot until it homes correctly. The same error happens if the switch clicks during a normal move more than 3 mm above zero ("position lost"): the robot no longer trusts its height, so it stops instead of shooting at the wrong height.
 
 **Trigger angles:** `SERVO_LOCK_DEG = 90` (latch points at the target), `SERVO_FIRE_DEG = 45`. The band lets go at about 20°; the rest is margin. If your servo swings the latch to the right instead of the left, use 135. Don't go past 50° from LOCK: at 60° the arm touches the cradle.
+
+**Settings at the top of the code:** `LIFT_REVERSED` (true if "up" moved the carriage down in the stepper test), `SPEED_STEPS` (fastest speed that never missed a step with the carriage fitted), `SERVO_LOCK_DEG` and `SERVO_FIRE_DEG`.
+
+**Bench tests:** `archery_robot_nano/tests/` has one small sketch per part, to run in order before the full code: `step1_leds_buzzer_button`, `step2_ultrasonic`, `step3_servo`, `step4_stepper` (no home switch needed, max 50 mm per move, START = emergency stop) and `step5_home_switch` (switch, noise test, homing by hand). Each one prints what it is doing in the Serial Monitor (115200 baud, line ending "Newline").
 
 ---
 
@@ -264,11 +268,13 @@ Power notes:
 
    **LED code (next shot):** LED 1 = shot 1 · LED 2 = shot 2 · both on = shot 3 · both blinking = shot 4 · blinking in turn = homing failed. There is no power switch: plug in the LiPo to switch on, unplug it to switch off.
 2. Technician loads the arrow, hooks the band in the latch, presses **START**, and steps back **behind** the robot (keep out of the sensor's view).
-3. **5 s countdown** with beeps. Press START again = **STOP/cancel**.
+3. **5 s countdown** with beeps. Press START again = **STOP/cancel**. STOP works at any moment until the latch opens (countdown, sensor reading, bow moving, settling): the shot is cancelled, the bow stays where it is and the counter does not move on.
 4. The **ultrasonic sensor takes 15 readings** and uses the median. It compares that to the 4 known positions (`EXPECTED_CM`) and picks the closest one, within ±15 cm.
-   * Sure → shoots that distance. If it disagrees with the shot counter it gives 2 short beeps and **trusts the sensor**.
-   * Not sure (no echo / readings disagree) → **long beep**, uses the **shot counter** instead (order 40 → 80 → 120 → 160).
-5. The bow moves to the height for that distance, coming up from below. It waits 0.8 s, fires, and the counter moves on.
+   * Sensor agrees with the shot counter → shoots that distance.
+   * Sensor **clearly** sees a different distance (within 8 cm of it, and at least 11 of 15 readings agree) → **2 short beeps**, **trusts the sensor**.
+   * Sensor only weakly sees a different distance → **3 short beeps**, **trusts the counter**. A stray echo (a person, a barrier) can't override a correct counter.
+   * Not sure (no echo / readings disagree) → **long beep**, uses the **shot counter** (order 40 → 80 → 120 → 160).
+5. The bow moves to the height for that distance, coming up from below. The motor stays powered while it waits 0.8 s and fires, so the bow is held firmly; then the motor is switched off (the gearbox holds it) and the counter moves on.
 6. **Hold START 2 s** while idle → reset to shot 1 + re-home.
 
 Why both the sensor and the counter: the sensor protects you if the referee does the distances in a different order or you lose count. The counter protects you if the sensor gets a bad echo. You can only lose if **both** fail.
@@ -277,7 +283,7 @@ Why both the sensor and the counter: the sensor protects you if the referee does
 * It rides on the boom beside the bow, so it is always level with the arrow and points **straight** at the target. Check it is level when you bolt it on.
 * Put **printed horns** (short tubes, 2.5 mm past the transducer cans) on the transducers. The holder is drawn for a standard HC-SR04 (board 45 × 20 × 1.6 mm, cans Ø16 × 12 mm, 26 mm apart). Check yours with a ruler; if anything differs, change `HC_L`, `HC_W`, `HC_T`, `HC_CAN_D`, `HC_CAN_H` or `HC_PITCH` at the top of the sensor holder in `archery_parts.scad` and export again. They narrow the beam so the sensor doesn't see the floor, side barriers or the target stand.
 * Positions are 40 cm apart and the code accepts ±15 cm, so a few cm of error doesn't matter.
-* **Calibrate `EXPECTED_CM` at home:** put the target at each distance, send `d` in the Serial Monitor, and write the readings into the code.
+* **Calibrate `EXPECTED_CM` at home:** put the target at each distance, send `d` in the Serial Monitor (115200 baud, line ending "Newline"), and write the readings into the code.
 * Test with people standing near the field. A body close to the beam can cause a wrong echo, which is why the counter backup exists.
 
 ---
