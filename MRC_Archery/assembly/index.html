@@ -89,6 +89,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <h2><span class="num">0</span>Lay out the kit</h2>
 <p>Print everything, test the gear, and sort the screws into one pile per step before you start. All printed files are in <code>cad/stl/print/</code>, already turned the right way up for the A1 mini.</p>
 <p class="warn"><b>Print the gear test first.</b> Print <code>rack_test.stl</code> and <code>pinion.stl</code> and roll them together. They should mesh smoothly with a tiny bit of play. If they bind, change <code>BACKLASH</code> from 0.12 to 0.2 in <code>archery_parts.scad</code> and export again before printing the real rack.</p>
+<p class="warn"><b>Print the tower top fit test before the tower top.</b> <code>tower_top_test.stl</code> is a thin copy of the tower top's 2 rings and rack sleeve (7.5 g, about 30 min). Print it with the same PETG and settings, try it in step 8, and print the real tower top only when it fits.</p>
 <h3>Screws and nuts</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Size</th><th>Qty</th><th>Used in</th></tr></thead><tbody>
 <tr><td>M3 × 12 + nut</td><td class="n">12</td><td>Base joints (8), boom to carriage (4)</td></tr>
@@ -212,13 +213,14 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-8" data-step="8">
 <h2><span class="num">8</span>Put the carriage on the tower</h2>
-<ul class="need"><li class="p">tower_top</li><li>No screws</li></ul>
+<ul class="need"><li class="p">tower_top_test (fit test, first)</li><li class="p">tower_top</li><li>No screws</li></ul>
 <p>The pinion can't be pushed down past the rack teeth, and the motor's gearbox is too stiff to turn by hand. So let the robot drive it down: it homes by itself every time it switches on.</p>
 <ol>
 <li>Slide the carriage down onto the two guide rods from the top, motor on the left, and hold it so the pinion sits just above the top of the rack.</li>
 <li>Switch on. The robot starts homing and the pinion turns downward. Hold the top of the rack still with your other hand and lower the carriage gently until the teeth catch; the motor walks it down the rack until it presses the home switch.</li>
 <li>If the pinion pushes the carriage <b>up</b> instead, switch off and reverse the motor in the code: change <code>PIN_IN1, PIN_IN3, PIN_IN2, PIN_IN4</code> to <code>PIN_IN4, PIN_IN2, PIN_IN3, PIN_IN1</code>, upload, try again.</li>
 <li>At home the carriage should stop about 7 mm above the switch post. If it stops too high or touches the post, bend the switch lever slightly and switch on again.</li>
+<li><b>Fit test first.</b> Before you print the real tower top, try <code>tower_top_test</code>: put it on exactly as in the next point. The rings slide down with a little friction, the top of the rack goes into the sleeve without forcing, and at <code>h 40</code>, <code>h 100</code> and <code>h 140</code> the pinion's teeth sit all the way in the rack. <b>With the test piece on, never go above <code>h 140</code> and don't run a shot:</b> its rings sit lower than the real ones and the carriage hits them at about 151. If it all fits, take it off and print the real tower top.</li>
 <li>Remove the masking tape. Hold the tower top the way it sits on the robot (sleeve pointing down, its open side toward the target) and slide it down over both tube ends: the tubes go right through its two rings. Guide the top of the rack into the sleeve and push the tower top down until it sits on the rack. That's all: no screws. The rack can't lean away from the pinion any more.</li>
 <li>If a ring is too tight to slide, turn the 10 mm drill bit through it by hand and try again. It should slide down with a little friction.</li>
 <li>Send <code>h 40</code>, <code>h 100</code>, <code>h 170</code> and look at the pinion from the side each time: its teeth must sit all the way in the rack's teeth. If there is still a small gap near the top, slip 1 or 2 layers of tape behind the rack inside the sleeve.</li>

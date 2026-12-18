@@ -161,6 +161,22 @@ module switch_adapter() {
 TT_Z0   = 390;     // bottom of the tube bosses: 5 mm above the carriage's top at full lift (180 mm)
 TT_H    = 20;      // boss height: long bosses can't tilt on the tubes
 TT_HOLE = 10.25;   // snug slide on the 10 mm tubes
+TT_BACK_CL = 0.2;  // sleeve clearance behind the rack
+TT_SIDE_CL = 0.5;  // sleeve clearance on each side of the rack
+// the holes shared by the tower top and its fit test (so the test is exactly the real fit)
+module tt_holes(z0, z1, sb) {
+  rt = RACK_Z0 + RACK_L;  hr = TT_HOLE/2;
+  box([RACK_BACK-TT_BACK_CL, -99], [RACK_Y[0]-TT_SIDE_CL, RACK_Y[1]+TT_SIDE_CL], [sb-1, rt+0.3]);   // the rack's top end
+  hull() {                                                                   // 1 mm lead-in at the mouth
+    box([RACK_BACK-TT_BACK_CL, -99], [RACK_Y[0]-TT_SIDE_CL, RACK_Y[1]+TT_SIDE_CL], [sb+1, sb+1.01]);
+    box([RACK_BACK-TT_BACK_CL-1, -99], [RACK_Y[0]-TT_SIDE_CL-1, RACK_Y[1]+TT_SIDE_CL+1], [sb-0.01, sb]);
+  }
+  for (r=[R1,R2]) {                                                          // tubes go right through,
+    cylz(hr, z0-1, z1+1, r[0], r[1]);                                        // with 0.6 mm lead-ins
+    translate([r[0], r[1], z0-0.01]) cylinder(r1=hr+0.6, r2=hr, h=0.6);
+    translate([r[0], r[1], z1-0.59]) cylinder(r1=hr, r2=hr+0.6, h=0.6);
+  }
+}
 module tower_top() {
   rt = RACK_Z0 + RACK_L;                         // rack top (360)
   z0 = TT_Z0;  z1 = TT_Z0 + TT_H;                // bosses 390..410
@@ -168,7 +184,6 @@ module tower_top() {
   sb = rt - 12;                                  // sleeve wraps the top 12 mm of the rack
   bx = [-117, -100];  by = [RACK_Y[0]-3, RACK_Y[1]+3];   // sleeve outside (back wall 4.8, sides 2.5 mm)
   leg = [[-117,-107],[36,46]];                   // 10 x 10 leg from the sleeve up to the bars
-  hr = TT_HOLE/2;
   difference() {
     union() {
       for (r=[R1,R2]) cylz(8, z0, z1, r[0], r[1]);                            // tube bosses
@@ -180,16 +195,29 @@ module tower_top() {
         box(leg[0], leg[1], [rt+10, rt+10.01]);                                //  with no supports)
       }
     }
-    box([RACK_BACK-0.2, bx[1]+1], [RACK_Y[0]-0.5, RACK_Y[1]+0.5], [sb-1, rt+0.3]);   // the rack's top end
-    hull() {                                                                   // 1 mm lead-in at the mouth
-      box([RACK_BACK-0.2, bx[1]+1], [RACK_Y[0]-0.5, RACK_Y[1]+0.5], [sb+1, sb+1.01]);
-      box([RACK_BACK-1.2, bx[1]+1], [RACK_Y[0]-1.5, RACK_Y[1]+1.5], [sb-0.01, sb]);
+    tt_holes(z0, z1, sb);
+  }
+}
+
+// TOWER TOP FIT TEST (not on the robot): the same 2 rings, the same ring spacing and the same
+// rack sleeve as the real tower top, in one thin flat piece (about 6 g, 30 min). Print it with
+// the same filament and settings, slide it down the tubes onto the rack: if the rings slide
+// with a little friction and the rack top goes into the sleeve, print the real one.
+// Its rings sit lower than the real ones: with it on, don't drive the carriage above h 140.
+module tower_top_test() {
+  rt = RACK_Z0 + RACK_L;
+  zt = rt + 4.3;                                 // flat top (on the bed): 4 mm over the sleeve roof
+  sb = rt - 12;                                  // sleeve as deep as the real one
+  bx = [-117, -100];  by = [RACK_Y[0]-3, RACK_Y[1]+3];
+  leg = [[-117,-107],[36,46]];
+  difference() {
+    union() {
+      for (r=[R1,R2]) cylz(8, zt-8, zt, r[0], r[1]);                              // 8 mm rings
+      hull() { cylz(3, zt-4, zt, R1[0], R1[1]); cylz(3, zt-4, zt, R2[0], R2[1]); } // bar R1 - R2
+      hull() { cylz(3, zt-4, zt, R2[0], R2[1]); box(leg[0], leg[1], [zt-4, zt]); } // arm R2 - sleeve
+      box(bx, by, [sb, zt]);                                                       // sleeve
     }
-    for (r=[R1,R2]) {                                                          // tubes go right through,
-      cylz(hr, z0-1, z1+1, r[0], r[1]);                                        // with 0.6 mm lead-ins
-      translate([r[0], r[1], z0-0.01]) cylinder(r1=hr+0.6, r2=hr, h=0.6);
-      translate([r[0], r[1], z1-0.59]) cylinder(r1=hr, r2=hr+0.6, h=0.6);
-    }
+    tt_holes(zt-8, zt, sb);
   }
 }
 
@@ -648,6 +676,7 @@ if (PART=="base_quarter")      base_quarter();
 if (PART=="tower_foot")        tower_foot();
 if (PART=="switch_adapter")    switch_adapter();
 if (PART=="tower_top")         tower_top();
+if (PART=="tower_top_test")    tower_top_test();
 if (PART=="rack_bottom")       rack_segment(0);
 if (PART=="rack_top")          rack_segment(1);
 if (PART=="rack_splice")       rack_splice();

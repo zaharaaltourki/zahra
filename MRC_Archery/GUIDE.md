@@ -122,6 +122,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
 | `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 57.7 | Flange on the bed. |
 | `tower_top.stl` | 1 | PETG | 35 × 80 × 62 | 18.8 | Top face on the bed, **no supports**. One piece, **no screws**: the 2 tubes go right through its rings, it sits on top of the rack, and its small sleeve holds the rack's top end against the pinion. Holes are a snug slide (ream with the 10 mm bit if tight). 0.2 mm layers, 3 walls, 15 % infill. |
+| `tower_top_test.stl` | 1 | PETG | 35 × 80 × 16 | 7.5 | **Fit test, not on the robot. Print it before the tower top**, with the same filament and settings (about 30 min). It has the same 2 rings, the same ring spacing and the same rack sleeve as the real one, in one thin flat piece. Top face on the bed, no supports. How to use it: see "Tower top fit test" below. |
 | `rack_bottom.stl`, `rack_top.stl` | 1 + 1 | PETG | 19 × 104 × 12 | 19.2 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
 | `rack_splice.stl` | 1 | PETG | 64 × 12 × 5 | 4.6 | Flat, 100 % infill. Joins the 2 rack pieces at the back (4 × M3 × 12). |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
@@ -152,7 +153,15 @@ Printed parts on the robot: about **457 g**. Plus bought parts without the tubes
 | Latch arm | 0.12 mm | 4 | 100 % |
 | Base, panel, cradles, sensor holder | 0.2 mm | 3 | 20 % gyroid |
 
-**Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with a 10 mm drill bit by hand; if loose, change `BORE` (10.35) to 10.25.
+### Tower top fit test (before you print the real tower top)
+Print `tower_top_test.stl` (7.5 g, about 30 min) with the **same PETG and settings** as the tower top: 0.2 mm layers, 3 walls, 15 % infill, top face on the bed, no supports. Its rings, ring spacing and rack sleeve are made by exactly the same lines of the .scad as the real tower top's, so if the test fits, the real one fits.
+1. Take the old tower top off. Hold the test piece the way it sits on the robot (sleeve down, open side toward the target) and slide it down both tubes until the top of the rack goes into the sleeve and the piece sits on the rack.
+2. **Rings:** they slide down with a little friction and don't wobble. Too tight: turn the 10 mm drill bit through by hand (you will do the same on the real one). Wobbly: make `TT_HOLE` smaller (10.25 → 10.15).
+3. **Sleeve:** the top of the rack goes in without forcing. Push the rack's top away from the pinion: it should barely move. Too tight: make `TT_SIDE_CL` (0.5) or `TT_BACK_CL` (0.2) 0.1 bigger. Moves a lot: make `TT_BACK_CL` 0.1 smaller, or put a strip of tape behind the rack inside the sleeve.
+4. **Mesh:** send `h 40`, `h 100` and `h 140`, and look at the pinion from the side: its teeth sit all the way in the rack's teeth. **With the test piece on, never go above `h 140` and don't run a shot:** its rings sit lower than the real ones, and the carriage hits them at about 151 mm.
+5. All good: print `tower_top.stl`. If you changed a number, export again (`python3 make_stls.py`): both pieces change together.
+
+**Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with a 10 mm drill bit by hand; if loose, change `BORE` (10.35) to 10.25. Before the tower top, print `tower_top_test` and try it (see above).
 
 ### Hardware and assembly
 **Step-by-step assembly with a 3D model of every step:** `assembly/index.html` (also published as a page). Short version of the screw list:

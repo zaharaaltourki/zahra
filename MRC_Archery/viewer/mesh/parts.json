@@ -61,6 +61,21 @@
    "note": "Top face on the bed, no supports. One piece, no screws: slides down the tubes and sits on the rack."
   },
   {
+   "part": "tower_top_test",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    35.0,
+    80.0,
+    16.3
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 5.9,
+   "est_g_each": 7.5,
+   "note": "Fit test, not on the robot. Top face on the bed, no supports. Print FIRST: same rings and sleeve as the tower top."
+  },
+  {
    "part": "rack_bottom",
    "qty": 1,
    "material": "PETG",
@@ -331,5 +346,5 @@
    "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
   }
  ],
- "total_g": 518
+ "total_g": 526
 }

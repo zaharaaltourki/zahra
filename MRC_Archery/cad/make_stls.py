@@ -24,6 +24,7 @@ PARTS = {
     "tower_foot":        (1, "PETG", [],           "Flange on the bed."),
     "switch_adapter":    (1, "PLA",  [("x", 90)],  "Plate face on the bed. Holds the small (12.8 mm) home switch on the switch post."),
     "tower_top":         (1, "PETG", [("x", 180)], "Top face on the bed, no supports. One piece, no screws: slides down the tubes and sits on the rack."),
+    "tower_top_test":    (1, "PETG", [("x", 180)], "Fit test, not on the robot. Top face on the bed, no supports. Print FIRST: same rings and sleeve as the tower top."),
     "rack_bottom":       (1, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),
     "rack_top":          (1, "PETG", [("x", 90)],  "On its side: tooth profile flat on the bed. 0.12 mm layers."),
     "rack_splice":       (1, "PETG", [("y", 90)],  "Flat. 100 % infill. Joins the 2 rack pieces with 4 x M3 x 12 self-tapping screws."),
