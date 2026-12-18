@@ -68,7 +68,7 @@ Precision from printed parts comes from three tricks:
  ← target                                   back →
 ```
 
-* The **tower** stands at the back: printed column + 2 rods + the printed rack.
+* The **tower** stands at the back: printed foot + 2 rods + the printed rack. The **tower top** slides down the rods (they go right through it), clamps onto them and grips the rack's top end in a sleeve, so the rack can't lean away from the pinion.
 * The **carriage** slides on the rods. It carries the 28BYJ-48, whose pinion climbs the rack. It also carries the horizontal **boom**: arrow V-groove on top, latch + servo at the back, the **vertical bow** at the front.
 * The **ultrasonic sensor** sits in a printed holder (with horns) that **clips onto a dovetail rail** on the side of the boom: slide it forward until it clicks, no screws. It moves up and down with the bow, always level, always beside the arrow, and the bow never blocks it.
 * The latch sits ~9 cm behind the band's rest position (**draw length**, fixed).
@@ -80,7 +80,7 @@ Precision from printed parts comes from three tricks:
 
 ---
 
-## 2. Parts list (target total ≤ 750 g, estimate 720–840 g depending on your tubes: weigh them!)
+## 2. Parts list (target total ≤ 750 g, estimate 720–830 g depending on your tubes: weigh them!)
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Precision from printed parts comes from three tricks:
 | HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. Plugs straight into the Nano. |
 | Small micro limit switch with lever (12.8 × 5.8 × 6.5 mm) | 1 | 1 | Sensor 2, home (bottom). Sits in the printed switch adapter. |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
-| 10 mm **aluminium tube**, cut from 520 to **505 mm** | 2 | 42–160 | The 2 guide rods (505 mm because the tower top is 95 mm taller). Must be straight! Weigh one: the weight depends on the wall (0.5 mm wall ≈ 21 g, 5 mm hole ≈ 80 g per 505 mm). |
+| 10 mm **aluminium tube**, **480 mm** (any length from 410 mm works) | 2 | 40–152 | The 2 guide rods. Must be straight! They go right through the tower top, which slides along them, so the exact length doesn't matter. Weigh one: the weight depends on the wall (0.5 mm wall ≈ 20 g, 5 mm hole ≈ 76 g per 480 mm). Over 800 g? Cut them shorter (415 mm is enough). |
 | 2S LiPo 7.4 V ~1000 mAh with a plug (unplug = off; or a slim 5 V power bank) | 1 | 60 | LOW in the base |
 | Buck converter 7.4 → 5 V, ≥ 2 A + 470 µF capacitor | 1 | 6 | Powers Nano, stepper, servo. Not needed with a power bank. |
 | 2 LEDs + 2 × 220 Ω, buzzer | | 4 | Show which shot is next (LED code below) |
@@ -121,7 +121,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 |---|---|---|---|---|---|
 | `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
 | `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 57.7 | Flange on the bed. |
-| `tower_top.stl` | 1 | PETG | 34 × 82 × 157 | 35.7 | Top face on the bed, **no supports needed**: the thick pillar covers the whole tab, so nothing prints in the air. For 505 mm tubes. To print it faster: 0.28 mm layer height ("0.28mm Extra Draft"), 2 walls, 10 % gyroid infill. |
+| `tower_top.stl` | 1 | PETG | 48 × 83 × 67 | 36.3 | Top face on the bed, **no supports**. The 2 tubes go right through it (2 slit clamps, M3 × 12 + nut each) and a sleeve grips the rack's top end on 3 sides, so the rack can't lean away from the pinion. Optional M3 × 6 set screw in the back of the sleeve pushes the rack into the pinion. Faster: 0.28 mm layers, 2 walls, 15 % gyroid. |
 | `rack_bottom.stl`, `rack_top.stl` | 1 + 1 | PETG | 19 × 104 × 12 | 19.2 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
 | `rack_splice.stl` | 1 | PETG | 64 × 12 × 5 | 4.6 | Flat, 100 % infill. Joins the 2 rack pieces at the back (4 × M3 × 12). |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
@@ -141,7 +141,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `arrow_tip.stl` | 10 | PLA | 11 × 8 × 28 | 1.7 | Standing up, back end down. 0.12 mm layers, 100 % infill (it is the front weight). The skewer goes through; 4 pockets for optional M3 nuts. |
 | `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 162 mm and holds each arrow straight while the glue sets. |
 
-Printed parts on the robot: about **470 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes of 505 mm (42–160 g) = **720–838 g**. The limit is 800 g: with thin-wall tubes you're fine, with thick-wall ones you are OVER, so weigh one tube before cutting. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
+Printed parts on the robot: about **470 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes of 480 mm (40–152 g) = **718–830 g**. The limit is 800 g: with thin-wall tubes you're fine; with thick-wall ones you can be over, so weigh one tube. The tower top works with any tube length from 410 mm, so cutting the tubes to 415 mm is the easiest way to save up to 20 g. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
 ### Print settings
 | Part group | Layer | Walls | Infill |
@@ -159,7 +159,7 @@ Printed parts on the robot: about **470 g**. Plus bought parts without the tubes
 
 | Size | Qty | Used in |
 |---|---|---|
-| M3 × 12 + nut | 12 | Base joints (8), boom to carriage (4) |
+| M3 × 12 + nut | 14 | Base joints (8), boom to carriage (4), tower top tube clamps (2) |
 | M3 × 12 screw | 6 | Control panel posts (2), rack splice (4) |
 | M3 × 10 + nut | 4 | Tower foot to base |
 | M3 × 8 + nut + washer | 2 | Motor ears |
@@ -168,7 +168,7 @@ Printed parts on the robot: about **470 g**. Plus bought parts without the tubes
 | M2 × 12 + nut | 2 | Home switch |
 | M2 × 6 self-tapping | 2 | Latch arm to the servo horn |
 | Servo screws (MG90S bag) | 2 | Servo tabs to the cradle |
-| M3 × 6 set screw | 4 | Optional: lock the 2 tubes |
+| M3 × 6 set screw | 3 | Optional: lock the 2 tubes in the foot (2), push the rack into the pinion at the tower top (1) |
 
 Order: base → tower foot → home switch → tubes → rack → electronics → carriage with motor → carriage onto the tower (the robot's own homing walks the pinion onto the rack) → tower top → boom → servo + latch → bow + band → sensor → arrow.
 

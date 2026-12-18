@@ -11,13 +11,13 @@ $fn = 48;
 // ---------------- main dimensions ----------------
 A0     = 215;          // arrow axis height above base top, at home
 CB     = A0 - 80;      // carriage bottom height at home (=135)
-ROD_D  = 10;           // 10 mm aluminium tube (2 tubes, cut from 520 to 410 mm)
+ROD_D  = 10;           // 10 mm aluminium tube (2 tubes, 480 mm)
 SOCKET = 10.15;        // tight hole for rod ends
 BORE   = 10.35;        // sliding bushing hole
 R1 = [-90, -22];       // guide rod 1
 R2 = [-90,  22];       // guide rod 2
 R3 = [-106, 41];       // rack column position (no tube here any more: the one-piece rack is held by the foot and the top)
-ROD_BOT = 5;  ROD_TOP = 415;      // rods are 410 mm long
+ROD_BOT = 5;  ROD_TOP = 485;      // rods are 480 mm long (anything from 410 mm works: the tower top slides along them)
 
 // gear: module 1, pressure angle 20, pinion 14 teeth with +0.2 profile shift
 MOD = 1;  PA = 20;  ZP = 14;  XSHIFT = 0.2;  BACKLASH = 0.12;
@@ -152,30 +152,60 @@ module switch_adapter() {
 }
 
 // =========================================================
-// 3. TOWER TOP: ties the rod tops together, holds the rack down.
-//    TT_EXTRA makes it taller (the rods/tubes must then be 410 + TT_EXTRA long; with 95 -> 505 mm).
-//    The tab that drops into the rack's top notch is printed with 0.5 mm play per side and a
-//    chamfered tip. The pillar above it is thick and covers the whole tab, so the tab never prints in
-//    the air (no supports) and is not a thin stub that snaps off (the notch is 4.6 x 6.6).
-TT_EXTRA = 95;
+// 3. TOWER TOP: the 2 tubes go RIGHT THROUGH it, so it slides down them to any height and the
+//    tube length doesn't matter (410 mm or longer; yours are 480 mm). It sits on top of the rack:
+//    a SLEEVE wraps the rack's top end on 3 sides (back + both sides; the teeth side stays open
+//    for the pinion), so the rack can't lean away from the pinion any more. Two SLIT CLAMPS
+//    (1 x M3 x 12 + nut each) lock it on the tubes. Optional: an M3 set screw through the back of
+//    the sleeve pushes the rack's top end into the pinion if a gap is still left.
+//    Nothing is behind x = -120 (the base's back edge), so the robot doesn't get any longer.
+TT_Z0   = 390;     // bottom of the tube clamps: 5 mm above the carriage's top at full lift (180 mm)
+TT_H    = 22;      // clamp height
+TT_HOLE = 10.4;    // tube hole: slides on freely, the clamp closes it
+TT_SLV  = 15;      // how far the sleeve reaches down over the rack's top end
 module tower_top() {
-  e = TT_EXTRA;  rt = RACK_Z0 + RACK_L;                                   // rack top (360)
+  rt = RACK_Z0 + RACK_L;                     // rack top (360)
+  z0 = TT_Z0;  z1 = TT_Z0 + TT_H;            // clamps 390..412
+  sb = rt - TT_SLV;                          // sleeve bottom (345)
+  xb = -120;  xf = -94;                      // back face (base edge); front of the sleeve walls
+  sx = RACK_BACK - 0.2;                      // sleeve back wall: 0.2 mm behind the rack's back face
+  sy = [RACK_Y[0]-0.35, RACK_Y[1]+0.35];     // sleeve sides: 0.35 mm play each side
+  col = [[-120,-106],[35,47]];               // column from the sleeve up to the clamps
+  zc = (z0+z1)/2;                            // clamp screw height
   difference() {
     union() {
-      for (r=[R1,R2]) cylz(8.5, 388+e, 420+e, r[0], r[1]);
-      hull() {                                                           // pillar: thick, and it covers the tab
-        cylz(6, rt+0.3, 420+e, R3[0], R3[1]);                            // so the tab is never in the air
-        box([-101.3,-97.2],[38.2,43.8],[rt+0.3, 420+e]);
+      hull() {                                                         // sleeve, flaring into the column
+        box([xb, xf], [31, 51], [sb, rt+4]);                           // (45 deg max: prints upside down
+        box(col[0], col[1], [rt+16, rt+17]);                           //  without supports)
       }
-      hull() { cylz(6.5, 392+e, 393+e, R3[0], R3[1]); cylz(10, 414+e, 420+e, R3[0], R3[1]); }   // flared joint to the top
-      hull() {                                                           // tab into the rack's top notch
-        box([-100.8,-97.2],[38.2,43.8],[rt-1.6, rt+0.5]);
-        box([-100.3,-97.7],[38.7,43.3],[rt-2.4, rt-1.6]);
+      box(col[0], col[1], [rt, z1]);                                   // column
+      for (r=[R1,R2]) {
+        cylz(9.5, z0, z1, r[0], r[1]);                                 // clamp bosses
+        box([-85, -72], [r[1]-5, r[1]+5], [z0, z1]);                   // clamp ears, toward the target
       }
-      for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414+e,420+e,b[0][0],b[0][1]); cylz(4,414+e,420+e,b[1][0],b[1][1]); }
+      // frame, joined to the bosses only at their backs so both halves of each clamp can flex
+      w0 = z1 - 14;                                                    // webs: 4 mm thick, 14 mm tall
+      hull() { cylz(2, w0, z1, -99, R1[1]); cylz(2, w0, z1, -99, R2[1]); }           // R1 - R2
+      hull() { cylz(2, w0, z1, -99, R2[1]); box([-110, -106], [35, 39], [w0, z1]); } // R2 - column
+      hull() { cylz(2, w0, z1, -99, R1[1]); box([-120, -116], [35, 39], [w0, z1]); } // R1 - column
     }
-    for (r=[R1,R2]) cylz(SOCKET/2, 300, ROD_TOP+e+0.5, r[0], r[1]);
-    for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 400+e);
+    // sleeve for the rack's top end, with a lead-in at its mouth
+    box([sx, xf+1], sy, [sb-1, rt+0.2]);
+    hull() {
+      box([sx, xf+1], sy, [sb+2, sb+2.01]);
+      box([sx-1.5, xf+1], [sy[0]-1.5, sy[1]+1.5], [sb-0.01, sb]);
+    }
+    // tubes, clamp slits, clamp screws (head outside, nut in a hex pocket on the inner face)
+    for (r=[R1,R2]) {
+      s = sign(r[1]);                                                  // +1 for R2, -1 for R1
+      cylz(TT_HOLE/2, z0-1, z1+1, r[0], r[1]);
+      box([r[0], -70], [r[1]-0.8, r[1]+0.8], [z0-1, z1+1]);            // slit
+      cyly(1.7, r[1]-7, r[1]+7, -78, zc);                              // M3 x 12 (ears are 10 mm)
+      translate([-78, r[1] - s*5 - (s>0 ? 0.1 : 2.5), zc]) rotate([-90,0,0]) rotate([0,0,30])
+        cylinder(r=3.35, h=2.6, $fn=6);                                // M3 nut pocket (inner face)
+    }
+    // optional M3 set screw (M3 x 6): pushes the rack's top end toward the pinion
+    cylx(1.4, xb-1, sx+0.1, 41, rt-8);
   }
 }
 
