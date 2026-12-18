@@ -121,7 +121,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 |---|---|---|---|---|---|
 | `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
 | `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 57.7 | Flange on the bed. |
-| `tower_top.stl` | 1 | PETG | 30 × 77 × 157 | 30.6 | Top face on the bed (157 mm tall, fits the A1 mini). 95 mm taller than before, for 505 mm tubes. Its tab has 0.5 mm play and a chamfered tip so it drops into the rack's top notch. |
+| `tower_top.stl` | 1 | PETG | 34 × 82 × 157 | 35.7 | Top face on the bed, **no supports needed**: the thick pillar covers the whole tab, so nothing prints in the air. For 505 mm tubes. To print it faster: 0.28 mm layer height ("0.28mm Extra Draft"), 2 walls, 10 % gyroid infill. |
 | `rack_bottom.stl`, `rack_top.stl` | 1 + 1 | PETG | 19 × 104 × 12 | 19.2 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
 | `rack_splice.stl` | 1 | PETG | 64 × 12 × 5 | 4.6 | Flat, 100 % infill. Joins the 2 rack pieces at the back (4 × M3 × 12). |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |

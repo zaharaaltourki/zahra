@@ -50,14 +50,14 @@
    "qty": 1,
    "material": "PETG",
    "size_mm": [
-    30.2,
-    77.2,
+    34.5,
+    81.5,
     157.3
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 29.7,
-   "est_g_each": 30.6,
+   "solid_cm3": 37.6,
+   "est_g_each": 35.7,
    "note": "Top face on the bed."
   },
   {
@@ -331,5 +331,5 @@
    "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
   }
  ],
- "total_g": 530
+ "total_g": 535
 }

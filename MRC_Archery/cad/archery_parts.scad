@@ -155,14 +155,19 @@ module switch_adapter() {
 // 3. TOWER TOP: ties the rod tops together, holds the rack down.
 //    TT_EXTRA makes it taller (the rods/tubes must then be 410 + TT_EXTRA long; with 95 -> 505 mm).
 //    The tab that drops into the rack's top notch is printed with 0.5 mm play per side and a
-//    chamfered tip, so it goes in even with a bit of elephant foot or sag (the notch is 4.6 x 6.6).
+//    chamfered tip. The pillar above it is thick and covers the whole tab, so the tab never prints in
+//    the air (no supports) and is not a thin stub that snaps off (the notch is 4.6 x 6.6).
 TT_EXTRA = 95;
 module tower_top() {
   e = TT_EXTRA;  rt = RACK_Z0 + RACK_L;                                   // rack top (360)
   difference() {
     union() {
       for (r=[R1,R2]) cylz(8.5, 388+e, 420+e, r[0], r[1]);
-      cylz(5.75, rt+0.3, 420+e, R3[0], R3[1]);                           // presses on the rack's top
+      hull() {                                                           // pillar: thick, and it covers the tab
+        cylz(6, rt+0.3, 420+e, R3[0], R3[1]);                            // so the tab is never in the air
+        box([-101.3,-97.2],[38.2,43.8],[rt+0.3, 420+e]);
+      }
+      hull() { cylz(6.5, 392+e, 393+e, R3[0], R3[1]); cylz(10, 414+e, 420+e, R3[0], R3[1]); }   // flared joint to the top
       hull() {                                                           // tab into the rack's top notch
         box([-100.8,-97.2],[38.2,43.8],[rt-1.6, rt+0.5]);
         box([-100.3,-97.7],[38.7,43.3],[rt-2.4, rt-1.6]);
