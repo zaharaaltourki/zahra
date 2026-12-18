@@ -91,7 +91,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <p class="warn"><b>Print the gear test first.</b> Print <code>rack_test.stl</code> and <code>pinion.stl</code> and roll them together. They should mesh smoothly with a tiny bit of play. If they bind, change <code>BACKLASH</code> from 0.12 to 0.2 in <code>archery_parts.scad</code> and export again before printing the real rack.</p>
 <h3>Screws and nuts</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Size</th><th>Qty</th><th>Used in</th></tr></thead><tbody>
-<tr><td>M3 × 12 + nut</td><td class="n">14</td><td>Base joints (8), boom to carriage (4), tower top tube clamps (2)</td></tr>
+<tr><td>M3 × 12 + nut</td><td class="n">12</td><td>Base joints (8), boom to carriage (4)</td></tr>
 <tr><td>M3 × 12 screw, no nut</td><td class="n">6</td><td>Control panel (2), rack splice (4): they cut their own thread</td></tr>
 <tr><td>M3 × 10 + nut</td><td class="n">4</td><td>Tower foot to base</td></tr>
 <tr><td>M3 × 8 + nut + washer</td><td class="n">2</td><td>Motor ears</td></tr>
@@ -100,9 +100,9 @@ code{font-size:14px;overflow-wrap:anywhere}
 <tr><td>M2 × 12 + nut</td><td class="n">2</td><td>Home switch</td></tr>
 <tr><td>Servo screws (in the MG90S bag)</td><td class="n">2</td><td>Servo tabs to the cradle</td></tr>
 <tr><td>M2 × 6 self-tapping</td><td class="n">2</td><td>Latch arm to the servo horn (the horn bag's small screws often fit)</td></tr>
-<tr><td>M3 × 6 set screw (optional)</td><td class="n">3</td><td>Lock the 2 tubes in the foot (2), push the rack into the pinion at the tower top (1)</td></tr>
+<tr><td>M3 × 6 set screw (optional)</td><td class="n">2</td><td>Lock the 2 tubes in the foot</td></tr>
 </tbody></table></div>
-<p>That is 24 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
+<p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
 <p>2 × 10 mm aluminium tube, 480 mm (any length from 410 mm works) · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · small micro switch with lever (12.8 × 5.8 × 6.5 mm body; it sits in the printed switch adapter) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
@@ -212,19 +212,18 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-8" data-step="8">
 <h2><span class="num">8</span>Put the carriage on the tower</h2>
-<ul class="need"><li class="p">tower_top</li><li>2 × M3 × 12 + nut</li><li>1 × M3 × 6 set screw (optional)</li></ul>
+<ul class="need"><li class="p">tower_top</li><li>No screws</li></ul>
 <p>The pinion can't be pushed down past the rack teeth, and the motor's gearbox is too stiff to turn by hand. So let the robot drive it down: it homes by itself every time it switches on.</p>
 <ol>
 <li>Slide the carriage down onto the two guide rods from the top, motor on the left, and hold it so the pinion sits just above the top of the rack.</li>
 <li>Switch on. The robot starts homing and the pinion turns downward. Hold the top of the rack still with your other hand and lower the carriage gently until the teeth catch; the motor walks it down the rack until it presses the home switch.</li>
 <li>If the pinion pushes the carriage <b>up</b> instead, switch off and reverse the motor in the code: change <code>PIN_IN1, PIN_IN3, PIN_IN2, PIN_IN4</code> to <code>PIN_IN4, PIN_IN2, PIN_IN3, PIN_IN1</code>, upload, try again.</li>
 <li>At home the carriage should stop about 7 mm above the switch post. If it stops too high or touches the post, bend the switch lever slightly and switch on again.</li>
-<li>Push an M3 nut into the hex pocket on the inner face of each clamp ear (the two ears face each other) and start an M3 × 12 from the outside, just a few turns.</li>
-<li>Remove the masking tape. Slide the tower top down over both tube ends, sleeve first, its open side toward the target: the tubes go right through it. Guide the top of the rack into the sleeve and push the tower top down until it sits on the rack.</li>
-<li>Press the top of the rack back against the sleeve's back wall and tighten both clamp screws firmly. The rack can't lean away from the pinion any more.</li>
-<li>Send <code>h 40</code>, <code>h 100</code>, <code>h 170</code> and look at the pinion from the side each time: its teeth must sit all the way in the rack's teeth. If there is still a gap, turn the M3 × 6 set screw into the hole in the back of the sleeve (1.5 mm hex key) until it touches the rack, then a quarter turn more: it pushes the rack's top into the pinion. If the motor clicks or stalls, back it out a little.</li>
+<li>Remove the masking tape. Hold the tower top the way it sits on the robot (sleeve pointing down, its open side toward the target) and slide it down over both tube ends: the tubes go right through its two rings. Guide the top of the rack into the sleeve and push the tower top down until it sits on the rack. That's all: no screws. The rack can't lean away from the pinion any more.</li>
+<li>If a ring is too tight to slide, turn the 10 mm drill bit through it by hand and try again. It should slide down with a little friction.</li>
+<li>Send <code>h 40</code>, <code>h 100</code>, <code>h 170</code> and look at the pinion from the side each time: its teeth must sit all the way in the rack's teeth. If there is still a small gap near the top, slip 1 or 2 layers of tape behind the rack inside the sleeve.</li>
 </ol>
-<p class="check"><b>Check:</b> in the Serial Monitor send <code>h 180</code>, then <code>h 0</code>. The carriage runs smoothly all the way with no clicks, and at 180 its top stops about 5 mm under the tower top's clamps.</p>
+<p class="check"><b>Check:</b> in the Serial Monitor send <code>h 180</code>, then <code>h 0</code>. The carriage runs smoothly all the way with no clicks, and at 180 its top stops about 5 mm under the tower top's rings.</p>
 </article>
 
 <article class="step" id="step-9" data-step="9">
