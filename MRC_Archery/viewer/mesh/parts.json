@@ -177,7 +177,7 @@
    "fits_bed": true,
    "watertight": true,
    "solid_cm3": 0.9,
-   "est_g_each": 1.2,
+   "est_g_each": 1.1,
    "note": "On its side (drop-bar face down). 100 % infill."
   },
   {

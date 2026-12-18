@@ -297,6 +297,15 @@ module boom() {
 // 8. LATCH ARM: screws under the servo horn. Its blade stands in front of the band;
 //    the band's pull points straight at the servo shaft, so holding needs ~no torque.
 //    The servo turns 45 deg toward +Y and the blade slides sideways out of the band.
+// Your single-arm horn (from your photo, MG90S plastic horn). Check with a ruler; if a number
+// differs by more than 0.3 mm, change it here and export again.
+HORN_HUB_D = 7.0;     // hub outside diameter
+HORN_W1    = 5.6;     // arm width next to the hub
+HORN_W2    = 4.4;     // arm width at the tip
+HORN_L     = 19.0;    // shaft centre to the end of the arm
+HORN_H1    = 5.5;     // shaft centre to the first (nearest) hole
+HORN_H5    = 15.5;    // shaft centre to the last hole (the horn has 5 holes)
+HORN_CL    = 0.35;    // play around the horn in the recess
 module latch_arm() {
   a = A0;  ax = TRIG_AX;
   difference() {
@@ -313,10 +322,13 @@ module latch_arm() {
         box([1,2],[-5,8],[a+4.5,a+9.5]);
       }
     }
-    box([ax,3],[-3.2,3.2],[a+15,a+17]);                                 // horn arm recess, 1 mm, open at the end so any horn length fits
-    cylz(4.2, a+15, a+17, ax, 0);                                       // horn hub recess
-    cylz(3, a+12, a+17, ax, 0);                                         // screwdriver hole for the horn screw
-    hull() for (x=[ax+7, ax+16]) cylz(1.1, a+12, a+17, x, 0);           // slot: M2 screws into any 2 of the horn's holes
+    hull() {                                                            // tapered recess shaped like your horn's arm, 1 mm deep
+      cylz(HORN_W1/2+HORN_CL, a+15, a+17, ax, 0);
+      box([ax+HORN_L-1, ax+HORN_L+6], [-(HORN_W2/2+HORN_CL), HORN_W2/2+HORN_CL], [a+15, a+17]);   // open past the tip
+    }
+    cylz(HORN_HUB_D/2+HORN_CL, a+12, a+17, ax, 0);                       // hub hole goes right through: a raised hub can't
+                                                                        // lift the horn, and the horn screwdriver goes in here
+    hull() for (x=[ax+HORN_H1, min(ax+HORN_H5, 1)]) cylz(1.1, a+12, a+17, x, 0);   // slot under the horn's holes: M2 into any 2
   }
 }
 
