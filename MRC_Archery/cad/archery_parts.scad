@@ -299,12 +299,12 @@ module boom() {
 //    The servo turns 45 deg toward +Y and the blade slides sideways out of the band.
 // Your single-arm horn (from your photo, MG90S plastic horn). Check with a ruler; if a number
 // differs by more than 0.3 mm, change it here and export again.
-HORN_HUB_D = 7.0;     // hub outside diameter
+HORN_HUB_D = 7.5;     // hub outside diameter
 HORN_W1    = 5.6;     // arm width next to the hub
 HORN_W2    = 4.4;     // arm width at the tip
-HORN_L     = 19.0;    // shaft centre to the end of the arm
-HORN_H1    = 5.5;     // shaft centre to the first (nearest) hole
-HORN_H5    = 15.5;    // shaft centre to the last hole (the horn has 5 holes)
+HORN_L     = 16.25;   // shaft centre to the end of the arm (yours: 20 mm overall - half the hub)
+HORN_H1    = 5.0;     // shaft centre to the first (nearest) hole
+HORN_H5    = 14.0;    // shaft centre to the last hole (the horn has 5 holes)
 HORN_CL    = 0.35;    // play around the horn in the recess
 module latch_arm() {
   a = A0;  ax = TRIG_AX;
