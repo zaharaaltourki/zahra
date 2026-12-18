@@ -153,16 +153,24 @@ module switch_adapter() {
 
 // =========================================================
 // 3. TOWER TOP: ties the rod tops together, holds the rack down.
+//    TT_EXTRA makes it taller (the rods/tubes must then be 410 + TT_EXTRA long; with 95 -> 505 mm).
+//    The tab that drops into the rack's top notch is printed with 0.5 mm play per side and a
+//    chamfered tip, so it goes in even with a bit of elephant foot or sag (the notch is 4.6 x 6.6).
+TT_EXTRA = 95;
 module tower_top() {
+  e = TT_EXTRA;  rt = RACK_Z0 + RACK_L;                                   // rack top (360)
   difference() {
     union() {
-      for (r=[R1,R2]) cylz(8.5, 388, 420, r[0], r[1]);
-      cylz(5.75, RACK_Z0+RACK_L+0.3, 420, R3[0], R3[1]);                 // presses on the rack's top
-      box([-101,-97],[38,44],[RACK_Z0+RACK_L-3,RACK_Z0+RACK_L+0.5]);        // tab into the rack's top notch
-      for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414,420,b[0][0],b[0][1]); cylz(4,414,420,b[1][0],b[1][1]); }
+      for (r=[R1,R2]) cylz(8.5, 388+e, 420+e, r[0], r[1]);
+      cylz(5.75, rt+0.3, 420+e, R3[0], R3[1]);                           // presses on the rack's top
+      hull() {                                                           // tab into the rack's top notch
+        box([-100.8,-97.2],[38.2,43.8],[rt-1.6, rt+0.5]);
+        box([-100.3,-97.7],[38.7,43.3],[rt-2.4, rt-1.6]);
+      }
+      for (b=[[R1,R2],[R2,R3],[R1,R3]]) hull(){ cylz(4,414+e,420+e,b[0][0],b[0][1]); cylz(4,414+e,420+e,b[1][0],b[1][1]); }
     }
-    for (r=[R1,R2]) cylz(SOCKET/2, 300, ROD_TOP+0.5, r[0], r[1]);
-    for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 400);
+    for (r=[R1,R2]) cylz(SOCKET/2, 300, ROD_TOP+e+0.5, r[0], r[1]);
+    for (r=[R1,R2]) cylx(1.4, r[0], r[0]+9, r[1], 400+e);
   }
 }
 

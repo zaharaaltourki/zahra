@@ -80,7 +80,7 @@ Precision from printed parts comes from three tricks:
 
 ---
 
-## 2. Parts list (target total ≤ 750 g, estimate 695–790 g depending on your tubes)
+## 2. Parts list (target total ≤ 750 g, estimate 720–840 g depending on your tubes: weigh them!)
 
 | Part | Qty | ≈ g | Notes |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Precision from printed parts comes from three tricks:
 | HC-SR04 ultrasonic sensor | 1 | 9 | Sensor 3. Plugs straight into the Nano. |
 | Small micro limit switch with lever (12.8 × 5.8 × 6.5 mm) | 1 | 1 | Sensor 2, home (bottom). Sits in the printed switch adapter. |
 | Start/stop push button | 1 | 3 | Sensor 1 (count it as a sensor to be safe) |
-| 10 mm **aluminium tube**, cut from 520 to **410 mm** | 2 | 35–130 | The 2 guide rods. Must be straight! Weigh one: the weight depends on the wall (0.5 mm wall ≈ 17 g, 5 mm hole ≈ 65 g per 410 mm). |
+| 10 mm **aluminium tube**, cut from 520 to **505 mm** | 2 | 42–160 | The 2 guide rods (505 mm because the tower top is 95 mm taller). Must be straight! Weigh one: the weight depends on the wall (0.5 mm wall ≈ 21 g, 5 mm hole ≈ 80 g per 505 mm). |
 | 2S LiPo 7.4 V ~1000 mAh with a plug (unplug = off; or a slim 5 V power bank) | 1 | 60 | LOW in the base |
 | Buck converter 7.4 → 5 V, ≥ 2 A + 470 µF capacitor | 1 | 6 | Powers Nano, stepper, servo. Not needed with a power bank. |
 | 2 LEDs + 2 × 220 Ω, buzzer | | 4 | Show which shot is next (LED code below) |
@@ -121,7 +121,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 |---|---|---|---|---|---|
 | `base_quarter.stl` | 4 | PLA | 120 × 120 × 10 | 27.1 | Plate on the bed, ribs up. 4 identical pieces. |
 | `tower_foot.stl` | 1 | PETG | 53 × 90 × 159 | 57.7 | Flange on the bed. |
-| `tower_top.stl` | 1 | PETG | 30 × 77 × 63 | 22.0 | Top face on the bed. |
+| `tower_top.stl` | 1 | PETG | 30 × 77 × 157 | 30.6 | Top face on the bed (157 mm tall, fits the A1 mini). 95 mm taller than before, for 505 mm tubes. Its tab has 0.5 mm play and a chamfered tip so it drops into the rack's top notch. |
 | `rack_bottom.stl`, `rack_top.stl` | 1 + 1 | PETG | 19 × 104 × 12 | 19.2 | On its side: tooth profile flat on the bed. 0.12 mm layers. |
 | `rack_splice.stl` | 1 | PETG | 64 × 12 × 5 | 4.6 | Flat, 100 % infill. Joins the 2 rack pieces at the back (4 × M3 × 12). |
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
@@ -141,7 +141,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `arrow_tip.stl` | 10 | PLA | 11 × 8 × 28 | 1.7 | Standing up, back end down. 0.12 mm layers, 100 % infill (it is the front weight). The skewer goes through; 4 pockets for optional M3 nuts. |
 | `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 162 mm and holds each arrow straight while the glue sets. |
 
-Printed parts on the robot: about **460 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes (35–130 g) = **703–798 g**. The limit is 800 g, so weigh one cut tube early. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
+Printed parts on the robot: about **470 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes of 505 mm (42–160 g) = **720–838 g**. The limit is 800 g: with thin-wall tubes you're fine, with thick-wall ones you are OVER, so weigh one tube before cutting. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
 ### Print settings
 | Part group | Layer | Walls | Infill |

@@ -104,7 +104,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 </tbody></table></div>
 <p>That is 22 plain M3 nuts. The battery and Nano cradles need no screws: they clip into the base. Buy a mixed M3 kit; spares always help.</p>
 <h3>Other parts</h3>
-<p>2 × 10 mm aluminium tube cut to 410 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · small micro switch with lever (12.8 × 5.8 × 6.5 mm body; it sits in the printed switch adapter) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
+<p>2 × 10 mm aluminium tube cut to 505 mm · 28BYJ-48 + ULN2003 · MG90S with a single-arm horn · HC-SR04 · Arduino Nano · small micro switch with lever (12.8 × 5.8 × 6.5 mm body; it sits in the printed switch adapter) · 12 mm push button · 2 LEDs + 2 × 220 Ω · buzzer · 2S LiPo (with a plug you can pull: that is the on/off) ~1000 mAh · buck converter set to 5 V · 470 µF capacitor · #33 rubber bands · 3 mm bamboo skewers, sandpaper and super glue for the arrows · jumper wires, foam tape, cable ties, a 20 mm Velcro strap.</p>
 <h3>Tools</h3>
 <p>Hacksaw or pipe cutter and a file · 10 mm drill bit (turned by hand) · screwdriver or 2 / 2.5 mm hex key · small pliers · multimeter · soldering iron · superglue.</p>
 <h3>Printed parts</h3>
@@ -149,9 +149,9 @@ code{font-size:14px;overflow-wrap:anywhere}
 
 <article class="step" id="step-4" data-step="4">
 <h2><span class="num">4</span>Push in the two tubes</h2>
-<ul class="need"><li>2 × 10 mm aluminium tube, 410 mm</li><li>2 × M3 × 6 set screw (optional)</li></ul>
+<ul class="need"><li>2 × 10 mm aluminium tube, 505 mm</li><li>2 × M3 × 6 set screw (optional)</li></ul>
 <ol>
-<li>Cut both 52 cm tubes to 410 mm (keep the 11 cm offcuts as test pieces). Cut slowly with a hacksaw against a square, then file the ends flat and remove every burr inside and out; a burr will scratch the bushings.</li>
+<li>Cut both 52 cm tubes to 505 mm (the tower top is 95 mm taller, so the tubes are longer; keep the 15 mm offcuts as test pieces). Cut slowly with a hacksaw against a square, then file the ends flat and remove every burr inside and out; a burr will scratch the bushings.</li>
 <li>Push them into the two round sockets, all the way down. These are the guide rods the carriage slides on.</li>
 <li>Optional: lock them with set screws in the small side holes.</li>
 </ol>
@@ -356,7 +356,7 @@ const IT=[
  {s:3,g:'s',mesh:'switch_adapter',m:'pla',off:[0,40,0],t:'Switch adapter',at:[-72,0,118]},
  {s:3,g:'s',off:[0,40,0],b:p=>{box(p,[-78.4,-65.6],[-6.35,-0.55],[125,131.5],mat.black);seg(p,[-77.5,-3.45,131.5],[-65.5,-3.45,134],.5,mat.steel,8);
    [-77.1,-72,-66.9].forEach(x=>seg(p,[x,-3.45,121.5],[x,-3.45,125],.3,mat.steel,6));[-76.75,-67.25].forEach(x=>bolt(p,[x,-7,121.5],[x,-20,121.5],1));},t:'Small switch + 2 × M2 (hinge at the back)',at:[-72,-3,132]},
- {s:4,g:'s',off:[0,0,260],b:p=>[[-90,-22],[-90,22]].forEach(([x,y])=>seg(p,[x,y,5],[x,y,415],5,mat.alu,20)),t:'2 × 10 mm tubes',at:[-90,-22,300]},
+ {s:4,g:'s',off:[0,0,260],b:p=>[[-90,-22],[-90,22]].forEach(([x,y])=>seg(p,[x,y,5],[x,y,510],5,mat.alu,20)),t:'2 × 10 mm tubes',at:[-90,-22,300]},
  {s:5,g:'s',mesh:'rack_bottom',m:'petg',off:[0,0,200],t:'Rack, bottom piece',at:[-100,41,200]},
  {s:5,g:'s',mesh:'rack_top',m:'petg',off:[0,0,240],t:'Rack, top piece',at:[-100,41,320]},
  {s:5,g:'s',mesh:'rack_splice',m:'petg',off:[-50,0,220],t:'Splice plate + 4 × M3 × 12',at:[-117,41,275]},
@@ -379,7 +379,7 @@ const IT=[
  {s:7,g:'l',off:[0,-70,0],b:p=>{box(p,[-93,-61],[-35.6,-34],[CB+15,CB+50],mat.pcbGrn);box(p,[-86,-66],[-45,-35.6],[CB+24,CB+31],mat.black);
    box(p,[-90,-80],[-42,-35.6],[CB+38,CB+46],mat.white);[-76,-72,-68,-64].forEach(x=>box(p,[x-.8,x+.8],[-41,-35.6],[CB+44,CB+46],mat.steel));
    [-80,-66].forEach(x=>{box(p,[x-1.3,x+1.3],[-37,-28],[CB+5.4,CB+6.6],mat.white);box(p,[x-1.3,x+1.3],[-37,-28],[CB+54.4,CB+55.6],mat.white);box(p,[x-1.3,x+1.3],[-37.2,-36],[CB+6,CB+55],mat.white)})},t:'ULN2003 on the side plate, 2 cable ties',at:[-61,-40,CB+42]},
- {s:8,g:'s',mesh:'tower_top',m:'petg',off:[0,0,90],t:'Tower top',at:[-98,0,418]},
+ {s:8,g:'s',mesh:'tower_top',m:'petg',off:[0,0,90],t:'Tower top',at:[-98,0,513]},
  {s:9,g:'l',mesh:'boom',m:'petg',off:[90,0,0],t:'Boom',at:[30,-8,a-8]},
  {s:9,g:'l',off:[90,0,0],b:p=>{for(const y of[-16,16])for(const z of[157,193])bolt(p,[-54,y,z],[-67,y,z])},t:'4 × M3 × 12',at:[-54,-16,157]},
  {s:10,g:'l',off:[0,0,60],b:p=>{box(p,[-32.8,-10],[-6.1,6.1],[a+21.4,a+44.1],mat.black);box(p,[-37.65,-5.15],[-6.1,6.1],[a+26,a+28.5],mat.black);
