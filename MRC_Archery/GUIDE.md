@@ -128,6 +128,7 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `rack_test.stl` | 1 | PETG | 19 × 34 × 12 | 6.1 | Print FIRST with the pinion to check the mesh. |
 | `pinion.stl` | 1 | PETG | 16 × 16 × 11 | 1.8 | Flat, hub up. 0.12 mm layers, 100 % infill. |
 | `carriage.stl` | 1 | PETG | 40 × 85 × 70 | 67.6 | As modelled: bushings vertical for round holes. |
+| `pinion_10t.stl` + `carriage_10t.stl` | 1 + 1 | PETG | 12 × 12 × 11 / 40 × 85 × 70 | 0.9 / 67.6 | **BACKUP only, print them together** if the motor can't lift the carriage (see "If the carriage won't go up"). Same print settings as the pinion and carriage. |
 | `boom.stl` | 1 | PETG | 93 × 52 × 156 | 59.6 | Standing on its flange (groove comes out perfect); no supports needed. |
 | `latch_arm.stl` | 1 | PETG | 24 × 12 × 14 | 1.2 | On its side (drop-bar face down). 100 % infill. |
 | `bow.stl` | 1 | PETG | 27 × 178 × 28 | 37.7 | Flat on its +Y face. 5 walls, 40 % infill. |
@@ -162,6 +163,15 @@ Print `tower_top_test.stl` (7.5 g, about 30 min) with the **same PETG and settin
 5. All good: print `tower_top.stl`. If you changed a number, export again (`python3 make_stls.py`): both pieces change together.
 
 **Order:** print `rack_test` + `pinion` first. Push them together: they should mesh smoothly with a tiny bit of play. If too tight, change `BACKLASH` in the .scad from 0.12 to 0.2 and re-export. Then print the carriage and test-fit it on your tubes: if the bushings are tight, ream them with a 10 mm drill bit by hand; if loose, change `BORE` (10.35) to 10.25. Before the tower top, print `tower_top_test` and try it (see above).
+
+### If the carriage won't go up (motor turns, carriage stays)
+The 28BYJ-48 is near its limit lifting ~300 g. Try these in order:
+1. **Slower speed:** in the step 4 test send `s 400`, then `s 300`, and `u 20`. A slower stepper is much stronger. Put the speed that works in `SPEED_STEPS` (code chat).
+2. **Full 5 V:** the ULN2003 board's + and − come from the buck converter (5.0–5.2 V), never from the Nano.
+3. **Less friction:** with the gear out of the rack, the carriage must slide up the tubes with one finger. Ream the bushings with the 10 mm bit; rub a candle on the tubes; make sure the tower top doesn't squeeze the tubes together or apart.
+4. **Gentle rubber band:** long and weak, taking about half the weight (the carriage must still sink slowly by itself). A short strong band makes going down hard.
+5. **Lighter moving parts:** reprint the boom (and carriage) with 2 walls and 10 % infill: about 30 g less to lift.
+6. **Backup, 40 % more force:** print `pinion_10t` + `carriage_10t` and swap them in (same rack, foot, tower top, boom and screws; the motor sits 1.8 mm closer to the rack). In BOTH sketches set `PINION_TEETH = 10` (code chat). The carriage then moves 29 % slower per step, so 400 steps/s ≈ 6 mm/s.
 
 ### Hardware and assembly
 **Step-by-step assembly with a 3D model of every step:** `assembly/index.html` (also published as a page). Short version of the screw list:

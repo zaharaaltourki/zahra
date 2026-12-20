@@ -31,6 +31,8 @@ PARTS = {
     "rack_test":         (1, "PETG", [("x", 90)],  "Print FIRST with the pinion to check the mesh."),
     "pinion":            (1, "PETG", [("x", 90)],  "Flat, hub up. 0.12 mm layers, 100 % infill."),
     "carriage":          (1, "PETG", [],           "As modelled: bushings vertical for round holes."),
+    "pinion_10t":        (1, "PETG", [("x", 90)],  "BACKUP (only with carriage_10t): 10-tooth pinion, 40 % more lifting force. Flat, hub up. 0.12 mm layers, 100 % infill."),
+    "carriage_10t":      (1, "PETG", [],           "BACKUP (only with pinion_10t): same carriage, motor 1.8 mm closer to the rack. As modelled."),
     "boom":              (1, "PETG", [("y", -90)], "Standing on its flange (groove comes out perfect); no supports needed."),
     "latch_arm":         (1, "PETG", [("x", -90)], "On its side (drop-bar face down). 100 % infill."),
     "bow":               (1, "PETG", [("x", -90)], "Flat on its +Y face. 5 walls, 40 % infill."),

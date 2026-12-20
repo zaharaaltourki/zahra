@@ -20,9 +20,14 @@ R3 = [-106, 41];       // rack column position (no tube here any more: the one-p
 ROD_BOT = 5;  ROD_TOP = 485;      // rods are 480 mm long (anything from 410 mm works: the tower top slides along them)
 
 // gear: module 1, pressure angle 20, pinion 14 teeth with +0.2 profile shift
-MOD = 1;  PA = 20;  ZP = 14;  XSHIFT = 0.2;  BACKLASH = 0.12;
+// BACKUP "10-tooth" version (parts pinion_10t + carriage_10t): a smaller pinion pushes the rack
+// 40 % harder with the same motor. Same rack, foot and tower top: only the motor sits 1.8 mm
+// closer to the rack. Code: PINION_TEETH = 10.
+G10 = (PART=="pinion_10t" || PART=="carriage_10t");
+MOD = 1;  PA = 20;  ZP = G10 ? 10 : 14;  XSHIFT = G10 ? 0.4 : 0.2;  BACKLASH = 0.12;
+TIPCUT = G10 ? 0.2 : 0;              // 10 teeth: tips 0.2 mm shorter so they are not pointed
 XR  = -94.2;                         // rack pitch line (teeth face +X)
-PX  = XR + MOD*ZP/2 + XSHIFT*MOD;    // pinion centre X (=-87)
+PX  = XR + MOD*ZP/2 + XSHIFT*MOD;    // pinion centre X (=-87; 10-tooth: -88.8)
 PZL = 35;                            // pinion centre height in carriage (local)
 RACK_Y = [35, 47];
 RACK_BACK = -112;
@@ -49,7 +54,7 @@ module teardrop_z(r, z0, z1, x, y) translate([x,y,z0]) linear_extrude(z1-z0)
 function inv(a) = tan(a) - a*PI/180;
 module pinion_2d() {
   rp = MOD*ZP/2;  rb = rp*cos(PA);
-  ra = rp + MOD*(1+XSHIFT);  rf = rp - MOD*(1.25-XSHIFT);
+  ra = rp + MOD*(1+XSHIFT) - TIPCUT;  rf = rp - MOD*(1.25-XSHIFT);
   s  = MOD*(PI/2 + 2*XSHIFT*tan(PA)) - BACKLASH/2;   // tooth thickness at pitch
   psi = s/(2*rp)*180/PI;                              // half-angle (deg)
   function half(r) = psi + (inv(PA) - inv(acos(min(1, rb/r))))*180/PI;
@@ -61,6 +66,20 @@ module pinion_2d() {
       [for (i=[N:-1:0]) let(r=rs[i]) [r*cos(half(r)), r*sin(half(r))]],
       [[rf*cos(half(rb)), rf*sin(half(rb))]]));
   circle(r=rf+0.01, $fn=64);
+}
+
+// Generated pinion (used for the 10-tooth backup): the blank is "cut" by the rack itself rolled
+// around it, like a gear-hobbing machine, so the small gear gets the right undercut near
+// its root and never jams on the rack's tooth tips.
+module pinion_gen_2d() {
+  rp = MOD*ZP/2;  P = rp + XSHIFT*MOD;  ra = rp + MOD*(1+XSHIFT) - TIPCUT;
+  t = PI*MOD/2 + BACKLASH/2;  ha = 1.25*MOD;  hr = 3;  ta = tan(PA);
+  difference() {
+    circle(r=ra, $fn=120);
+    for (th=[-180:1:179]) rotate(-th) translate([0, rp*th*PI/180])
+      for (k=[-10:9]) let(c=(k+0.5)*PI*MOD) polygon([
+        [P-ha, c-t/2+ha*ta], [P-ha, c+t/2-ha*ta], [P+hr, c+t/2+hr*ta], [P+hr, c-t/2-hr*ta]]);
+  }
 }
 
 // ---------------- rack profile (in XZ, teeth toward +X) ----------------
@@ -253,10 +272,10 @@ module rack_test() rack_segment(0, 10, false);
 // 5. PINION for 28BYJ-48 (5 mm shaft with 3 mm flats)
 module pinion() {
   // modelled on the carriage at home: axis along Y, centre (PX, CB+PZL)
-  translate([PX, 0, CB+PZL]) rotate([0,13,0]) rotate([-90,0,0]) difference() {   // 13 deg = meshed with the rack
+  translate([PX, 0, CB+PZL]) rotate([0,180/ZP,0]) rotate([-90,0,0]) difference() {   // half a tooth = meshed with the rack
     union() {
-      translate([0,0,36.5]) linear_extrude(9) pinion_2d();
-      translate([0,0,45.5]) cylinder(r=5, h=2.3);                     // hub
+      translate([0,0,36.5]) linear_extrude(9) if (G10) pinion_gen_2d(); else pinion_2d();
+      translate([0,0,45.5]) cylinder(r=G10 ? 3.8 : 5, h=2.3);          // hub (10-tooth: thinner, clears the rack)
     }
     translate([0,0,35]) intersection() { cylinder(r=2.55, h=20); translate([-1.55,-3,0]) cube([3.1,6,20]); }
   }
@@ -682,6 +701,8 @@ if (PART=="rack_top")          rack_segment(1);
 if (PART=="rack_splice")       rack_splice();
 if (PART=="rack_test")         rack_test();
 if (PART=="pinion")            pinion();
+if (PART=="pinion_10t")        pinion();       // backup set: print both
+if (PART=="carriage_10t")      carriage();
 if (PART=="carriage")          carriage();
 if (PART=="boom")              boom();
 if (PART=="latch_arm")         latch_arm();
