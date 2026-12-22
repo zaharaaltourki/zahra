@@ -41,7 +41,7 @@
 // Step 4: if "up" moved the carriage DOWN (you had to type 'r'), set this to true.
 const bool  LIFT_REVERSED = false;
 // Step 4: fastest speed (steps/s) that never missed a step WITH the carriage fitted.
-const float SPEED_STEPS   = 800;    // about 8.6 mm/s (28BYJ-48 loses steps if faster)
+const float SPEED_STEPS   = 200;    // about 4.3 mm/s (full-step mode; tested on the robot)
 // Step 3: angle where the latch arm points straight at the target.
 const int   SERVO_LOCK_DEG = 90;
 // Step 3: open angle. 45 if the blade swings LEFT, 135 if it swings RIGHT.
@@ -65,12 +65,12 @@ const int PIN_LED[2] = {A0, A1};   // 2 LEDs (analog pins work as digital output
 // Error (homing failed / position lost): the 2 LEDs blink in turn
 
 // ---------------- MECHANICS ----------------
-// 28BYJ-48 in half-step mode: about 4076 steps per output turn.
+// 28BYJ-48 in FULL-step mode (stronger than half-step): about 2038 steps per output turn.
 // Printed pinion: module 1, 14 teeth -> pitch diameter 14 mm -> 43.98 mm per turn.
-const float STEPS_PER_REV   = 4076.0;
+const float STEPS_PER_REV   = 2038.0;
 const float PINION_TEETH    = 14.0;
 const float MODULE_MM       = 1.0;
-const float STEPS_PER_MM    = STEPS_PER_REV / (PI * MODULE_MM * PINION_TEETH);  // about 92.7
+const float STEPS_PER_MM    = STEPS_PER_REV / (PI * MODULE_MM * PINION_TEETH);  // about 46.3
 const float MAX_TRAVEL_MM   = 180.0;  // never go above this (protects the robot)
 const float BACKLASH_MM     = 2.0;    // always arrive at the target from BELOW
 const float ACCEL_STEPS     = 1200;
@@ -105,9 +105,9 @@ const unsigned long START_DELAY_MS = 5000;  // rule: robot starts 5 s after STAR
 const unsigned long SETTLE_MS      = 800;   // let vibrations stop before firing
 const unsigned long LONG_PRESS_MS  = 2000;
 
-// HALF4WIRE pin order for 28BYJ-48 + ULN2003 is IN1, IN3, IN2, IN4.
+// FULL4WIRE pin order for 28BYJ-48 + ULN2003 is IN1, IN3, IN2, IN4.
 // Giving the pins in the opposite order (IN4, IN2, IN3, IN1) reverses the motor.
-AccelStepper lift(AccelStepper::HALF4WIRE,
+AccelStepper lift(AccelStepper::FULL4WIRE,
                   LIFT_REVERSED ? PIN_IN4 : PIN_IN1,
                   LIFT_REVERSED ? PIN_IN2 : PIN_IN3,
                   LIFT_REVERSED ? PIN_IN3 : PIN_IN2,
