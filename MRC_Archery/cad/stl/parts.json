@@ -181,6 +181,21 @@
    "note": "BACKUP (only with carriage_10t): 10-tooth pinion, 40 % more lifting force. Flat, hub up. 0.12 mm layers, 100 % infill."
   },
   {
+   "part": "motor2_bracket",
+   "qty": 1,
+   "material": "PETG",
+   "size_mm": [
+    36.2,
+    65.5,
+    36.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 7.1,
+   "est_g_each": 9.0,
+   "note": "ADD-ON for a 2nd lift motor: on its side (flat end on the bed), no supports. Sits on the carriage top, 2 zip ties. Print a 2nd pinion.stl with it."
+  },
+  {
    "part": "carriage_10t",
    "qty": 1,
    "material": "PETG",
@@ -376,5 +391,5 @@
    "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
   }
  ],
- "total_g": 594
+ "total_g": 603
 }

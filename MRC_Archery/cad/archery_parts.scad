@@ -315,6 +315,32 @@ module carriage() {
   }
 }
 
+// SECOND LIFT MOTOR (add-on): a 2nd 28BYJ-48 + a 2nd copy of pinion.stl on the same rack,
+// 45 mm above the first. The bracket sits on the carriage top plate and is held by 2 zip
+// ties through the plate's slots (no drilling); a lip hooks over the motor plate. The motor is
+// held by its boss in a slot + its RIGHT ear (M3 x 8 + nut); the slots let you slide it 1.6 mm up or
+// down so its pinion drops into the rack teeth. Wire a 2nd ULN2003 to the same D4..D7 pins.
+// Max lift with it: 135 mm (the 2nd pinion must stay on the rack): set MAX_TRAVEL_MM = 135.
+M2_D = 45.2;                            // 2nd pinion centre above the 1st (its teeth clear the carriage top)
+module motor2_bracket() {
+  z = CB + 70;                          // carriage top (205)
+  sz = CB + PZL + M2_D;                 // 2nd motor shaft height (215.2)
+  difference() {
+    union() {
+      box([-98,-62],[48,51],[z, sz+8+9]);              // upright plate (motor face at y = 51)
+      box([-92,-62],[-12,51],[z, z+3]);                // foot on the carriage top plate
+      box([-77,-62],[51,53.5],[z-9, z+3]);             // lip over the motor plate's outer face
+      for (x=[-75,-64]) hull(){ box([x-1,x+1],[30,48],[z+3,z+3.01]); box([x-1,x+1],[47,48],[z+14,z+14.01]); } // gussets
+    }
+    hull() for (dz=[-1.6,1.6]) cyly(5.1, 47, 52, PX, sz+dz);       // motor boss slot (1.6 mm up/down = half a tooth)
+    box([-97,-77],[33,47.9],[z-1, sz+11]);                          // room for the 2nd pinion
+    hull() for (dz=[-1.6,1.6]) cyly(1.7, 47, 52, PX+17.5, sz+8+dz); // right ear slot (M3)
+    cylz(6, z-1, z+4, R2[0], R2[1]);                                // the tube passes through
+    for (y=[[-10,0],[6,16]]) box([-84,-70], y, [z-1, z+4]);         // zip-tie slots (= the carriage's)
+  }
+}
+module motor2_dummy() translate([0,0,M2_D]) { pinion(); }
+
 // =========================================================
 // 7. BOOM: two rails with arrow groove, servo cradle on top, fork to the bow.
 //    The rails are split by a 2.6 mm slot from the latch to the front: when the
@@ -703,6 +729,8 @@ if (PART=="rack_test")         rack_test();
 if (PART=="pinion")            pinion();
 if (PART=="pinion_10t")        pinion();       // backup set: print both
 if (PART=="carriage_10t")      carriage();
+if (PART=="motor2_bracket")    motor2_bracket();
+if (PART=="pinion2_on_robot")  motor2_dummy();
 if (PART=="carriage")          carriage();
 if (PART=="boom")              boom();
 if (PART=="latch_arm")         latch_arm();

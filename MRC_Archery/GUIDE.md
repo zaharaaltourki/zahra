@@ -173,6 +173,14 @@ The 28BYJ-48 is near its limit lifting ~300 g. Try these in order:
 5. **Lighter moving parts:** reprint the boom (and carriage) with 2 walls and 10 % infill: about 30 g less to lift.
 6. **Backup, 40 % more force:** print `pinion_10t` + `carriage_10t` and swap them in (same rack, foot, tower top, boom and screws; the motor sits 1.8 mm closer to the rack). In BOTH sketches set `PINION_TEETH = 10` (code chat). The carriage then moves 29 % slower per step, so 400 steps/s ≈ 6 mm/s.
 
+### Add-on: a 2nd lift motor (if one 28BYJ-48 can't lift the carriage)
+Print `motor2_bracket.stl` (7 g, PETG, flat end on the bed, no supports) and a **2nd `pinion.stl`**. You also need a 2nd 28BYJ-48, a 2nd ULN2003 board, 1 × M3 × 8 + nut + washer and 2 zip ties.
+1. Put the bracket on top of the carriage: its foot on the top plate, its lip hooked over the outside of the motor plate, the right tube through its round hole. Pass 2 zip ties down through the bracket's slots and the carriage's slots and back up; pull tight.
+2. Push the 2nd pinion onto the 2nd motor's shaft exactly like the first one. Put the motor on the bracket's outer face, motor body UP and the boss in the big slot, and its RIGHT ear (toward the target) in the small slot. Fit the M3 × 8 + nut loosely. The left ear stays free.
+3. Slide the motor up or down in the slots until its pinion drops fully into the rack teeth, then tighten the screw.
+4. Wiring: the 2nd ULN2003 board's IN1..IN4 go to the SAME Nano pins D4..D7 (jumper from the first board's pins); its + and − to the 5 V buck. Plug the 2nd motor into it. Both motors now get the same steps and push together; the code stays the same.
+5. In the code set `MAX_TRAVEL_MM = 135` (the 2nd pinion must stay on the rack; 135 mm puts the arrow at the target centre height). It adds about 60 g: weigh the robot.
+
 ### Hardware and assembly
 **Step-by-step assembly with a 3D model of every step:** `assembly/index.html` (also published as a page). Short version of the screw list:
 
