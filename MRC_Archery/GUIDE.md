@@ -263,12 +263,13 @@ Everything is 5 V, so all parts plug in directly. The Nano has no Wi-Fi/Bluetoot
 | D2 | Start/stop button → GND |
 | D3 | Home limit switch → GND (use the NO contact) |
 | D4, D5, D6, D7 | ULN2003 IN1, IN2, IN3, IN4 |
+| D4, D5, D6, D7 (again) | 2nd ULN2003 IN1, IN2, IN3, IN4, only with the 2nd lift motor: jumpers from the 1st board's IN pins. Test each motor alone first with `tests/step6_two_steppers`; if motor 2 turns the wrong way, wire this board D4→IN4, D5→IN3, D6→IN2, D7→IN1 |
 | D9 | Servo signal (orange/yellow wire) |
 | D10 | HC-SR04 TRIG |
 | D11 | HC-SR04 ECHO (direct, no divider needed) |
 | D12 | Buzzer + (buzzer − to GND) |
 | A0, A1 | LED 1, LED 2 (each through 220 Ω to GND) |
-| 5V pin | Buck converter 5 V out (also feeds ULN2003 +, servo +, HC-SR04 VCC) |
+| 5V pin | Buck converter 5 V out (also feeds both ULN2003 +, servo +, HC-SR04 VCC) |
 | GND | **All grounds together**: buck −, ULN2003 −, servo −, sensor GND, home switch, button |
 
 Power notes:
