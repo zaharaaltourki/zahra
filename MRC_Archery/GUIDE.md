@@ -302,7 +302,7 @@ Power notes:
    * Sensor **clearly** sees a different distance (within 8 cm of it, and at least 11 of 15 readings agree) → **2 short beeps**, **trusts the sensor**.
    * Sensor only weakly sees a different distance → **3 short beeps**, **trusts the counter**. A stray echo (a person, a barrier) can't override a correct counter.
    * Not sure (no echo / readings disagree) → **long beep**, uses the **shot counter** (order 40 → 80 → 120 → 160).
-5. The bow moves to the height for that distance, coming up from below. The motor stays powered while it waits 0.8 s and fires, so the bow is held firmly; then the motor is switched off (the gearbox holds it) and the counter moves on.
+5. The bow moves to the height for that distance, coming up from below. The motor stays powered while it waits 0.8 s and fires, so the bow is held firmly. The latch opens **slowly**, 1° every 20 ms (`OPEN_STEP_MS`; 45° in about 0.9 s, the band lets go about 0.4 s in), then snaps back closed; then the motor is switched off (the gearbox holds it) and the counter moves on.
 6. **Hold START 2 s** while idle → reset to shot 1 + re-home.
 
 Why both the sensor and the counter: the sensor protects you if the referee does the distances in a different order or you lose count. The counter protects you if the sensor gets a bad echo. You can only lose if **both** fail.
