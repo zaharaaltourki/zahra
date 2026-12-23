@@ -11,8 +11,9 @@
 
   What it does:
     Power on      -> servo at 90 deg (latch closed), both LEDs off.
-    Press START   -> red LED blinks for 5 s, then the servo moves to 0 deg
-                     and the green LED lights. It stays there.
+    Press START   -> red LED blinks for 5 s, then the green LED lights and the
+                     servo opens SLOWLY from 90 to 0 deg (1 deg every
+                     OPEN_STEP_MS, about 1.8 s). It stays there.
     Press again   -> servo back to 90 deg, green LED off (ready for the next try).
 
   !! 0 deg is 90 deg away from 90 deg. On the current latch arm the arm touches
@@ -33,6 +34,9 @@ const int SERVO_FIRE_DEG = 0;
 
 const unsigned long COUNTDOWN_MS = 5000;
 const unsigned long BLINK_MS     = 250;   // red LED on 0.25 s, off 0.25 s
+// Opening speed: wait this long after each 1 deg step.
+// 20 ms -> 90 deg in about 1.8 s. Bigger = slower (40 ms -> about 3.6 s).
+const unsigned long OPEN_STEP_MS = 20;
 
 // Stepper (D4-D7), sonar TRIG (D10) and buzzer (D12) held LOW: nothing else moves.
 const int OTHER_OUTPUTS[] = {4, 5, 6, 7, 10, 12};
@@ -80,8 +84,13 @@ void loop() {
   }
   digitalWrite(PIN_RED, LOW);
 
-  // servo to 0 deg, green LED on
+  // green LED on, then open SLOWLY, 1 deg at a time, from LOCK to FIRE
   digitalWrite(PIN_GREEN, HIGH);
+  int stepDir = (SERVO_FIRE_DEG < SERVO_LOCK_DEG) ? -1 : 1;
+  for (int a = SERVO_LOCK_DEG; a != SERVO_FIRE_DEG; a += stepDir) {
+    trigger.write(a);
+    delay(OPEN_STEP_MS);
+  }
   trigger.write(SERVO_FIRE_DEG);
   fired = true;
 }
