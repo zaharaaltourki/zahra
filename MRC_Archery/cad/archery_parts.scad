@@ -647,10 +647,10 @@ module along_x(x0, x1) translate([x0,0,0]) rotate([0,90,0]) linear_extrude(x1-x0
 // region that clears the boom's V-groove by 0.4 mm (groove walls are 45 deg, apex 2.05 below the axis)
 module groove_clear_2d() polygon([[-7,8],[-7,5.35],[-0.75,-0.9],[0.75,-0.9],[7,5.35],[7,8]]);
 
-module arrow_vane(phi, rtip) rotate([phi,0,0]) rotate([90,0,0])
-  linear_extrude(0.8, center=true) polygon([[8,2.2],[16,rtip],[36,rtip],[44,2.2]]);
+module arrow_vane(phi, rtip, r0=2.2, t=0.8) rotate([phi,0,0]) rotate([90,0,0])
+  linear_extrude(t, center=true) polygon([[8,r0],[16,rtip],[36,rtip],[44,r0]]);
 
-module arrow_tail(hole=true, sr=2.8) {
+module arrow_tail(hole=true, sr=2.8, vr=2.2, vt=0.8) {
   difference() {
     union() {
       // C-shaped sleeve: open at the bottom so it never touches the groove
@@ -672,8 +672,8 @@ module arrow_tail(hole=true, sr=2.8) {
         box([0, 1.5], s>0 ? [1.4, 2.8] : [-2.8, -1.4], [1.2, AR_NTOP-1.5]);
         cyly(0.8, s>0 ? 1.4 : -2.8, s>0 ? 2.8 : -1.4, 0.8, AR_NTOP-1.5);
       }
-      arrow_vane(0, 7);                                                 // top vane
-      for (s=[-1,1]) arrow_vane(s*55, 6.5);                             // 2 side vanes, 35 deg above level
+      arrow_vane(0, 7, vr, vt);                                         // top vane
+      for (s=[-1,1]) arrow_vane(s*55, 6.5, vr, vt);                     // 2 side vanes, 35 deg above level
     }
     if (hole) cylx(AR_HOLE, AR_SK0, AR_TAIL+1);                         // skewer
   }
@@ -718,28 +718,36 @@ module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_ti
 
 // =========================================================
 // 16. FULLY PRINTED ARROW: one piece, no skewer, no glue. Printed LYING DOWN, vanes up, exactly as it sits
-//     on the boom. Same length, nock, keel and vanes as the skewer arrow, so it loads and fires the same way.
-//   - A 2 mm spine runs under the whole shaft down to the keel line (4 mm below the axis). It is the flat
-//     the arrow prints on, it makes the 3 mm shaft much stiffer, and it rides in the boom's 2.6 mm slot
-//     like the keel already does (the keel sweeps that same path on every shot).
-//   - Solid head (same size as the skewer arrow's tip) is the front weight: no nuts needed.
+//     on the boom. Same nock and keel as the skewer arrow, so it loads and fires the same way.
+//   - LIGHT: 3.4 g, the same as the skewer arrow (the first version was 5.6 g and fell short of the target).
+//     140 mm long, no sleeve at the tail, 0.6 mm vanes, a 3 mm shaft with 45 deg shoulders over a 1.2 mm
+//     spine down to the keel line (4 mm below the axis): the flat it prints on, and it rides in the 2.6 mm slot.
+//   - A small solid head is the front weight: balance point 8 % ahead of the middle.
 //   - arrow_sharp: a knife point made only of surfaces that print without a staircase: a FLAT TOP on the
 //     arrow's axis (one smooth top layer, can be ironed), two VERTICAL SIDES that meet at the point in plan
 //     view (28 deg: the nozzle draws the point itself, as sharp as FDM gets) and a 45 deg ramp underneath down
 //     to the bed. The head behind it is a plain block (flat top, vertical sides). A round cone or rounded
 //     head, lying down, shows every layer as a step; these shapes don't.
 //     NOTE: the manual asks for a "rounded, non-sharp tip"; arrow_round is the same arrow with a 2 mm dome.
-APR_SPINE = 1.0;     // spine half width (= keel; the boom slot is 1.3)
-APR_CHIN  = 0.9;     // chin half width under the nose
-APR_NOSE  = 1.0;     // arrow_round: nose dome radius (2 mm across, like a rounded toothpick)
-module apr_head_sec(x0, x1) hull() {                                      // head section: flat bottom, rounded top (arrow_round)
-  for (s=[-1,1]) cylx(1.5, x0, x1, s*4.15, 2.5);
-  box([x0, x1], [-5.65, 5.65], [-AR_KEEL, -AR_KEEL+0.1]);
-}
+APR_L      = 140;    // printed arrow length (the skewer arrow is 165): shorter = lighter, and less tail to balance
+APR_T1     = APR_L-9;// head shoulder; the point sticks out 9 mm in front of it
+APR_SPINE  = 0.6;    // spine half width: 1.2 mm (3 lines). The keel at the nock stays 2 mm.
+APR_VANE_T = 0.6;    // vane thickness (skewer arrow 0.8)
+APR_CHIN   = 0.9;    // chin half width under the round nose
+APR_NOSE   = 1.0;    // arrow_round: nose dome radius (2 mm across, like a rounded toothpick)
+APR_HEAD_W = 4.0;    // head half width (7 mm; the bow window is 19 mm wide)
+APR_HEAD_T = 3.0;    // head top above the axis (6.5 mm tall, bottom on the bed; window top is 10 mm above the axis)
+APR_HEAD_0 = 108;    // head rear: the head is the front weight; move this to tune the balance
+// LIGHT version: no sleeve at the tail (the vanes grow straight out of the shaft), thin vanes, a 1.2 mm spine
+// with 45 deg shoulders under the shaft (no overhang), and a head just big enough to keep the balance forward.
 module arrow_printed(sharp=true) {
-  arrow_tail(hole=false, sr=2.4);                                         // nock, keel, 3 vanes (no skewer hole)
-  // lying down, the band-channel walls would hang 1 mm in the air behind the nock: 45 deg ramps under them
-  // (kept inside the groove clearance, and away from the band, which runs between the walls)
+  L = APR_L;  T1 = APR_T1;
+  arrow_tail(hole=false, sr=1.5, vr=1.2, vt=APR_VANE_T);                  // nock, keel, 3 vanes on the bare shaft
+  hull() {                                                                // taper from the nock block into the shaft: holds up the upper nock's underside
+    along_x(AR_SK0+0.4, AR_SK0+0.5) intersection() { circle(2.8); groove_clear_2d(); }
+    along_x(AR_SK0+4.4, AR_SK0+4.5) intersection() { circle(1.5); groove_clear_2d(); }
+  }
+  // the band-channel walls would hang 1 mm in the air behind the nock: 45 deg ramps under them
   intersection() {
     for (s=[-1,1]) hull() {
       box([0, 1.5], s>0 ? [1.4, 2.8] : [-2.8, -1.4], [1.2, 1.3]);
@@ -747,33 +755,25 @@ module arrow_printed(sharp=true) {
     }
     along_x(-0.1, 1.6) groove_clear_2d();
   }
-  cylx(1.5, AR_SK0, AR_TIP0+1);                                           // shaft
-  box([AR_SK0, AR_TIP0+1], [-APR_SPINE, APR_SPINE], [-AR_KEEL, 0]);       // spine
-  if (sharp) {
-    // head as a plain block: flat top, vertical sides, tapering in plan view only to a 3 mm vertical shoulder
-    box([AR_TIP0, AR_TIP0+20], [-5.65, 5.65], [-AR_KEEL, AR_KEEL]);
-    hull() { box([AR_TIP0+19.9, AR_TIP0+20], [-5.65, 5.65], [-AR_KEEL, AR_KEEL]); box([AR_TIP1-0.1, AR_TIP1], [-1.5, 1.5], [-AR_KEEL, AR_KEEL]); }
-  } else {
-    apr_head_sec(AR_TIP0, AR_TIP0+20);                                    // head
-    hull() {                                                              // head front: tapers to the nose
-      apr_head_sec(AR_TIP0+19.9, AR_TIP0+20);
-      cylx(2.2, AR_TIP1-0.1, AR_TIP1);
-      box([AR_TIP1-1.8, AR_TIP1-1.7], [-APR_SPINE, APR_SPINE], [-AR_KEEL, -AR_KEEL+0.1]);
-    }
-  }
+  cylx(1.5, AR_SK0, APR_HEAD_0+1);                                        // shaft (rests on the slot edges like the skewer)
+  hull() { cylx(1.5, AR_SK0, APR_HEAD_0+1); box([AR_SK0, APR_HEAD_0+1], [-0.01, 0.01], [-2.13, -2.11]); }   // 45 deg shoulders (teardrop): no overhang under the shaft
+  box([AR_SK0, APR_HEAD_0+1], [-APR_SPINE, APR_SPINE], [-AR_KEEL, -1]);   // spine down to the bed
+  // head: a block (flat top, vertical sides) tapering in plan view to a 3 mm shoulder
+  box([APR_HEAD_0, T1-3], [-APR_HEAD_W, APR_HEAD_W], [-AR_KEEL, APR_HEAD_T]);
+  hull() { box([T1-3.1, T1-3], [-APR_HEAD_W, APR_HEAD_W], [-AR_KEEL, APR_HEAD_T]); box([T1-0.1, T1], [-1.5, 1.5], [-AR_KEEL, APR_HEAD_T]); }
   if (sharp) {
     hw = 1.5;  tl = 6;  w4 = hw*AR_KEEL/tl;                               // 3 mm wide, sides meet over 6 mm (28 deg)
     hull() {                                                              // knife point: flat top at the axis, vertical sides
-      box([AR_TIP1-2, AR_L-tl], [-hw, hw], [-AR_KEEL, 0]);
-      box([AR_L-AR_KEEL-0.01, AR_L-AR_KEEL], [-w4, w4], [-AR_KEEL, -AR_KEEL+0.01]);   // 45 deg ramp starts on the bed
-      box([AR_L-0.01, AR_L], [-0.005, 0.005], [-0.01, 0]);               // the point, on the axis
+      box([T1-2, L-tl], [-hw, hw], [-AR_KEEL, 0]);
+      box([L-AR_KEEL-0.01, L-AR_KEEL], [-w4, w4], [-AR_KEEL, -AR_KEEL+0.01]);   // 45 deg ramp starts on the bed
+      box([L-0.01, L], [-0.005, 0.005], [-0.01, 0]);                     // the point, on the axis
     }
   } else {
-    hull() { cylx(1.5, AR_TIP1-1, AR_L-6); translate([AR_L-APR_NOSE, 0, 0]) sphere(APR_NOSE, $fn=32); }   // nose
+    hull() { cylx(1.5, T1-1, L-6); translate([L-APR_NOSE, 0, 0]) sphere(APR_NOSE, $fn=32); }   // nose
     hull() {                                                              // chin: carries the nose on the bed
-      box([AR_TIP1-2, AR_L-3.4], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -AR_KEEL+0.1]);
-      box([AR_TIP1-2, AR_TIP1-1.9], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -1.0]);
-      box([AR_L-1.3, AR_L-1.2], [-APR_CHIN, APR_CHIN], [-0.9, -0.6]);
+      box([T1-2, L-3.4], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -AR_KEEL+0.1]);
+      box([T1-2, T1-1.9], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -1.0]);
+      box([L-1.3, L-1.2], [-APR_CHIN, APR_CHIN], [-0.9, -0.6]);
     }
   }
 }

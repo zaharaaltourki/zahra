@@ -395,31 +395,31 @@
    "qty": 4,
    "material": "PLA",
    "size_mm": [
-    11.3,
-    165.0,
+    11.0,
+    140.0,
     11.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 4.5,
-   "est_g_each": 5.6,
-   "note": "FULLY PRINTED arrow, sharp knife point (flat top + vertical sides: no layer staircase on the point). Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam BACK, Arachne walls, 0.08 mm layers, 100 % infill, 5 mm outer brim, no supports."
+   "solid_cm3": 2.7,
+   "est_g_each": 3.4,
+   "note": "FULLY PRINTED arrow, LIGHT (3.4 g, 140 mm), sharp knife point (flat top + vertical sides: no layer staircase on the point). Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam BACK, Arachne walls, 0.08 mm layers, 100 % infill, 5 mm outer brim, no supports."
   },
   {
    "part": "arrow_round",
    "qty": 2,
    "material": "PLA",
    "size_mm": [
-    11.3,
-    165.0,
+    11.0,
+    140.0,
     11.0
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 4.4,
-   "est_g_each": 5.5,
-   "note": "BACKUP of arrow_sharp with a 2 mm rounded nose, in case the referees refuse the sharp point. Print it the same way."
+   "solid_cm3": 2.8,
+   "est_g_each": 3.4,
+   "note": "BACKUP of arrow_sharp (same light body) with a 2 mm rounded nose, in case the referees refuse the sharp point. Print it the same way."
   }
  ],
- "total_g": 636
+ "total_g": 624
 }
