@@ -48,6 +48,10 @@ const int   SERVO_LOCK_DEG = 90;
 // Never more than 50 deg from LOCK: at 60 deg the arm touches the cradle.
 // (30 deg from LOCK is NOT enough: the horn edge still catches the tail.)
 const int   SERVO_FIRE_DEG = 45;
+// Opening speed: the latch opens 1 deg at a time, waiting this long after each step.
+// 20 ms -> 45 deg in about 0.9 s (the band lets go about 0.4 s in, at ~20 deg).
+// Bigger = slower. 0 = open at full servo speed (the old behaviour).
+const unsigned long OPEN_STEP_MS = 20;
 
 // ---------------- PINS (Arduino Nano) ----------------
 const int PIN_BUTTON = 2;    // button to GND
@@ -419,9 +423,15 @@ bool countdown() {
 }
 
 void fire() {
+  // open SLOWLY, 1 deg at a time, from LOCK to FIRE
+  int stepDir = (SERVO_FIRE_DEG < SERVO_LOCK_DEG) ? -1 : 1;
+  for (int a = SERVO_LOCK_DEG; a != SERVO_FIRE_DEG; a += stepDir) {
+    trigger.write(a);
+    delay(OPEN_STEP_MS);
+  }
   trigger.write(SERVO_FIRE_DEG);
-  delay(400);                    // band and arrow are long gone after ~20 ms
-  trigger.write(SERVO_LOCK_DEG); // back to closed, ready for the next band
+  delay(400);                    // fully open: band and arrow are long gone
+  trigger.write(SERVO_LOCK_DEG); // back to closed (at full speed), ready for the next band
 }
 
 void cancelShot() {

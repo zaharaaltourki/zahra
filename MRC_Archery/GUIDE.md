@@ -275,12 +275,13 @@ Everything is 5 V, so all parts plug in directly. The Nano has no Wi-Fi/Bluetoot
 | D2 | Start/stop button → GND |
 | D3 | Home limit switch → GND (use the NO contact) |
 | D4, D5, D6, D7 | ULN2003 IN1, IN2, IN3, IN4 |
+| D4, D5, D6, D7 (again) | 2nd ULN2003 IN1, IN2, IN3, IN4, only with the 2nd lift motor: jumpers from the 1st board's IN pins. Test each motor alone first with `tests/step6_two_steppers`; if motor 2 turns the wrong way, wire this board D4→IN4, D5→IN3, D6→IN2, D7→IN1 |
 | D9 | Servo signal (orange/yellow wire) |
 | D10 | HC-SR04 TRIG |
 | D11 | HC-SR04 ECHO (direct, no divider needed) |
 | D12 | Buzzer + (buzzer − to GND) |
 | A0, A1 | LED 1, LED 2 (each through 220 Ω to GND) |
-| 5V pin | Buck converter 5 V out (also feeds ULN2003 +, servo +, HC-SR04 VCC) |
+| 5V pin | Buck converter 5 V out (also feeds both ULN2003 +, servo +, HC-SR04 VCC) |
 | GND | **All grounds together**: buck −, ULN2003 −, servo −, sensor GND, home switch, button |
 
 Power notes:
@@ -313,7 +314,7 @@ Power notes:
    * Sensor **clearly** sees a different distance (within 8 cm of it, and at least 11 of 15 readings agree) → **2 short beeps**, **trusts the sensor**.
    * Sensor only weakly sees a different distance → **3 short beeps**, **trusts the counter**. A stray echo (a person, a barrier) can't override a correct counter.
    * Not sure (no echo / readings disagree) → **long beep**, uses the **shot counter** (order 40 → 80 → 120 → 160).
-5. The bow moves to the height for that distance, coming up from below. The motor stays powered while it waits 0.8 s and fires, so the bow is held firmly; then the motor is switched off (the gearbox holds it) and the counter moves on.
+5. The bow moves to the height for that distance, coming up from below. The motor stays powered while it waits 0.8 s and fires, so the bow is held firmly. The latch opens **slowly**, 1° every 20 ms (`OPEN_STEP_MS`; 45° in about 0.9 s, the band lets go about 0.4 s in), then snaps back closed; then the motor is switched off (the gearbox holds it) and the counter moves on.
 6. **Hold START 2 s** while idle → reset to shot 1 + re-home.
 
 Why both the sensor and the counter: the sensor protects you if the referee does the distances in a different order or you lose count. The counter protects you if the sensor gets a bad echo. You can only lose if **both** fail.
