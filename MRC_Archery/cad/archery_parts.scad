@@ -736,6 +736,15 @@ module apr_head_sec(x0, x1) hull() {                                      // hea
 }
 module arrow_printed(sharp=true) {
   arrow_tail(hole=false, sr=2.4);                                         // nock, keel, 3 vanes (no skewer hole)
+  // lying down, the band-channel walls would hang 1 mm in the air behind the nock: 45 deg ramps under them
+  // (kept inside the groove clearance, and away from the band, which runs between the walls)
+  intersection() {
+    for (s=[-1,1]) hull() {
+      box([0, 1.5], s>0 ? [1.4, 2.8] : [-2.8, -1.4], [1.2, 1.3]);
+      box([1.0, 1.5], s>0 ? [1.4, 2.8] : [-2.8, -1.4], [0.2, 0.3]);
+    }
+    along_x(-0.1, 1.6) groove_clear_2d();
+  }
   cylx(1.5, AR_SK0, AR_TIP0+1);                                           // shaft
   box([AR_SK0, AR_TIP0+1], [-APR_SPINE, APR_SPINE], [-AR_KEEL, 0]);       // spine
   apr_head_sec(AR_TIP0, AR_TIP0+20);                                      // head

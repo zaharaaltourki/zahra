@@ -142,8 +142,8 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `arrow_tail.stl` | 10 | PLA | 11 × 11 × 48 | 0.8 | Standing up, nock on top. 0.12 mm layers, 100 % infill, 5 mm brim. Nock + keel + 3 vanes in one piece. |
 | `arrow_tip.stl` | 10 | PLA | 11 × 8 × 28 | 1.7 | Standing up, back end down. 0.12 mm layers, 100 % infill (it is the front weight). The skewer goes through; 4 pockets for optional M3 nuts. |
 | `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 162 mm and holds each arrow straight while the glue sets. |
-| `arrow_sharp.stl` | 4 | PLA | 165 × 11 × 11 | 5.5 | **Fully printed arrow, sharp point.** Lying down, vanes up. 0.12 mm layers (0.08 for a finer point), 100 % infill, 5 mm brim, no supports. |
-| `arrow_round.stl` | 2 | PLA | 165 × 11 × 11 | 5.5 | Backup of `arrow_sharp` with a 2 mm rounded nose, in case the referees refuse the sharp one. Print it the same way. |
+| `arrow_sharp.stl` | 4 | PLA | 11 × 165 × 11 | 5.5 | **Fully printed arrow, sharp point.** Lying down, vanes up, pointing at the front of the bed: don't rotate it. Seam **Back**, 0.12 mm layers, 100 % infill, 5 mm outer brim, no supports. |
+| `arrow_round.stl` | 2 | PLA | 11 × 165 × 11 | 5.5 | Backup of `arrow_sharp` with a 2 mm rounded nose, in case the referees refuse the sharp one. Print it the same way. |
 
 Printed parts on the robot: about **457 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes of 480 mm (40–152 g) = **705–817 g**. The limit is 800 g: with thin-wall tubes you're fine; with thick-wall ones you can be over, so weigh one tube. The tower top works with any tube length from 410 mm, so cutting the tubes to 415 mm is the easiest way to save up to 20 g. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
@@ -255,7 +255,10 @@ It must release **identically** every time, so test it 50 times. 3D close-up: `t
 
 One printed piece: no skewer, no glue, no jig. Same length (165 mm), nock, keel and vanes as the skewer arrow, so it loads and fires the same way (checked in the CAD: it touches nothing loaded, while the latch swings, or on its way out through the bow).
 
-* **Print it lying down**, exactly as it sits on the boom: vanes up, the flat spine and the head on the bed. PLA, 100 % infill, 0.12 mm layers (0.08 mm makes the point finer), 5 mm brim, no supports. 4 fit side by side on the A1 mini bed.
+* **Print it lying down**, exactly as it sits on the boom: vanes up, the flat spine and the head on the bed. The file already lies along the bed's front-back (Y) axis with the point toward you: import it and **don't rotate it**. The A1 mini's bed moves front-back, so it pushes the arrow along its length and never sideways.
+* **Bambu Studio settings:** PLA · layer height 0.12 mm · sparse infill 100 % · **Seam position: Back** (keeps the seam at the nock end; with "Aligned" it can land on the point and leave a blob) · **Brim: Outer brim only, 5 mm**, brim-object gap 0.1 mm · supports off. Afterwards peel the brim and scrape the spine's edges clean so it slides in the boom slot. 4 fit side by side.
+* **Checked in a slicer (PrusaSlicer, same settings):** no supports needed; the only overhang left is under 1 mm of line; every layer's seam is at the nock end; with a 3 mm brim it warns "low bed adhesion" (the tall tail stands on the 2 mm keel), with 5 mm the warning is gone.
+* **Layer lines run along the arrow**, like the grain in wood. A hit pushes along them, so the shaft and the point are strong. Standing up, the layers would lie across the arrow and it would snap at the first hit.
 * **Spine:** a 2 mm strip under the whole shaft, down to the keel line. It is what the arrow prints on, it makes the thin shaft much stiffer, and it runs in the boom's 2.6 mm slot just like the keel.
 * **Head:** solid, the same size as the skewer arrow's tip: it is the front weight. Balance point 98 mm from the back (10 % ahead of the middle). 5.5 g, so it flies a bit slower than the 3.4 g skewer arrow: **calibrate the heights again**.
 * **Sharp point:** a 6 mm cone (28°) with a wedge-shaped chin under it. Printed lying down, the plastic lines run along the cone into the point, so a hit pushes along them and the point doesn't snap off. It is short and stout on purpose: a long thin needle would bend. To touch it up, turn the arrow while you rub the point lightly on fine sandpaper (400+).
