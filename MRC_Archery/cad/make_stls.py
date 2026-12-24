@@ -46,7 +46,7 @@ PARTS = {
     "arrow_tail":        (10, "PLA", [("y", 90)],  "Standing up, nock on top, front end on the bed. 5 mm brim, 0.12 mm layers, 100 % infill, no supports. Nock + keel + 3 vanes in one piece."),
     "arrow_tip":         (10, "PLA", [("y", -90)], "Standing up, back end down. 0.12 mm layers, 100 % infill. The skewer goes right through; 4 side pockets take M3 nuts (optional front weight)."),
     "arrow_jig":         (1, "PLA",  [],           "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."),
-    "arrow_sharp":       (4, "PLA",  [("z", -90)], "FULLY PRINTED arrow, sharp point. Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam position BACK (keeps the seam off the point), 0.12 mm layers, 100 % infill, 3 mm outer brim, no supports."),
+    "arrow_sharp":       (4, "PLA",  [("z", -90)], "FULLY PRINTED arrow, sharp knife point (flat top + vertical sides: no layer staircase on the point). Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam BACK, Arachne walls, 0.08 mm layers, 100 % infill, 5 mm outer brim, no supports."),
     "arrow_round":       (2, "PLA",  [("z", -90)], "BACKUP of arrow_sharp with a 2 mm rounded nose, in case the referees refuse the sharp point. Print it the same way."),
 }
 DENSITY = {"PLA": 1.24, "PETG": 1.27}

@@ -401,9 +401,9 @@
    ],
    "fits_bed": true,
    "watertight": true,
-   "solid_cm3": 4.4,
-   "est_g_each": 5.5,
-   "note": "FULLY PRINTED arrow, sharp point. Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam position BACK (keeps the seam off the point), 0.12 mm layers, 100 % infill, 3 mm outer brim, no supports."
+   "solid_cm3": 4.5,
+   "est_g_each": 5.6,
+   "note": "FULLY PRINTED arrow, sharp knife point (flat top + vertical sides: no layer staircase on the point). Lying down, vanes up, along the bed's front-back (Y) axis with the point toward you: don't rotate it. Seam BACK, Arachne walls, 0.08 mm layers, 100 % infill, 5 mm outer brim, no supports."
   },
   {
    "part": "arrow_round",

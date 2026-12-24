@@ -723,14 +723,16 @@ module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_ti
 //     the arrow prints on, it makes the 3 mm shaft much stiffer, and it rides in the boom's 2.6 mm slot
 //     like the keel already does (the keel sweeps that same path on every shot).
 //   - Solid head (same size as the skewer arrow's tip) is the front weight: no nuts needed.
-//   - arrow_sharp: 28 deg cone to a point, a wedge chin under it. Lying down, the printed lines run along
-//     the cone into the point, so a hit pushes along them: the point doesn't snap off like a standing print.
+//   - arrow_sharp: a knife point made only of surfaces that print without a staircase: a FLAT TOP on the
+//     arrow's axis (one smooth top layer, can be ironed), two VERTICAL SIDES that meet at the point in plan
+//     view (28 deg: the nozzle draws the point itself, as sharp as FDM gets) and a 45 deg ramp underneath down
+//     to the bed. The head behind it is a plain block (flat top, vertical sides). A round cone or rounded
+//     head, lying down, shows every layer as a step; these shapes don't.
 //     NOTE: the manual asks for a "rounded, non-sharp tip"; arrow_round is the same arrow with a 2 mm dome.
 APR_SPINE = 1.0;     // spine half width (= keel; the boom slot is 1.3)
 APR_CHIN  = 0.9;     // chin half width under the nose
 APR_NOSE  = 1.0;     // arrow_round: nose dome radius (2 mm across, like a rounded toothpick)
-APR_CONE  = 6.0;     // arrow_sharp: cone length (r 1.5 -> point: 28 deg included angle)
-module apr_head_sec(x0, x1) hull() {                                      // head section: flat bottom, rounded top
+module apr_head_sec(x0, x1) hull() {                                      // head section: flat bottom, rounded top (arrow_round)
   for (s=[-1,1]) cylx(1.5, x0, x1, s*4.15, 2.5);
   box([x0, x1], [-5.65, 5.65], [-AR_KEEL, -AR_KEEL+0.1]);
 }
@@ -747,18 +749,24 @@ module arrow_printed(sharp=true) {
   }
   cylx(1.5, AR_SK0, AR_TIP0+1);                                           // shaft
   box([AR_SK0, AR_TIP0+1], [-APR_SPINE, APR_SPINE], [-AR_KEEL, 0]);       // spine
-  apr_head_sec(AR_TIP0, AR_TIP0+20);                                      // head
-  hull() {                                                                // head front: tapers to the nose
-    apr_head_sec(AR_TIP0+19.9, AR_TIP0+20);
-    cylx(2.2, AR_TIP1-0.1, AR_TIP1);
-    box([AR_TIP1-1.8, AR_TIP1-1.7], [-APR_SPINE, APR_SPINE], [-AR_KEEL, -AR_KEEL+0.1]);
+  if (sharp) {
+    // head as a plain block: flat top, vertical sides, tapering in plan view only to a 3 mm vertical shoulder
+    box([AR_TIP0, AR_TIP0+20], [-5.65, 5.65], [-AR_KEEL, AR_KEEL]);
+    hull() { box([AR_TIP0+19.9, AR_TIP0+20], [-5.65, 5.65], [-AR_KEEL, AR_KEEL]); box([AR_TIP1-0.1, AR_TIP1], [-1.5, 1.5], [-AR_KEEL, AR_KEEL]); }
+  } else {
+    apr_head_sec(AR_TIP0, AR_TIP0+20);                                    // head
+    hull() {                                                              // head front: tapers to the nose
+      apr_head_sec(AR_TIP0+19.9, AR_TIP0+20);
+      cylx(2.2, AR_TIP1-0.1, AR_TIP1);
+      box([AR_TIP1-1.8, AR_TIP1-1.7], [-APR_SPINE, APR_SPINE], [-AR_KEEL, -AR_KEEL+0.1]);
+    }
   }
   if (sharp) {
-    hull() { cylx(1.5, AR_TIP1-1, AR_L-APR_CONE); cylx(0.02, AR_L-0.02, AR_L); }          // cone to the point
-    hull() {                                                              // wedge chin: carries the cone on the bed
-      box([AR_TIP1-2, AR_L-4.6], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -AR_KEEL+0.1]);
-      box([AR_TIP1-2, AR_TIP1-1.9], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -1.0]);
-      box([AR_L-1.3, AR_L-1.2], [-0.25, 0.25], [-0.4, -0.25]);
+    hw = 1.5;  tl = 6;  w4 = hw*AR_KEEL/tl;                               // 3 mm wide, sides meet over 6 mm (28 deg)
+    hull() {                                                              // knife point: flat top at the axis, vertical sides
+      box([AR_TIP1-2, AR_L-tl], [-hw, hw], [-AR_KEEL, 0]);
+      box([AR_L-AR_KEEL-0.01, AR_L-AR_KEEL], [-w4, w4], [-AR_KEEL, -AR_KEEL+0.01]);   // 45 deg ramp starts on the bed
+      box([AR_L-0.01, AR_L], [-0.005, 0.005], [-0.01, 0]);               // the point, on the axis
     }
   } else {
     hull() { cylx(1.5, AR_TIP1-1, AR_L-6); translate([AR_L-APR_NOSE, 0, 0]) sphere(APR_NOSE, $fn=32); }   // nose
