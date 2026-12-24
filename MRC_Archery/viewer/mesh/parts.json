@@ -389,7 +389,37 @@
    "solid_cm3": 29.4,
    "est_g_each": 29.9,
    "note": "Flat as it is. Cuts skewers to 162 mm and holds each arrow straight while the glue sets."
+  },
+  {
+   "part": "arrow_sharp",
+   "qty": 4,
+   "material": "PLA",
+   "size_mm": [
+    165.0,
+    11.3,
+    11.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 4.4,
+   "est_g_each": 5.5,
+   "note": "FULLY PRINTED arrow, sharp point. Lying down as it sits on the boom: vanes up, spine and head flat on the bed. 0.12 mm layers (0.08 for a finer point), 100 % infill, 5 mm brim, no supports. No skewer, no glue."
+  },
+  {
+   "part": "arrow_round",
+   "qty": 2,
+   "material": "PLA",
+   "size_mm": [
+    165.0,
+    11.3,
+    11.0
+   ],
+   "fits_bed": true,
+   "watertight": true,
+   "solid_cm3": 4.4,
+   "est_g_each": 5.5,
+   "note": "BACKUP of arrow_sharp with a 2 mm rounded nose, in case the referees refuse the sharp point. Print it the same way."
   }
  ],
- "total_g": 603
+ "total_g": 636
 }

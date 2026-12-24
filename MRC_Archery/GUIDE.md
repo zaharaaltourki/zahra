@@ -142,6 +142,8 @@ Units are mm. Axes: X toward the target, Y sideways, Z up; Z = 0 is the top of t
 | `arrow_tail.stl` | 10 | PLA | 11 × 11 × 48 | 0.8 | Standing up, nock on top. 0.12 mm layers, 100 % infill, 5 mm brim. Nock + keel + 3 vanes in one piece. |
 | `arrow_tip.stl` | 10 | PLA | 11 × 8 × 28 | 1.7 | Standing up, back end down. 0.12 mm layers, 100 % infill (it is the front weight). The skewer goes through; 4 pockets for optional M3 nuts. |
 | `arrow_jig.stl` | 1 | PLA | 169 × 20 × 17 | 31 | Flat. Cuts skewers to 162 mm and holds each arrow straight while the glue sets. |
+| `arrow_sharp.stl` | 4 | PLA | 165 × 11 × 11 | 5.5 | **Fully printed arrow, sharp point.** Lying down, vanes up. 0.12 mm layers (0.08 for a finer point), 100 % infill, 5 mm brim, no supports. |
+| `arrow_round.stl` | 2 | PLA | 165 × 11 × 11 | 5.5 | Backup of `arrow_sharp` with a 2 mm rounded nose, in case the referees refuse the sharp one. Print it the same way. |
 
 Printed parts on the robot: about **457 g**. Plus bought parts without the tubes (~208 g) and the 2 tubes of 480 mm (40–152 g) = **705–817 g**. The limit is 800 g: with thin-wall tubes you're fine; with thick-wall ones you can be over, so weigh one tube. The tower top works with any tube length from 410 mm, so cutting the tubes to 415 mm is the easiest way to save up to 20 g. If the tubes are the heavy kind, print the base quarters and cradles with 10 % infill. Weigh everything as you go!
 
@@ -248,6 +250,16 @@ It must release **identically** every time, so test it 50 times. 3D close-up: `t
 **Loading:** tip first through the bow window, lay it in the groove (top vane up, keel in the slot), slide back until the bottom of the keel just touches the band. Don't push the band.
 
 **Tuning:** if the arrows wobble in flight, drop an M3 nut into each of the tip's 2 front pockets (always both sides), glue or tape over them. If an arrow doesn't stick, sand the nose taper a little longer, but keep the end rounded. A bamboo nose wears: make spares and re-sand when it gets fuzzy. If a skewer is too tight or loose in the printed parts, change `AR_HOLE` (1.55 to 1.65). Every `AR_*` number at the top of section 15 in `archery_parts.scad` can be changed; the jig follows.
+
+### Fully printed arrow (`arrow_sharp.stl`, backup `arrow_round.stl`)
+
+One printed piece: no skewer, no glue, no jig. Same length (165 mm), nock, keel and vanes as the skewer arrow, so it loads and fires the same way (checked in the CAD: it touches nothing loaded, while the latch swings, or on its way out through the bow).
+
+* **Print it lying down**, exactly as it sits on the boom: vanes up, the flat spine and the head on the bed. PLA, 100 % infill, 0.12 mm layers (0.08 mm makes the point finer), 5 mm brim, no supports. 4 fit side by side on the A1 mini bed.
+* **Spine:** a 2 mm strip under the whole shaft, down to the keel line. It is what the arrow prints on, it makes the thin shaft much stiffer, and it runs in the boom's 2.6 mm slot just like the keel.
+* **Head:** solid, the same size as the skewer arrow's tip: it is the front weight. Balance point 98 mm from the back (10 % ahead of the middle). 5.5 g, so it flies a bit slower than the 3.4 g skewer arrow: **calibrate the heights again**.
+* **Sharp point:** a 6 mm cone (28°) with a wedge-shaped chin under it. Printed lying down, the plastic lines run along the cone into the point, so a hit pushes along them and the point doesn't snap off. It is short and stout on purpose: a long thin needle would bend. To touch it up, turn the arrow while you rub the point lightly on fine sandpaper (400+).
+* **Rules:** the manual asks for a "rounded, non-sharp tip", and the referees look at the arrow at the initial inspection. Bring `arrow_round` too: same arrow with a 2 mm rounded nose. Point arrows only at the target, and wear the safety glasses.
 
 After changing anything on the arrow, calibrate the heights again (section 7).
 

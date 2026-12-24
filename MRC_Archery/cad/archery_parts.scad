@@ -650,11 +650,11 @@ module groove_clear_2d() polygon([[-7,8],[-7,5.35],[-0.75,-0.9],[0.75,-0.9],[7,5
 module arrow_vane(phi, rtip) rotate([phi,0,0]) rotate([90,0,0])
   linear_extrude(0.8, center=true) polygon([[8,2.2],[16,rtip],[36,rtip],[44,2.2]]);
 
-module arrow_tail() {
+module arrow_tail(hole=true, sr=2.8) {
   difference() {
     union() {
       // C-shaped sleeve: open at the bottom so it never touches the groove
-      along_x(AR_SK0, AR_TAIL) intersection() { circle(2.8); groove_clear_2d(); }
+      along_x(AR_SK0, AR_TAIL) intersection() { circle(sr); groove_clear_2d(); }
       // nock block (solid behind the skewer)
       along_x(1, AR_SK0+0.5) intersection() { circle(2.8); groove_clear_2d(); }
       hull() {                                                          // keel: 2 mm thin, rides in the slot
@@ -675,7 +675,7 @@ module arrow_tail() {
       arrow_vane(0, 7);                                                 // top vane
       for (s=[-1,1]) arrow_vane(s*55, 6.5);                             // 2 side vanes, 35 deg above level
     }
-    cylx(AR_HOLE, AR_SK0, AR_TAIL+1);                                   // skewer
+    if (hole) cylx(AR_HOLE, AR_SK0, AR_TAIL+1);                         // skewer
   }
 }
 
@@ -716,6 +716,52 @@ module arrow_jig() {
 }
 module arrow_on_robot() translate([AR_X0, 0, A0-AR_DZ]) { arrow_tail(); arrow_tip(); arrow_shaft(); }
 
+// =========================================================
+// 16. FULLY PRINTED ARROW: one piece, no skewer, no glue. Printed LYING DOWN, vanes up, exactly as it sits
+//     on the boom. Same length, nock, keel and vanes as the skewer arrow, so it loads and fires the same way.
+//   - A 2 mm spine runs under the whole shaft down to the keel line (4 mm below the axis). It is the flat
+//     the arrow prints on, it makes the 3 mm shaft much stiffer, and it rides in the boom's 2.6 mm slot
+//     like the keel already does (the keel sweeps that same path on every shot).
+//   - Solid head (same size as the skewer arrow's tip) is the front weight: no nuts needed.
+//   - arrow_sharp: 28 deg cone to a point, a wedge chin under it. Lying down, the printed lines run along
+//     the cone into the point, so a hit pushes along them: the point doesn't snap off like a standing print.
+//     NOTE: the manual asks for a "rounded, non-sharp tip"; arrow_round is the same arrow with a 2 mm dome.
+APR_SPINE = 1.0;     // spine half width (= keel; the boom slot is 1.3)
+APR_CHIN  = 0.9;     // chin half width under the nose
+APR_NOSE  = 1.0;     // arrow_round: nose dome radius (2 mm across, like a rounded toothpick)
+APR_CONE  = 6.0;     // arrow_sharp: cone length (r 1.5 -> point: 28 deg included angle)
+module apr_head_sec(x0, x1) hull() {                                      // head section: flat bottom, rounded top
+  for (s=[-1,1]) cylx(1.5, x0, x1, s*4.15, 2.5);
+  box([x0, x1], [-5.65, 5.65], [-AR_KEEL, -AR_KEEL+0.1]);
+}
+module arrow_printed(sharp=true) {
+  arrow_tail(hole=false, sr=2.4);                                         // nock, keel, 3 vanes (no skewer hole)
+  cylx(1.5, AR_SK0, AR_TIP0+1);                                           // shaft
+  box([AR_SK0, AR_TIP0+1], [-APR_SPINE, APR_SPINE], [-AR_KEEL, 0]);       // spine
+  apr_head_sec(AR_TIP0, AR_TIP0+20);                                      // head
+  hull() {                                                                // head front: tapers to the nose
+    apr_head_sec(AR_TIP0+19.9, AR_TIP0+20);
+    cylx(2.2, AR_TIP1-0.1, AR_TIP1);
+    box([AR_TIP1-1.8, AR_TIP1-1.7], [-APR_SPINE, APR_SPINE], [-AR_KEEL, -AR_KEEL+0.1]);
+  }
+  if (sharp) {
+    hull() { cylx(1.5, AR_TIP1-1, AR_L-APR_CONE); cylx(0.02, AR_L-0.02, AR_L); }          // cone to the point
+    hull() {                                                              // wedge chin: carries the cone on the bed
+      box([AR_TIP1-2, AR_L-4.6], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -AR_KEEL+0.1]);
+      box([AR_TIP1-2, AR_TIP1-1.9], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -1.0]);
+      box([AR_L-1.3, AR_L-1.2], [-0.25, 0.25], [-0.4, -0.25]);
+    }
+  } else {
+    hull() { cylx(1.5, AR_TIP1-1, AR_L-6); translate([AR_L-APR_NOSE, 0, 0]) sphere(APR_NOSE, $fn=32); }   // nose
+    hull() {                                                              // chin: carries the nose on the bed
+      box([AR_TIP1-2, AR_L-3.4], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -AR_KEEL+0.1]);
+      box([AR_TIP1-2, AR_TIP1-1.9], [-APR_CHIN, APR_CHIN], [-AR_KEEL, -1.0]);
+      box([AR_L-1.3, AR_L-1.2], [-APR_CHIN, APR_CHIN], [-0.9, -0.6]);
+    }
+  }
+}
+module arrow_printed_on_robot() translate([AR_X0, 0, A0-AR_DZ]) arrow_printed(true);
+
 // ---------------- select ----------------
 if (PART=="base_quarter")      base_quarter();
 if (PART=="tower_foot")        tower_foot();
@@ -743,6 +789,9 @@ if (PART=="arrow_tail")        arrow_tail();
 if (PART=="arrow_tip")         arrow_tip();
 if (PART=="arrow_jig")         arrow_jig();
 if (PART=="arrow_on_robot")    arrow_on_robot();
+if (PART=="arrow_sharp")       arrow_printed(true);
+if (PART=="arrow_round")       arrow_printed(false);
+if (PART=="arrow_printed_on_robot") arrow_printed_on_robot();
 if (PART=="base_cable_clip")   base_cable_clip(-60, 80);     // example spot; fits any open square
 if (PART=="tube_cable_clip")   tube_cable_clip(R1, 110, -90); // right tube (away from the rack), channel outward (-Y)
 if (PART=="all") {
